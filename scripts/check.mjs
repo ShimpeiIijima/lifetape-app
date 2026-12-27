@@ -84,12 +84,19 @@ try {
   await tap('並べて比べる'); await p.waitForSelector('.choice'); await p.locator('.choice .open').nth(0).tap(); await p.locator('.choice .open').nth(1).tap(); await p.waitForSelector('.pickbar'); await shot('08-picked')
   await tap('並べて比べる'); await p.waitForSelector('#common'); await p.waitForSelector('.cmp .fact'); assert(await p.locator('.cmp', { hasText: 'Get Wild' }).count() >= 1, 'shared song not shown'); await shot('09-compare')
   await p.fill('#common', '自分で決めて、仲間や常連さんと一緒に作っている時に力が出る。'); await p.waitForTimeout(700)
-  await tap('自分の基準として残す'); await p.waitForSelector('.words'); await shot('10-axis')
+  await p.getByRole('button', { name: '自分の基準として残す' }).evaluate(el => { el.click(); el.click() }); await p.waitForSelector('.words'); await shot('10-axis')
+  assert.equal(await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('axes').objectStore('axes').count(); q.onsuccess = () => res(q.result) } })), 1, 'double tap made two axes')
   await p.fill('#next', '一人で抱えず、手伝ってくれる人を先に見つける'); await tap('「次にやるなら」を残す')
   await p.locator('#revise summary').tap(); await p.fill('#body', '自分で決めて、人と一緒に作っている時に力が出る。'); await tap('前の言葉も残して直す')
   await p.waitForSelector('text=言葉の変化')
   await tap('人に話してみる'); await p.waitForSelector('#sheet'); await shot('11-share')
+  // 気をつけたいこと：1つの経験から残す。置き場所は本人が押して選び、後から移せる
+  await p.getByRole('navigation').getByRole('button', { name: '経験' }).tap(); await p.locator('.item .open').first().tap(); await tap('この経験から、自分の基準を残す'); await p.waitForSelector('#word')
+  await p.fill('#word', '一人で抱えこむと続かない。'); await p.getByRole('radio', { name: '気をつけたいこと' }).tap(); await shot('11b-axisnew'); await tap('自分の基準として残す'); await p.waitForSelector('.words')
+  assert.equal(await p.getByRole('radio', { name: '気をつけたいこと' }).getAttribute('aria-checked'), 'true'); await shot('11c-axis-care')
+  await p.getByRole('radio', { name: '大事にしたいこと' }).tap(); await p.waitForTimeout(200); await p.getByRole('radio', { name: '気をつけたいこと' }).tap(); await p.waitForTimeout(200)
   await p.getByRole('navigation').getByRole('button', { name: '基準' }).tap(); await p.waitForSelector('.paper'); await shot('12-axes')
+  assert.equal(await p.locator('section[data-side=keep] .paper').count(), 1); assert.equal(await p.locator('section[data-side=care] .paper').count(), 1)
   await p.getByRole('navigation').getByRole('button', { name: '設定' }).tap(); await p.waitForSelector('text=控え'); await shot('13-settings')
   const [dl] = await Promise.all([p.waitForEvent('download'), tap('記録の控えを書き出す')])
   const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.photos.length, 2); assert(data.photos[0].blob.startsWith('data:image/')); assert.equal(data.axes[0].versions.length, 2)
@@ -114,7 +121,31 @@ try {
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail .cdeck'); assert.equal(await p.locator('.detail .papertape').count(), 1); assert.equal(await p.locator('.detail .decink').innerText(), '1990年代'); if (process.env.MOTION) { await p.waitForSelector('.detail .cdeck[data-play]'); await p.waitForTimeout(900); await shot('pc-3a-detail-playing'); await p.waitForSelector('.detail .cdeck:not([data-play])', { timeout: 6000 }) } await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('.rec'); await shot('pc-4-record'); await p.locator('#memo').scrollIntoViewIfNeeded(); await shot('pc-4e-record-memo')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home'); await tap('聴いて思い出す'); await p.waitForSelector('text=枠の中の再生ボタン'); await shot('pc-5b-home-open'); await tap('閉じる')
-  await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); assert((await p.locator('.countbox li').first().innerText()).includes('2 件')); await p.locator('.countbox').scrollIntoViewIfNeeded(); await shot('pc-5c-counts'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
+  await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); assert((await p.locator('.countbox li').first().innerText()).includes('2 件')); await p.locator('.countbox').scrollIntoViewIfNeeded(); await shot('pc-5c-counts'); await p.locator('.radar').scrollIntoViewIfNeeded()
+  // もう一度10問に答える：最初の答えは残り、別の回として保存され、変わった答えと同じ答えが並ぶ
+  const kv = k => p.evaluate(k => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result?.value) } }), k)
+  assert.equal(await p.locator('.tens').count(), 0); await tap('もう一度10問に答える'); await p.waitForSelector('.lead'); await p.waitForTimeout(600); await shot('pc-6-again-lead'); for (let k = 0; k < 2; k++) { await p.locator('.lead').click(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700)
+  assert.equal(await p.locator('.opt[aria-pressed=true]').count(), 0, 'earlier answer shown while answering again'); await shot('pc-6-intro')
+  await tap('大変でも、得意なことを活かせる方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); await tap('小さくても、早く形になる方がいい'); await p.waitForTimeout(700)
+  // 途中でやめても、最初の答えは変わらず、続きから再開できる
+  await tap('あとで続ける'); await p.waitForSelector('.answers'); assert.deepEqual(await kv('intro'), intro); assert.deepEqual(await kv('introAgain'), { q1: 0, q2: -1, q3: 0 }); assert.equal(await p.locator('.tens').count(), 0)
+  await tap('もう一度の10問を続ける（あと 7 問）'); await p.waitForSelector('text=4 / 10'); await p.waitForTimeout(700)
+  for (const o of ['お金をかけてでも、しっかりやりたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '大勢で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(700) }
+  await p.waitForSelector('.tens'); assert.equal(await p.locator('.tens').getAttribute('data-moved'), '3'); assert.equal(await p.locator('.tensrow[data-moved]').count(), 3); assert.equal(await p.locator('.tensrow').count(), 10)
+  assert.deepEqual(await kv('intro'), intro, 'first answers changed'); const rounds = await kv('introRounds'); assert.equal(rounds.length, 1); assert.deepEqual(rounds[0].answers, { q1: 0, q2: -1, q3: 0, q4: 0, q5: 1, q6: 0, q7: 0, q8: 2, q9: 0, q10: 1 }); assert.equal(await kv('introAgain'), undefined)
+  // グラフの見立ては、最初の答えのまま
+  assert.deepEqual(JSON.parse(await p.locator('.radar').getAttribute('data-self')), { body_ease: 5, mind_ease: 4, speed: 4, cost_ease: 4, autonomy: 5, skill: 2, result: 2, overall: 4 })
+  await p.locator('.tens').scrollIntoViewIfNeeded(); await shot('pc-7-tens'); await tap('変わった答え（3）'); assert.equal(await p.locator('.tensrow').count(), 3); await shot('pc-7b-tens-moved')
+  // 知らせる日：設定で決めると、その日以降に開いたホームで知らせる。「あとで」でその日は引っ込む。答え終えると日が消える
+  const ymd = new Date().toLocaleDateString('sv')
+  await tap('日を決める'); await p.waitForSelector('#remind'); await p.fill('#remind', '2020-01-01'); await tap('知らせる日を保存する'); assert.equal((await kv('settings')).remind ?? null, null, 'past day accepted')
+  await p.fill('#remind', ymd); await tap('知らせる日を保存する'); assert.equal((await kv('settings')).remind, ymd); await p.locator('#remind').scrollIntoViewIfNeeded(); await shot('pc-8-settings-remind')
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.remind'); await shot('pc-8b-home-remind'); await tap('あとで'); await p.waitForSelector('.remind', { state: 'detached' }); assert.equal((await kv('settings')).remindLater, ymd)
+  await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const s = r.result.transaction('kv', 'readwrite').objectStore('kv'); const g = s.get('settings'); g.onsuccess = () => { s.put({ key: 'settings', value: { ...g.result.value, remindLater: '2020-01-01' } }).onsuccess = () => res() } } }))
+  await p.reload(); await p.waitForSelector('.remind'); await tap('もう一度10問に答える'); await p.waitForSelector('.lead'); for (let k = 0; k < 2; k++) { await p.locator('.lead').click(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700)
+  for (let k = 0; k < 10; k++) { await tap('どちらとも言えない'); await p.waitForTimeout(700) }
+  await p.waitForSelector('.tens'); assert.equal((await kv('introRounds')).length, 2); assert.equal((await kv('settings')).remind, null); assert.equal(await p.getByRole('group', { name: 'もう一度答えた回を選ぶ' }).getByRole('button').count(), 2)
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.today'); assert.equal(await p.locator('.remind').count(), 0)
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   // ---- 1曲だけ持っていた頃のデータ：前の版のまま開いても、曲が消えずに並びへ移る。前の版の控えも読める ----
   const old = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })

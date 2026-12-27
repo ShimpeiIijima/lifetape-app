@@ -11,6 +11,7 @@ import { SongRows } from '../cue/music'
 import { Player, Tape } from '../Cassette'
 import { editRecord, inDecade, metaOf, newRecord, shelfDecades, titleOf } from '../lib'
 import { useNav } from '../nav'
+import { SideMark } from './Axes'
 import { BackBtn, Btn, Chips, Head, Sub, Tap, Title } from '../ui'
 
 /* ---- 見返す：上で年代を選ぶと、その年代の経験が下に写真と一緒に並ぶ（真平 12/27）。一覧にレコードの画像は置かない ---- */
@@ -140,12 +141,13 @@ export function Detail({ id }: { id: number }) {
           <div className="detail-faces">{face('good')}{face('hard')}</div>
           <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
           <Btn kind="line" aria-pressed={favs.items.includes(id)} onClick={async () => toast((await toggleFavItem(id)) ? 'お気に入りに入れました' : 'お気に入りから外しました')}>{favs.items.includes(id) ? '♥ お気に入りから外す' : '♡ お気に入りに入れる'}</Btn>
+          <Btn kind="line" onClick={() => go({ name: 'axisnew', id })}>この経験から、{WORDS.axis}を残す</Btn>
           <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
           {related.length ? (
             <>
               <Head>この経験から生まれた言葉</Head>
               {related.map(a => (
-                <Tap key={a.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-semibold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: a.id })}>{lastOf(a).body}</Tap>
+                <Tap key={a.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-semibold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: a.id })}><SideMark a={a} />{lastOf(a).body}</Tap>
               ))}
             </>
           ) : null}

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
 import { canPlay } from '../cue/music'
 import { SongShelf } from '../SongShelf'
-import { today, useAxes, useDraft, useIntro, useItems, useSettings, type Item, type Song } from '../db'
+import { dateLabel, setKV, today, useAxes, useDraft, useIntro, useItems, useSettings, type Item, type Song } from '../db'
 import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, songGroups, titleOf } from '../lib'
 import { usePhotoIndex } from '../photos'
 import { Tape } from '../Cassette'
@@ -88,6 +88,8 @@ export default function Home() {
   const pick = CUE !== 'music' || !songs.length ? null : songs.find(g => g.k === chosen) ?? songs[Math.floor(dayNumber() % songs.length)]
   const another = () => { const rest = songs.filter(g => g !== pick); const nx = rest[Math.floor(Math.random() * rest.length)].k; writeToday(nx); setChosen(nx); setPlay(false) }
   const recent = [...items].sort((a, b) => b.id - a.id)
+  /* もう一度10問に答える日（設定で決める）になったら、開いた時にここで知らせる。「あとで」はその日だけ引っ込める */
+  const due = !left && !!st.remind && st.remind <= today() && st.remindLater !== today()
 
   const add = dr.draft
     ? <TCard key="add" kind="add" onClick={() => go({ name: 'record' })} top={<span className="plus">＋</span>} cap="書きかけ" name="続きを書く" note="書きかけの記録があります" />
@@ -101,8 +103,17 @@ export default function Home() {
   return (
     <div className="home">
       <Title>ホーム</Title>
+      {due ? (
+        <section className="remind" role="note" aria-label="もう一度10問に答える日のお知らせ">
+          <span className="txt"><b>もう一度、10問に答える日です</b><span>{dateLabel(st.remind!)}に決めた日になりました。最初の答えは残り、変わった所を並べて見られます。</span></span>
+          <span className="btns">
+            <button type="button" className="do" onClick={() => go({ name: 'intro', again: true })}>もう一度10問に答える</button>
+            <button type="button" onClick={() => setKV('settings', { ...st, remindLater: today() })}>あとで</button>
+          </span>
+        </section>
+      ) : null}
       {/* 次の一歩：いまの状態に合わせて1行とボタン1つ。棚の形は変えない */}
-      {dr.draft ? null : (() => {
+      {dr.draft || due ? null : (() => {
         const n = items.length, a = axes?.length ?? 0
         const [text, label, act] = n === 0 ? ['まず、経験を１つ足してみましょう。', '経験を足す', () => newRecord(go, 'exp')] as const
           : n === 1 ? ['もう１つ足すと、２つを並べて比べられます。', '経験を足す', () => newRecord(go, 'exp')] as const
