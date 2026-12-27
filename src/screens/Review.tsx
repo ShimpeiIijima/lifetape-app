@@ -110,7 +110,6 @@ export function Detail({ id }: { id: number }) {
   if (!x) return (<><Title>この経験は見つかりません</Title><Btn kind="line" onClick={() => go({ name: 'review' })}>見返すへ</Btn></>)
   const dec = decadeOf(x.year), all = inDecade(items, dec), no = all.findIndex(y => y.id === id)
   const related = axes.filter(a => a.ids.includes(id))
-  const photo = photos?.get(id)?.[0]
   const remove = async () => {
     if (!confirm('「' + titleOf(x) + '」を消しますか？元に戻せません。' + (related.length ? '\nこの経験から生まれた言葉は残ります。' : ''))) return
     await db.items.delete(id); await db.photos.where('itemId').equals(id).delete(); setPicked([])
@@ -130,12 +129,12 @@ export function Detail({ id }: { id: number }) {
       <AnimatePresence initial={false}>
         {big ? (
           <motion.div key="deck" className="detail-deck" exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-            <Cassette dec={dec} title={titleOf(x)} year={x.year} photo={photo} />
+            <Cassette dec={dec} />
           </motion.div>
         ) : null}
       </AnimatePresence>
       <div className="detail-head">
-        <button type="button" className="minitape" onClick={() => setBig(true)} aria-label="カセットをもう一度回す" disabled={big} data-hide={big ? '' : undefined}><Tape dec={dec} photo={photo} /></button>
+        <button type="button" className="minitape" onClick={() => setBig(true)} aria-label="カセットをもう一度回す" disabled={big} data-hide={big ? '' : undefined}><Tape dec={dec} /></button>
         <div className="min-w-0">
           <span className="yearline">{dec}年代 ・ {x.year}年<span className="sr-only">　{no + 1} 曲目</span></span>
           <h1 className="t-title mt-0.5">{titleOf(x)}</h1>
