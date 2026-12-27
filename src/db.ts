@@ -48,9 +48,8 @@ export interface Draft {
   aspects?: Record<string, string[]>
   photoIds: number[]
   open: boolean
-  focus?: 'good' | 'hard'
-  /** 入力のどのページにいるか（0〜3）。途中から再開するために残す */
-  step?: number
+  /** 開いた時に見せる場所（書き足す欄、★） */
+  focus?: 'good' | 'hard' | 'stars'
   memo?: string
 }
 /** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true）。
