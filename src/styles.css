@@ -832,7 +832,7 @@ b, strong { font-weight: 600; }
 .starttapes .tape { filter: drop-shadow(0 18px 24px rgb(0 0 0 / .2)); }
 /* 本体の写真は穴が透けているので、重ねた時に後ろのカセットの色や文字がのぞかないよう、穴の奥を暗くふさぐ */
 .starttapes .tape::before { content: ""; position: absolute; inset: 14% 9% 3% 9%; background: #141416; }
-.start .lead { margin-top: clamp(14px, 2.4vh, 22px); line-height: 1.75; }
+.start .startlead { margin-top: clamp(14px, 2.4vh, 22px); line-height: 1.75; }
 .start .hint { margin-top: clamp(22px, 4.5vh, 40px); padding: 20px 22px; }
 .start .hint .t-sub { margin-top: 8px; }
 .start .btn { margin-top: clamp(22px, 4.5vh, 40px); }
