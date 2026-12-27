@@ -85,7 +85,7 @@ function Shelf({ dec }: { dec: number }) {
   )
 }
 
-/* ---- １つの経験：左に再生する装置（中のカセットに紙テープのメモ）、その下に曲と写真。右にタイトルと★ ---- */
+/* ---- １つの経験：左に再生する装置（中のカセットに紙テープのメモ）、その下に書いたこと。右にタイトルと曲と写真（真平 12/27 23:21） ---- */
 export function Detail({ id }: { id: number }) {
   const { go, setPicked, toast } = useNav()
   const items = useItems(), axes = useAxes(), st = useSettings(), favs = useFavs()
@@ -111,41 +111,45 @@ export function Detail({ id }: { id: number }) {
     <div className="detail" style={{ '--tone': toneOf(dec) } as React.CSSProperties}>
       <BackBtn onClick={() => go({ name: 'disc', dec })} label="一覧へ" />
       <div className="detail-cols">
-        <div className="detail-left">
-          {/* 開いた時に、再生キーが下がってリールが数秒回る。装置を押すと、もう一度回る */}
+        {/* 開いた時に、再生キーが下がってリールが数秒回る。装置を押すと、もう一度回る */}
+        <div className="detail-player">
           <button type="button" className="playerbtn" onClick={() => setAgain(n => n + 1)} aria-label="カセットをもう一度回す"><Player dec={dec} memo={titleOf(x)} again={again} /></button>
+        </div>
+        {/* 思い出す手がかり（タイトル・曲・写真）は装置の右 */}
+        <div className="detail-side">
+          <div className="detail-head">
+            <div className="min-w-0">
+              <span className="yearline">{dec}年代 ・ {x.year}年<span className="sr-only">　{no + 1} 曲目</span></span>
+              <h1 className="t-title mt-0.5">{titleOf(x)}</h1>
+              <p className="t-sub mt-1">{metaOf(x, st.birth)}</p>
+            </div>
+          </div>
           {CUE === 'music' ? <SongRows songs={songsOf(x)} /> : null}
           <Gallery itemId={id} />
         </div>
-        <div className="detail-right">
-      <div className="detail-head">
-        <div className="min-w-0">
-          <span className="yearline">{dec}年代 ・ {x.year}年<span className="sr-only">　{no + 1} 曲目</span></span>
-          <h1 className="t-title mt-0.5">{titleOf(x)}</h1>
-          <p className="t-sub mt-1">{metaOf(x, st.birth)}</p>
+        {/* 自分で書いたこと（気持ち・★・きっかけ・メモ・よかった所・しんどかった所）は装置の下 */}
+        <div className="detail-info">
           {x.feelings?.length ? (
-            <div className="mt-3 flex flex-wrap gap-2" aria-label="その時の気持ち">
+            <div className="mb-1 flex flex-wrap gap-2" aria-label="その時の気持ち">
               {x.feelings.map(k => feelingOf(k)).filter(Boolean).map(f => <span key={f!.key} className="tagchip">{f!.label}</span>)}
             </div>
           ) : null}
-        </div>
-      </div>
-      <ScaleView x={x} />
-      <KindView x={x} />
-      {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
-      <div className="grid gap-3 min-[900px]:grid-cols-2">{face('good')}{face('hard')}</div>
-      <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
-      <Btn kind="line" aria-pressed={favs.items.includes(id)} onClick={async () => toast((await toggleFavItem(id)) ? 'お気に入りに入れました' : 'お気に入りから外しました')}>{favs.items.includes(id) ? '♥ お気に入りから外す' : '♡ お気に入りに入れる'}</Btn>
-      <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
-      {related.length ? (
-        <>
-          <Head>この経験から生まれた言葉</Head>
-          {related.map(a => (
-            <Tap key={a.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-semibold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: a.id })}>{lastOf(a).body}</Tap>
-          ))}
-        </>
-      ) : null}
-      <Btn kind="danger" className="mt-6" onClick={remove}>この経験を消す</Btn>
+          <ScaleView x={x} />
+          <KindView x={x} />
+          {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
+          <div className="detail-faces">{face('good')}{face('hard')}</div>
+          <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
+          <Btn kind="line" aria-pressed={favs.items.includes(id)} onClick={async () => toast((await toggleFavItem(id)) ? 'お気に入りに入れました' : 'お気に入りから外しました')}>{favs.items.includes(id) ? '♥ お気に入りから外す' : '♡ お気に入りに入れる'}</Btn>
+          <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
+          {related.length ? (
+            <>
+              <Head>この経験から生まれた言葉</Head>
+              {related.map(a => (
+                <Tap key={a.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-semibold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: a.id })}>{lastOf(a).body}</Tap>
+              ))}
+            </>
+          ) : null}
+          <Btn kind="danger" className="mt-6" onClick={remove}>この経験を消す</Btn>
         </div>
       </div>
     </div>
