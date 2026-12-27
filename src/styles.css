@@ -691,3 +691,28 @@ b, strong { font-weight: 600; }
 @keyframes camout { to { opacity: 0; transform: scale(1.03); } }
 @keyframes gone { to { opacity: 0; } }
 .starttapes .tape { filter: drop-shadow(0 18px 24px rgb(0 0 0 / .2)); }
+
+/* ---- 並べて比べる（2〜4つ）。行をそろえて横に読めるようにし、そろっている所は色だけでなく ✓ と言葉でも示す ---- */
+.facets { margin-top: 14px; display: grid; gap: 8px; }
+.facets .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.facets .frow > .t-cap { flex: none; width: 5.5em; }
+.facets .chip { min-height: 44px; padding: 6px 15px; }
+.facets .chip small { margin-left: 7px; font-weight: 400; opacity: .65; }
+.cmpwrap { overflow-x: auto; margin: 8px -6px 0; padding: 0 6px 8px; }
+.cmp { display: grid; grid-template-columns: repeat(var(--n), minmax(132px, 1fr)); column-gap: 10px; row-gap: 8px; }
+.cmp > .lab { grid-column: 1 / -1; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.cmp > .lab:empty { display: none; }
+.cmp .same { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; color: var(--good); background: color-mix(in oklab, var(--good) 13%, transparent); }
+.cmp > .cell { min-width: 0; }
+.cmp > .cell.fact { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 12px; background: var(--field); }
+.cmp > .cell.fact[data-same] { background: color-mix(in oklab, var(--good) 11%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--good) 30%, transparent); }
+.cmp .v { font-size: 0.9375rem; line-height: 1.4; }
+.cmp .v[data-same] { font-weight: 700; color: var(--good); }
+.cmp .v[data-same]::before { content: '✓ '; }
+.sameboard ul { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.sameboard li { display: inline-flex; gap: 6px; padding: 5px 12px; border-radius: 14px; font-size: 0.9375rem; font-weight: 600; color: var(--good); background: color-mix(in oklab, var(--good) 11%, transparent); }
+@media (min-width: 900px) {
+  .cmp { grid-template-columns: 8.5rem repeat(var(--n), minmax(0, 1fr)); column-gap: 12px; }
+  .cmp > .lab { grid-column: 1; margin-top: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+  .cmp > .lab:empty { display: block; }
+}

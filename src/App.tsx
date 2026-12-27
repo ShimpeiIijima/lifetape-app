@@ -5,6 +5,7 @@ import { CUE } from './config'
 import { useSettings } from './db'
 import { NavProvider, useNav, type Route } from './nav'
 import { Tap } from './ui'
+import { zen } from './same'
 import Start from './screens/Start'
 import Home from './screens/Home'
 import Music from './screens/Music'
@@ -67,8 +68,8 @@ function Shell() {
       <AnimatePresence>
         {showPick ? (
           <motion.div className="pickbar" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}>
-            <span className="flex-1">{picked.length === 2 ? '２つ選びました' : '１つ選びました。もう１つ選ぶと並べられます'}</span>
-            {picked.length === 2 ? <button type="button" className="do" onClick={() => go({ name: 'compare', ids: picked.slice() })}>並べて比べる</button> : null}
+            <span className="flex-1">{picked.length >= 2 ? zen(picked.length) + 'つ選びました' : '１つ選びました。もう１つ選ぶと並べられます'}</span>
+            {picked.length >= 2 ? <button type="button" className="do" onClick={() => go({ name: 'compare', ids: picked.slice() })}>並べて比べる</button> : null}
             <button type="button" onClick={() => setPicked([])}>やめる</button>
           </motion.div>
         ) : null}

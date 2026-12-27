@@ -36,7 +36,7 @@ function Shelf({ dec }: { dec: number }) {
     <>
       <div className="flex items-center justify-between gap-4">
         <Title>これまでの経験</Title>
-        {items.length >= 2 ? <button type="button" className="pillbtn" onClick={() => { setPicked([]); go({ name: 'choose' }) }}>２つを比べる</button> : null}
+        {items.length >= 2 ? <button type="button" className="pillbtn" onClick={() => { setPicked([]); go({ name: 'choose' }) }}>並べて比べる</button> : null}
       </div>
       <div className="decbar mt-4" role="tablist" aria-label="年代を選ぶ" style={{ '--n': shelfDecades(items, birth).length } as React.CSSProperties}>
         {shelfDecades(items, birth).map(d => {
@@ -134,7 +134,7 @@ export function Detail({ id }: { id: number }) {
       <KindView x={x} />
       {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
       <div className="grid gap-3 min-[900px]:grid-cols-2">{face('good')}{face('hard')}</div>
-      <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>これと比べる</Btn>
+      <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
       <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
       {related.length ? (
         <>
