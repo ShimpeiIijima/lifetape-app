@@ -1,5 +1,5 @@
 /* 経験を足す・直す。1ページにまとめた形（真平 12/27 22:55「複数ページは使い勝手が悪い。1ページに集約」）と、保存のあと。
-   PCの幅では2列：左に タイトル・写真・いつごろ・気持ち・分野・音楽、右に ★8つ・きっかけ・人・効いたこと。下に、書く人だけが開くメモ。
+   PCの幅では2列：左に タイトル・いつごろ・写真・気持ち・分野・音楽、右に ★8つ・きっかけ・人・効いたこと。下に、書く人だけが開くメモ。
    必須は「いつごろ」だけ。上と下の「保存する」で、どこまで入れていても保存できる。文字と余白は10問の画面と 38-experience-input/SPEC.md に合わせる。
    項目と言葉は config.ts のまま。入力は触るたびに自動で残る。 */
 import { AnimatePresence, motion } from 'motion/react'
@@ -176,21 +176,6 @@ function Form({ init }: { init: Draft }) {
           <div className="cols">
             <section className="rows" aria-label="経験のこと">
         <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
-        <Row name="写真">
-          <div className="photos" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles([...e.dataTransfer.files]) }}>
-            <AnimatePresence initial={false}>
-              {urls.map(u => (
-                <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
-                  <img src={u.url} alt="" />
-                  <button type="button" aria-label="この写真を外す" onClick={() => set({ photoIds: f.photoIds.filter(i => i !== u.id) })}>×</button>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-            <button type="button" className="addp" onClick={() => file.current?.click()} aria-label="写真・スクショを足す">{busy ? '…' : '＋'}</button>
-            <span className="hint">選ぶ・ここに置く・貼り付ける（任意）</span>
-            <input ref={file} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) addFiles(fs) }} />
-          </div>
-        </Row>
         <Row name="いつごろ" id="when" must>
           {birth ? (
             <label className="agebox">
@@ -207,6 +192,21 @@ function Form({ init }: { init: Draft }) {
               {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{birth && y >= birth ? <small>{y - birth}歳</small> : null}</button>)}
             </div>
           ) : null}
+        </Row>
+        <Row name="写真">
+          <div className="photos" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles([...e.dataTransfer.files]) }}>
+            <AnimatePresence initial={false}>
+              {urls.map(u => (
+                <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
+                  <img src={u.url} alt="" />
+                  <button type="button" aria-label="この写真を外す" onClick={() => set({ photoIds: f.photoIds.filter(i => i !== u.id) })}>×</button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            <button type="button" className="addp" onClick={() => file.current?.click()} aria-label="写真・スクショを足す">{busy ? '…' : '＋'}</button>
+            <span className="hint">選ぶ・ここに置く・貼り付ける（任意）</span>
+            <input ref={file} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) addFiles(fs) }} />
+          </div>
         </Row>
         <Row name="気持ち">
           <div className="tags" role="group" aria-label="その時の気持ち">
