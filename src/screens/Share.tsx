@@ -4,6 +4,7 @@ import { WORDS, decadeOf, toneOf } from '../config'
 import { lastOf, useAxes, useItems, useSettings, type Item } from '../db'
 import { ageText, titleOf } from '../lib'
 import { useNav, type Route } from '../nav'
+import { zen } from '../same'
 import { BackBtn, Btn, Sub, Title } from '../ui'
 
 function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number, max: number) {
@@ -25,7 +26,7 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
   const [withText, setWithText] = useState(true)
   const a = route.kind === 'axis' ? axes?.find(x => x.id === route.id) : undefined
   const xs = (items ? (a ? a.ids : route.kind === 'pair' ? route.ids : []).map(id => items.find(x => x.id === id)).filter(Boolean) : []) as Item[]
-  const ok = route.kind === 'axis' ? !!a : xs.length === 2
+  const ok = route.kind === 'axis' ? !!a : xs.length >= 2
   const birth = st?.birth
 
   useEffect(() => {
@@ -45,24 +46,25 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
       if (a.next) { c.font = '30px ' + F; wrap(c, '次にやるなら：' + a.next, 104, Math.max(end + 14, y + 318), 872, 44, 1) }
       y += 440
     }
-    const colW = xs.length === 2 ? 465 : 960, bodyMax = a ? 5 : 8
+    /* 並べた数だけ列に分ける。3つ以上は列が細くなるので、文字を少し小さくする */
+    const cols = Math.max(1, xs.length), colW = (960 - 30 * (cols - 1)) / cols, bodyMax = a ? 5 : 8, z = cols > 2 ? 0.8 : 1
     xs.forEach((x, i) => {
       const left = 60 + i * (colW + 30)
       c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(left, y, colW, 180, 24); c.fill()
       c.fillStyle = toneOf(decadeOf(x.year)); c.beginPath(); c.roundRect(left, y, 14, 180, [24, 0, 0, 24]); c.fill()
       c.fillStyle = '#6b675f'; c.font = '26px ' + F; c.fillText(x.year + '年' + (ageText(birth, x.year) ? '　' + ageText(birth, x.year) : ''), left + 40, y + 30)
-      c.fillStyle = '#16150f'; c.font = '700 34px ' + F; wrap(c, titleOf(x), left + 40, y + 72, colW - 70, 46, 2)
+      c.fillStyle = '#16150f'; c.font = '700 ' + 34 * z + 'px ' + F; wrap(c, titleOf(x), left + 40, y + 72, colW - 70, 46 * z, 2)
       if (withText) {
         let yy = y + 210
         for (const [k, col] of [['good', '#1f6b5c'], ['hard', '#a23a22']] as const) {
           c.fillStyle = col; c.font = '700 26px ' + F; c.fillText(WORDS[k], left + 8, yy)
-          c.font = '27px ' + F; c.fillStyle = x[k] ? '#16150f' : '#8a857b'
-          yy = wrap(c, x[k] || '（まだ書いていません）', left + 8, yy + 44, colW - 16, 40, bodyMax) + 26
+          c.font = 27 * z + 'px ' + F; c.fillStyle = x[k] ? '#16150f' : '#8a857b'
+          yy = wrap(c, x[k] || '（まだ書いていません）', left + 8, yy + 44, colW - 16, 40 * z, bodyMax) + 26
         }
       }
     })
     c.fillStyle = '#6b675f'; c.font = '24px ' + F
-    c.fillText(xs.length === 2 ? 'この２つ、どこが似ていると思う？　話しながら聞かせてください。' : 'この言葉を読んで、思ったことを聞かせてください。', 60, 1275)
+    c.fillText(!a && xs.length >= 2 ? 'この' + zen(xs.length) + 'つ、どこが似ていると思う？　話しながら聞かせてください。' : 'この言葉を読んで、思ったことを聞かせてください。', 60, 1275)
   }, [a, xs, ok, withText, birth])
 
   if (!items || !axes || !st) return null

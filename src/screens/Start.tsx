@@ -26,7 +26,7 @@ export default function Start() {
       </div>
       <h1 className="t-title">うまくいかなかった経験にも、<br />よかった所がある。</h1>
       <p className="mt-3">
-        過去の経験を{CUE === 'music' ? '、あの頃の音楽をきっかけに' : ''}思い出して書き留めます。「{WORDS.good}」と「{WORDS.hard}」に分けて見返し、２つを並べて、自分が大事にしていることを自分の言葉にします。
+        過去の経験を{CUE === 'music' ? '、あの頃の音楽をきっかけに' : ''}思い出して書き留めます。「{WORDS.good}」と「{WORDS.hard}」に分けて見返し、似た経験を並べて、自分が大事にしていることを自分の言葉にします。
       </p>
       <InstallHint />
       <Btn onClick={begin} className="mt-6">はじめる</Btn>

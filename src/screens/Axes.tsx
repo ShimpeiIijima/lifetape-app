@@ -25,8 +25,8 @@ export function Axes() {
         )
       }) : (
         <>
-          <Sub>経験を２つ並べて書いた共通点が、ここに並びます。言葉はあとから何度でも直せます。</Sub>
-          <Btn kind="line" onClick={() => go({ name: 'choose' })}>２つを並べてみる</Btn>
+          <Sub>経験を並べて書いた共通点が、ここに並びます。言葉はあとから何度でも直せます。</Sub>
+          <Btn kind="line" onClick={() => go({ name: 'choose' })}>経験を並べてみる</Btn>
         </>
       )}
     </>
@@ -66,7 +66,7 @@ export function AxisPage({ id }: { id: number }) {
       <Btn kind="line" onClick={async () => { const v = (next ?? a.next).trim(); await db.axes.update(id, { next: v }); toast(v ? '残しました' : '空のまま残しました') }}>「次にやるなら」を残す</Btn>
       <Head>元になった経験</Head>
       {src.length ? src.map(x => <Row key={x.id} lead={<span className="w-14 flex-none"><Tape dec={decadeOf(x.year)} /></span>} title={titleOf(x)} sub={metaOf(x, st.birth)} onClick={() => go({ name: 'detail', id: x.id })} />) : <Sub>元の経験は消されています。</Sub>}
-      {src.length === 2 ? <Btn kind="quiet" onClick={() => go({ name: 'compare', ids: a.ids.slice() })}>２つを並べて読み直す</Btn> : null}
+      {src.length >= 2 && src.length === a.ids.length ? <Btn kind="quiet" onClick={() => go({ name: 'compare', ids: a.ids.slice() })}>並べて読み直す</Btn> : null}
       <details id="revise" className="card mt-4 px-4 py-1" open={fromTalk}>
         <summary className="flex min-h-[54px] items-center justify-between font-semibold">言葉を直す<span aria-hidden="true" className="text-muted">＋</span></summary>
         <label className="field !mt-1">きっかけ

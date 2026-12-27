@@ -5,6 +5,7 @@ import { CUE } from './config'
 import { useSettings } from './db'
 import { NavProvider, useNav, type Route } from './nav'
 import { Tap } from './ui'
+import { zen } from './same'
 import Start from './screens/Start'
 import Home from './screens/Home'
 import Music from './screens/Music'
@@ -14,6 +15,7 @@ import { Choose, Compare } from './screens/Compare'
 import { Axes, AxisPage } from './screens/Axes'
 import Share from './screens/Share'
 import Settings from './screens/Settings'
+import Favs from './screens/Favs'
 import { Answers, Intro } from './screens/Intro'
 import { Splash } from './Splash'
 import { InkFilters } from './Cassette'
@@ -35,19 +37,22 @@ function Screen({ route }: { route: Route }) {
     case 'axes': return <Axes />
     case 'axis': return <AxisPage id={route.id} />
     case 'share': return <Share route={route} />
+    case 'favs': return <Favs />
     case 'settings': return <Settings />
   }
 }
 
-const TABS: { name: 'home' | 'review' | 'music' | 'axes' | 'answers' | 'settings'; label: string; icon: string }[] = [
+const TABS: { name: 'home' | 'review' | 'music' | 'choose' | 'axes' | 'answers' | 'favs' | 'settings'; label: string; icon: string }[] = [
   { name: 'home', label: 'ホーム', icon: 'M3 11 12 3 21 11V21H15V14H9V21H3Z' },
   { name: 'review', label: '経験', icon: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z' },
   ...(CUE === 'music' ? [{ name: 'music' as const, label: '音楽', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z' }] : []),
+  { name: 'choose', label: '比較', icon: 'M4 4h6v16H4zM14 4h6v16h-6z' },
   { name: 'axes', label: '自分の基準', icon: 'M12 6Q7 3 2 4V20Q7 19 12 22Q17 19 22 20V4Q17 3 12 6V22' },
   { name: 'answers', label: '分析', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+  { name: 'favs', label: 'お気に入り', icon: 'M12 20.5S4 15.6 4 9.6A4.3 4.3 0 0 1 12 7.4A4.3 4.3 0 0 1 20 9.6C20 15.6 12 20.5 12 20.5Z' },
   { name: 'settings', label: '設定', icon: 'M4 7H20M4 12H20M4 17H20M8 5V9M15 10V14M10 15V19' },
 ]
-const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].includes(r.name) ? 'review' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : r.name === 'answers' ? 'answers' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
+const tabOf = (r: Route) => (['review', 'disc', 'detail'].includes(r.name) ? 'review' : ['choose', 'compare'].includes(r.name) ? 'choose' : r.name === 'favs' ? 'favs' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : r.name === 'answers' ? 'answers' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
 
 function Shell() {
   const { route, idx, dir, go, picked, setPicked } = useNav()
@@ -67,8 +72,8 @@ function Shell() {
       <AnimatePresence>
         {showPick ? (
           <motion.div className="pickbar" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}>
-            <span className="flex-1">{picked.length === 2 ? '２つ選びました' : '１つ選びました。もう１つ選ぶと並べられます'}</span>
-            {picked.length === 2 ? <button type="button" className="do" onClick={() => go({ name: 'compare', ids: picked.slice() })}>並べて比べる</button> : null}
+            <span className="flex-1">{picked.length >= 2 ? zen(picked.length) + 'つ選びました' : '１つ選びました。もう１つ選ぶと並べられます'}</span>
+            {picked.length >= 2 ? <button type="button" className="do" onClick={() => go({ name: 'compare', ids: picked.slice() })}>並べて比べる</button> : null}
             <button type="button" onClick={() => setPicked([])}>やめる</button>
           </motion.div>
         ) : null}
