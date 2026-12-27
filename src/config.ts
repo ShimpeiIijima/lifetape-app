@@ -124,10 +124,33 @@ export const CASSETTE = {
   /* 紙テープのメモ（design/mockups/41-cassette-all/SPEC.md、なぐり書きの強さ「2 ふつう」）。
      left/top/width=カセットに対する位置（%）、tilt=テープの傾き、rot/scale/dy/gap=1文字ごとのばらつきの幅（度、割合、em、em）、
      line/skew=行全体の傾きと斜体（度）、wobble=線のゆれ（px。小さいカセットは wobbleSmall） */
-  memo: { left: 5, top: 9.5, width: 72, tilt: -2, rot: 5, scale: 0.09, dy: 0.06, gap: 0.05, line: -2.5, skew: -3, wobble: 2.5, wobbleSmall: 1.1 },
-  /* ラベルに直接書く年代（真平 12/27 23:01）。text=書く言葉（仮。「1980s」などに替える時はここ）、side=左右の余白、top/height=位置（%）、line=行の傾き、size=文字の大きさ（カセットの幅に対する%） */
-  decade: { text: (dec: number) => dec + '年代', side: 20, top: 60.5, height: 11.5, line: -1.5, size: 6.8 },
+  /* 12/27 23:53 真平「傾きなどはもう少し軽微で。少し読みづらい」→ 軽いばらつきに（design/mockups/41-cassette-all/SPEC.md「確定」の値） */
+  memo: { left: 5, top: 9.5, width: 72, tilt: -2, rot: 2.5, scale: 0.05, dy: 0.03, gap: 0.02, line: -1.5, skew: -1.5, wobble: 1.2, wobbleSmall: 0.6 },
+  /* ラベルに書く年代の数字（真平 12/27 23:53）。「- 1970 -」の形で、年代ごとにその年代らしい書体。手書きではなく、傾きもつけない。
+     text=書く言葉、side=左右の余白、top/height=位置（%）、size=文字の大きさ（カセットの幅に対する%。書体ごとの係数 k を掛ける）。
+     fonts=年代ごとの書体（family、太さ、係数 k、字間 em）。1970年代より前は1970年代の書体。書体は main.tsx で読み込む（数字のある latin の分だけ） */
+  decade: {
+    text: (dec: number) => '- ' + dec + ' -', side: 20, top: 60.5, height: 11.5, size: 7,
+    fonts: {
+      1970: { family: 'Dela Gothic One', weight: 400, k: 1, gap: 0 },
+      1980: { family: 'DotGothic16', weight: 400, k: 1.15, gap: 0.04 },
+      1990: { family: 'Mochiy Pop One', weight: 400, k: 0.98, gap: 0 },
+      2000: { family: 'M PLUS Rounded 1c', weight: 700, k: 1.08, gap: 0.02 },
+      2010: { family: 'Oswald', weight: 500, k: 1.15, gap: 0.03 },
+      2020: { family: 'Space Grotesk', weight: 700, k: 1.08, gap: 0.01 },
+    } as Record<number, { family: string; weight: number; k: number; gap: number }>,
+  },
 }
+/* 紙テープの手書きの書体（設定で選べる。最初は Zen Kurenaido。真平 12/27 23:53）。
+   stroke=細い書体を太らせる縁の太さ（px）、scale=大きさの係数。値は design/mockups/41-cassette-all/scribble.py の HANDS */
+export type HandKey = 'kurenaido' | 'yomogi' | 'yujiboku' | 'yusei'
+export const HANDS: { key: HandKey; label: string; note: string; family: string; stroke: number; scale: number }[] = [
+  { key: 'kurenaido', label: 'Zen Kurenaido', note: '細いペンの走り書き', family: 'Zen Kurenaido', stroke: 0.5, scale: 1.1 },
+  { key: 'yomogi', label: 'Yomogi', note: 'ペンで書いた丸い字', family: 'Yomogi', stroke: 0.5, scale: 1.08 },
+  { key: 'yujiboku', label: 'Yuji Boku', note: '筆ペンの字', family: 'Yuji Boku', stroke: 0.3, scale: 1.08 },
+  { key: 'yusei', label: 'Yusei Magic', note: '油性マジックの太い字', family: 'Yusei Magic', stroke: 0, scale: 1 },
+]
+export const HAND_DEFAULT: HandKey = 'kurenaido'
 /* 再生する装置の写真の中の位置（design/assets/deck/README.md。装置の幅・高さに対する%）。
    spindles=軸の画像の左端、cassette=くぼみに収まるカセット（リールの中心が軸の中心に重なる大きさ）。
    first/again=開いた時の動きの長さ（ミリ秒。はじめて／2回目から） */

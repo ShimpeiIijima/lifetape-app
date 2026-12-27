@@ -14,7 +14,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icon-192.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,avif,webp,png,jpg}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,avif,webp,png,jpg}'], maximumFileSizeToCacheInBytes: 4_000_000,
+        // 書体は数が多いので先には入れず、一度使ったものを端末に残す（電波がなくても同じ字で出る）
+        runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 600 } } }],
+      },
       manifest: {
         name: 'LIFETAPE',
         short_name: 'LIFETAPE',

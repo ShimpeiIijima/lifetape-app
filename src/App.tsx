@@ -18,6 +18,7 @@ import Settings from './screens/Settings'
 import Favs from './screens/Favs'
 import { Answers, Intro } from './screens/Intro'
 import { Splash } from './Splash'
+import { useHand } from './hand'
 import { InkFilters } from './Cassette'
 
 function Screen({ route }: { route: Route }) {
@@ -101,6 +102,7 @@ function Shell() {
 
 export default function App() {
   const settings = useSettings()
+  useHand()
   /* 開いた時の動きの長さは、開いた時点で「はじめる」を済ませていたかで決める（途中で変えない） */
   const [first, setFirst] = useState<boolean | null>(null)
   if (settings && first === null) setFirst(!settings.started)

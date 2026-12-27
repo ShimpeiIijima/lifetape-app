@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CUE, QUESTIONS, VERSION, WORDS } from '../config'
+import { CUE, HANDS, QUESTIONS, VERSION, WORDS } from '../config'
+import { handOf, loadAllHands } from '../hand'
 import { dateLabel, exportAll, importAll, setKV, today, useAxes, useIntro, useItems, useSettings, wipeAll } from '../db'
 import { useNav } from '../nav'
 import { Btn, Head, Sub, Title } from '../ui'
@@ -36,6 +37,7 @@ export default function Settings() {
   const file = useRef<HTMLInputElement>(null)
   const [last, setLast] = useState<string | null>(() => { try { return localStorage.getItem('lifetape-backup-day') } catch { return null } })
   useEffect(() => { navigator.storage?.persisted?.().then(setKept).catch(() => {}) }, [])
+  useEffect(() => { loadAllHands() }, [])
   if (!st || !items || !axes || !intro) return null
   /* もう一度10問に答える日。通知は出せないので、その日以降に開いた時にホームで知らせる */
   const day = remind ?? st.remind ?? ''
@@ -71,6 +73,16 @@ export default function Settings() {
         <input id="birth" className="input" type="number" inputMode="numeric" min={1920} max={2020} value={birth ?? st.birth ?? ''} onChange={e => setBirth(e.target.value)} />
       </label>
       <Btn kind="line" onClick={saveBirth}>生まれた年を保存する</Btn>
+      <Head>紙テープの手書きの書体</Head>
+      <Sub>カセットに貼る紙テープの、タイトルの字です。</Sub>
+      <div className="handpick" role="group" aria-label="紙テープの手書きの書体">
+        {HANDS.map(h => (
+          <button key={h.key} type="button" aria-pressed={handOf(st.hand).key === h.key} onClick={async () => { await setKV('settings', { ...st, hand: h.key }); toast('書体を替えました') }}>
+            <span className="sample" style={{ fontFamily: '"' + h.family + '", cursive', WebkitTextStroke: h.stroke + 'px currentColor' }}>木工を始めた</span>
+            <span className="nm">{h.label}　{h.note}</span>
+          </button>
+        ))}
+      </div>
       <Head>もう一度10問に答える日</Head>
       <Sub>決めた日からあとにこのアプリを開くと、ホームでお知らせします。この端末の中だけで動くので、アプリを閉じている間に通知は届きません。</Sub>
       {QUESTIONS.every(q => intro[q.key] !== undefined) ? null : <Sub>お知らせは、最初の10問を答え終えてから出ます。</Sub>}
