@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { CUE, WORDS, decadeOf } from '../config'
 import { db, getKV, lastOf, pairKey, setKV, today, useAxes, useItems, useSettings, type Item } from '../db'
-import { decadesOf, editRecord, inDecade, metaOf, newRecord, titleOf } from '../lib'
+import { editRecord, newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { BackBtn, Btn, Eyebrow, Head, Jacket, Sub, Tap, Title } from '../ui'
 import { Thumb, usePhotoIndex } from '../photos'
-import { Feels } from './Review'
+import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 
 /* ---- 比べる２つを、全部の年代の経験から選ぶ ---- */
 export function Choose() {
   const { go, back, picked, setPicked, toast } = useNav()
-  const items = useItems(), st = useSettings()
+  const items = useItems(), st = useSettings(), photos = usePhotoIndex()
   if (!items || !st) return null
   const top = (<><BackBtn onClick={back} label="戻る" /><div className="pt-14" /><Title>２つを並べてみる</Title></>)
   if (items.length < 2) return (
@@ -26,21 +26,13 @@ export function Choose() {
   return (
     <>{top}
       <Sub>並べたい経験を２つ選んでください。年代が違っても構いません。</Sub>
-      {decadesOf(items).map(dec => (
-        <div key={dec}>
-          <h2 className="mt-6 mb-1 flex items-center gap-3 font-bold"><Jacket dec={dec} className="w-9 flex-none" sizes="36px" />{dec}年代</h2>
-          {inDecade(items, dec).map(x => {
-            const on = picked.includes(x.id)
-            return (
-              <Tap key={x.id} className="choice card mt-2.5 flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left cursor-pointer" aria-pressed={on} onClick={() => toggle(x.id)}
-                style={on ? { borderColor: 'var(--fg)', boxShadow: '0 0 0 1.5px var(--fg)' } : undefined}>
-                <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{titleOf(x)}</span><span className="t-cap block">{metaOf(x, st.birth)}</span></span>
-                <span aria-hidden="true" className={'grid h-7 w-7 place-items-center rounded-full border text-sm font-bold ' + (on ? 'border-transparent bg-btn text-btnfg' : 'border-edge')}>{on ? '✓' : ''}</span>
-              </Tap>
-            )
-          })}
-        </div>
-      ))}
+      <ExpGrid>
+        {items.map(x => {
+          const on = picked.includes(x.id)
+          return <div key={x.id} className="choice"><ExpCard x={x} photo={photos?.get(x.id)?.[0]} pressed={on} label={titleOf(x) + (on ? '（選択中）' : '')} onClick={() => toggle(x.id)}
+            corner={on ? <span className="corner grid place-items-center" aria-hidden="true" style={{ background: '#fff', color: '#141416' }}>✓</span> : null} /></div>
+        })}
+      </ExpGrid>
     </>
   )
 }

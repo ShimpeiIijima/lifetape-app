@@ -1,21 +1,20 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf } from '../config'
-import { db, lastOf, useAxes, useItems, useSettings, type Item } from '../db'
-import { Gallery, Thumb, usePhotoIndex } from '../photos'
-import { SongRow, songText } from '../cue/music'
+import { db, lastOf, useAxes, useItems, useSettings } from '../db'
+import { Gallery, usePhotoIndex } from '../photos'
+import { ExpCard, ExpGrid, Feels } from '../ExpCard'
+export { Feels }
+import { SongRow } from '../cue/music'
 import { Deck } from '../Deck'
 import { editRecord, inDecade, metaOf, newRecord, shelfDecades, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { BackBtn, Btn, Chips, Head, Jacket, Sub, Tap, Title } from '../ui'
 
 /* ---- 見返す：年代のアルバムの棚 ---- */
-export const Feels = ({ x, className = '' }: { x: Item; className?: string }) =>
-  x.feelings?.length ? <span className={'feels ' + className} aria-label={'気持ち：' + x.feelings.map(k => feelingOf(k)?.label).join('、')}>{x.feelings.map(k => feelingOf(k)?.emoji).join(' ')}</span> : null
-
 export function Review() {
   const { go } = useNav()
-  const items = useItems(), st = useSettings()
+  const items = useItems(), st = useSettings(), photos = usePhotoIndex()
   if (!items || !st) return null
   return (
     <>
@@ -34,6 +33,13 @@ export function Review() {
           )
         })}
       </div>
+      {items.length ? (
+        <>
+          <Head>すべての経験</Head>
+          <Sub>年代ごとに色分けしています。色はアルバムの帯と同じです。</Sub>
+          <ExpGrid>{items.map(x => <ExpCard key={x.id} x={x} photo={photos?.get(x.id)?.[0]} onClick={() => go({ name: 'detail', id: x.id })} />)}</ExpGrid>
+        </>
+      ) : null}
       {items.length >= 2 ? <Btn kind="line" className="mt-8" onClick={() => go({ name: 'choose' })}>２つを並べてみる</Btn> : null}
     </>
   )
@@ -43,10 +49,10 @@ export function Review() {
 export function Disc({ dec }: { dec: number }) {
   const { go, picked, setPicked, toast, dir } = useNav()
   const items = useItems(), st = useSettings()
-  const [tab, setTab] = useState(0), [filter, setFilter] = useState(-1), [feel, setFeel] = useState('')
+  const [filter, setFilter] = useState(-1), [feel, setFeel] = useState('')
   const photos = usePhotoIndex()
   if (!items || !st) return null
-  const all = inDecade(items, dec), side = tab ? 'hard' : 'good', birth = st.birth
+  const all = inDecade(items, dec), birth = st.birth
   const list = all.filter(x => (filter < 0 || x.field === filter) && (!feel || x.feelings?.includes(feel)))
   const used = FEELINGS.filter(f => all.some(x => x.feelings?.includes(f.key)))
   const toggle = (id: number) => {
@@ -73,14 +79,7 @@ export function Disc({ dec }: { dec: number }) {
         </>
       ) : (
         <>
-          <div className="seg mt-5" role="tablist">
-            {[WORDS.good, WORDS.hard].map((t, i) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)}>
-                {tab === i ? <motion.span layoutId="segthumb" className="thumb" transition={{ type: 'spring', stiffness: 500, damping: 38 }} /> : null}
-                <span className="relative">{t}</span>
-              </button>
-            ))}
-          </div>
+          <div className="mt-4" />
           <Chips items={['すべて', ...FIELDS]} value={filter + 1} onChange={i => setFilter(i - 1)} label="分野で絞り込む" />
           {used.length ? (
             <div className="-mt-1 mb-3 flex flex-wrap gap-2" role="group" aria-label="気持ちで絞り込む">
@@ -88,30 +87,17 @@ export function Disc({ dec }: { dec: number }) {
             </div>
           ) : null}
           {list.length ? null : <Sub>この条件に合う経験は、このアルバムにはまだありません。</Sub>}
-          {list.map(x => {
-            const on = picked.includes(x.id), no = all.indexOf(x) + 1, ph = photos?.get(x.id)?.[0]
-            return (
-              <div key={x.id} className="item card mt-3 overflow-hidden">
-                <Tap className="open flex w-full gap-3.5 px-4 pt-4 pb-2 text-left cursor-pointer" onClick={() => go({ name: 'detail', id: x.id })}>
-                  <span aria-hidden="true" className="w-6 flex-none pt-0.5 text-center font-bold tabular-nums text-muted">{no}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-3"><b className="leading-snug">{titleOf(x)}</b><span className="t-cap flex-none tabular-nums">{x.year}</span></span>
-                    <Feels x={x} className="mt-1 block text-[1.125rem]" />
-                    {x[side] || !x.feelings?.length ? (
-                      <span className={'pre mt-1.5 block text-[0.9375rem] leading-relaxed ' + (x[side] ? (tab ? 'text-hard' : 'text-good') : 'text-muted')}>
-                        {x[side] || WORDS[side] + 'は、まだ書いていません。'}
-                      </span>
-                    ) : null}
-                    {CUE === 'music' && songText(x.song) ? <span className="t-cap mt-1.5 block">♪ {songText(x.song)}</span> : null}
-                  </span>
-                  {ph ? <Thumb photo={ph} className="h-[72px] w-[72px] flex-none rounded-xl" /> : null}
-                </Tap>
-                <div className="flex justify-end px-3 pb-3">
-                  <button type="button" className="chip pick" aria-pressed={on} aria-label={titleOf(x) + 'を比べる相手に選ぶ'} onClick={() => toggle(x.id)}>{on ? '✓ 選択中' : '比べる'}</button>
+          <ExpGrid>
+            {list.map(x => {
+              const on = picked.includes(x.id)
+              return (
+                <div key={x.id} className="item">
+                  <ExpCard x={x} photo={photos?.get(x.id)?.[0]} pressed={on || undefined} onClick={() => go({ name: 'detail', id: x.id })}
+                    corner={<button type="button" className="corner pick" aria-pressed={on} aria-label={titleOf(x) + 'を比べる相手に選ぶ'} onClick={() => toggle(x.id)}>{on ? '✓ 選択中' : '比べる'}</button>} />
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </ExpGrid>
         </>
       )}
     </>

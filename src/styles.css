@@ -185,3 +185,11 @@ details > summary::-webkit-details-marker { display: none; }
 .songtab { position: relative; flex: none; min-height: 46px; padding: 8px 18px; border-radius: 23px; background: var(--card); border: 1px solid var(--edge); font-size: var(--text-sub); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .songtab .on { position: absolute; inset: -1px; border-radius: 23px; background: var(--btn); }
 .songtab[aria-selected=true] { color: var(--btnfg); }
+
+/* ---- 経験のサムネイル（年代の色で色分け） ---- */
+.expcard .frame { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 16px; background: color-mix(in oklab, var(--tone) 18%, var(--field)); border-bottom: 6px solid var(--tone); box-shadow: 0 16px 30px -18px rgb(0 0 0 / .55); }
+.expcard .frame img { object-fit: cover; }
+.expcard .year { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--tone); color: #fff; font-size: 0.8125rem; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
+.expcard[data-on] .frame { outline: 3px solid var(--fg); outline-offset: 2px; }
+.expcard .corner { position: absolute; right: 8px; top: 8px; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 18px; background: rgb(20 20 22 / .72); color: #fff; font-size: 0.8125rem; font-weight: 700; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.expcard .corner[aria-pressed=true] { background: #fff; color: #141416; }

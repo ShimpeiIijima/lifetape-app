@@ -2,14 +2,12 @@
    曲は「思い出すきっかけ」なので、気持ちや分野などの分類とは混ぜず、この画面だけで扱う。 */
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { decadeOf } from '../config'
 import { SongRow, songText } from '../cue/music'
 import { useItems, type Item } from '../db'
-import { Thumb, usePhotoIndex } from '../photos'
-import { titleOf } from '../lib'
+import { usePhotoIndex } from '../photos'
+import { ExpCard, ExpGrid } from '../ExpCard'
 import { useNav } from '../nav'
-import { Btn, Eyebrow, Jacket, Sub, Tap, Title } from '../ui'
-import { Feels } from './Review'
+import { Btn, Eyebrow, Sub, Title } from '../ui'
 
 export default function Music() {
   const { go } = useNav()
@@ -41,18 +39,7 @@ export default function Music() {
           </div>
           <motion.section key={cur} className="musicgroup" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <SongRow song={xs[0].song} />
-            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 min-[900px]:grid-cols-4">
-              {xs.map(x => {
-                const ph = photos?.get(x.id)?.[0]
-                return (
-                  <Tap key={x.id} className="block text-left cursor-pointer" onClick={() => go({ name: 'detail', id: x.id })}>
-                    {ph ? <Thumb photo={ph} className="aspect-square w-full rounded-2xl shadow-[0_14px_28px_-16px_rgb(0_0_0/.5)]" /> : <Jacket dec={decadeOf(x.year)} sizes="200px" />}
-                    <span className="mt-2 block font-bold leading-snug">{titleOf(x)}</span>
-                    <span className="t-cap">{x.year}年 <Feels x={x} /></span>
-                  </Tap>
-                )
-              })}
-            </div>
+            <ExpGrid>{xs.map(x => <ExpCard key={x.id} x={x} photo={photos?.get(x.id)?.[0]} onClick={() => go({ name: 'detail', id: x.id })} />)}</ExpGrid>
           </motion.section>
           <Btn kind="line" className="mt-8" onClick={() => go({ name: 'cue' })}>♪ ほかの音楽から思い出す</Btn>
         </>

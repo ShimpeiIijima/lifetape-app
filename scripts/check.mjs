@@ -27,7 +27,7 @@ try {
   await p.locator('.track').nth(2).tap(); await shot('03-music')
   await tap('この音楽で思い出したことを書く'); await p.waitForSelector('#year')
   assert.equal(await p.inputValue('#year'), '1987')
-  await tap('保存する'); assert(await p.locator('#title').isVisible(), 'saved without title')
+  await p.selectOption('#year', ''); await tap('保存する'); assert(await p.locator('#title').isVisible(), 'saved without year'); await p.selectOption('#year', '1987')
   await p.fill('#title', 'バンドを組んでコンテストに出た'); await tap('プライベート')
   await p.locator('summary').tap(); await p.fill('#good', '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。'); await shot('04-record')
   await p.waitForTimeout(700); await p.reload(); await tap('続きを書く')
@@ -56,7 +56,6 @@ try {
   // 見返す
   await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await p.waitForSelector('.alb'); await shot('06-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('07-disc')
-  await p.getByRole('tab', { name: 'しんどかった所' }).tap(); await p.waitForSelector('text=休みがなく')
   await settle(); await p.locator('.pick').first().tap(); await p.waitForSelector('.pickbar')
   await p.getByRole('button', { name: 'アルバムの棚へ' }).tap(); await p.locator('.alb', { hasText: '1980年代' }).tap(); await p.waitForSelector('.item'); await settle()
   await p.locator('.pick').first().tap(); await shot('08-picked')

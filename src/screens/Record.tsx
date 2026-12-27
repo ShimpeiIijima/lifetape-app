@@ -50,7 +50,6 @@ function Form({ init }: { init: Draft }) {
     const title = f.title.trim(), sid = f.link ? trackId(f.link) : f.song.sid
     const need = (id: string, text: string) => { toast(text); document.getElementById(id)?.focus() }
     if (!f.year) return need('year', '「いつごろ」を選んでください')
-    if (!title && !f.photoIds.length) return need('title', '「したこと」を一言入れるか、写真を足してください')
     if (music && f.entry === 'cue' && !f.song.title.trim()) return need('stitle', '音楽の題名を入れてください')
     if (f.link && !sid) return need('slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください')
     const data = {
@@ -116,9 +115,9 @@ function Form({ init }: { init: Draft }) {
           {years.map(y => <option key={y} value={y}>{y}年{ageText(birth, y) ? '（' + ageText(birth, y) + '）' : ''}</option>)}
         </select>
       </label>
-      <label className="field">したこと
-        <small>やってみたこと、挑戦したことを一言で。写真があれば空でも構いません。</small>
-        <input id="title" className="input" maxLength={60} value={f.title} onChange={e => set({ title: e.target.value })} />
+      <label className="field">題目（任意）
+        <small>一言で。空のままでも保存できます。</small>
+        <input id="title" className="input" maxLength={40} value={f.title} onChange={e => set({ title: e.target.value })} />
       </label>
       <div className="field">その時の気持ち<small>近いものをいくつでも。選ばなくても構いません。</small></div>
       <div className="mt-2 grid grid-cols-3 gap-2 min-[900px]:grid-cols-6" role="group" aria-label="その時の気持ち">
