@@ -45,7 +45,8 @@ export interface Draft {
   /** 入力のどのページにいるか（0〜3）。途中から再開するために残す */
   step?: number
 }
-export interface Settings { started: boolean; birth: number | null }
+/** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true） */
+export interface Settings { started: boolean; birth: number | null; asked?: boolean }
 interface KV { key: string; value: unknown }
 
 export const db = new Dexie('lifetape') as Dexie & {

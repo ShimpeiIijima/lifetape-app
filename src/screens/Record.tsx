@@ -32,6 +32,16 @@ function Form({ init }: { init: Draft }) {
   const [step, setStep] = useState(Math.min(3, Math.max(0, init.step ?? 0)))
   const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
   const [manual, setManual] = useState(false)
+  /* 「何歳のころ」と年は連動する。年齢を入れると年代と年が選ばれ、年を選ぶと年齢が入る（生まれ年が分かる時だけ） */
+  const [age, setAge] = useState(() => (birth && init.year ? String(init.year - birth) : ''))
+  const typeAge = (raw: string) => {
+    const v = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[^0-9]/g, '')
+    setAge(v)
+    if (!birth) return
+    if (!v) return set({ year: '' })
+    const y = birth + +v
+    if (y <= new Date().getFullYear()) { set({ year: y }); setDec(decadeOf(y)) }
+  }
   const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
   const [saved, setSaved] = useState<number | null>(null)
   const [hover, setHover] = useState<[string, number] | null>(null)
@@ -156,6 +166,7 @@ function Form({ init }: { init: Draft }) {
   const pages = [
     /* 1 */ (
       <>
+        <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
         <Row name="写真">
           <div className="photos" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles([...e.dataTransfer.files]) }}>
             <AnimatePresence initial={false}>
@@ -172,16 +183,22 @@ function Form({ init }: { init: Draft }) {
           </div>
         </Row>
         <Row name="いつごろ">
+          {birth ? (
+            <label className="agebox">
+              <input id="age" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="30" aria-label="何歳のころ" value={age} onChange={e => typeAge(e.target.value)} />
+              <span>歳のころ</span>
+              <span className="hint">だいたいで構いません。下の年から選んでも入ります。</span>
+            </label>
+          ) : null}
           <div className="tags" role="group" aria-label="年代">
-            {decades.map(d => <button key={d} type="button" className="tag" aria-pressed={dec === d} onClick={() => { setDec(d); if (f.year && decadeOf(f.year) !== d) set({ year: '' }) }}>{d}年代</button>)}
+            {decades.map(d => <button key={d} type="button" className="tag" aria-pressed={dec === d} onClick={() => { setDec(d); if (f.year && decadeOf(f.year) !== d) { set({ year: '' }); setAge('') } }}>{d}年代</button>)}
           </div>
           {dec !== null ? (
             <div className="tags years" role="group" aria-label="年">
-              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => set({ year: f.year === y ? '' : y })}>{y}{ageText(birth, y) ? <small>{ageText(birth, y)}</small> : null}</button>)}
+              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{ageText(birth, y) ? <small>{ageText(birth, y)}</small> : null}</button>)}
             </div>
           ) : null}
         </Row>
-        <Row name="題目"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="題目" onChange={e => set({ title: e.target.value })} /></Row>
       </>
     ),
     /* 2 */ (

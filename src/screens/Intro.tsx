@@ -2,7 +2,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { INTRO_LEAD, NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
-import { setKV, useIntro, useItems, type Item } from '../db'
+import { setKV, useIntro, useItems, useSettings, type Item } from '../db'
 import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
@@ -43,6 +43,31 @@ function Lead({ onDone }: { onDone: () => void }) {
 
 const textOf = (q: (typeof QUESTIONS)[number], n: number | undefined) => (n === undefined ? '' : n < 0 ? NEUTRAL : q.options[n] ?? '')
 
+function Who() {
+  const { toast } = useNav()
+  const st = useSettings()
+  const [v, setV] = useState('')
+  const now = new Date().getFullYear()
+  const done = async (birth: number | null) => { await setKV('settings', { ...st!, birth, asked: true }) }
+  const next = () => { const b = +v; if (!(b >= 1920 && b <= now)) return toast('生まれた年は、西暦４けたで入れてください（例：1968）'); done(b) }
+  return (
+    <div className="intro who" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}>
+      <header><span className="nav" /><span /><button type="button" className="later" onClick={() => done(null)}>答えずに進む</button></header>
+      <div className="body">
+        <section className="col">
+          <p className="count">はじめに</p>
+          <h1>{'あなたが生まれたのは、\n何年ですか。'}</h1>
+          <form className="whoform" onSubmit={e => { e.preventDefault(); next() }}>
+            <label><input id="birth" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoFocus placeholder="1968" aria-label="生まれた年（西暦）" value={v} onChange={e => setV(e.target.value.replace(/[^0-9０-９]/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)))} /><span>年</span></label>
+            <button type="submit" className="whogo" disabled={v.length < 4}>次へ</button>
+          </form>
+          <p className="whonote">経験した時の年齢を出すために使います。この端末の中だけに残り、あとから設定で直せます。</p>
+        </section>
+      </div>
+    </div>
+  )
+}
+
 export function Intro() {
   const { go } = useNav()
   const saved = useIntro()
@@ -51,7 +76,10 @@ export function Intro() {
   /* 案内は、まだ1問も答えていない時だけ。途中から再開する時は出さない */
   const [lead, setLead] = useState<boolean | null>(null)
   useEffect(() => { if (saved && lead === null) setLead(!QUESTIONS.some(x => saved[x.key] !== undefined)) }, [saved, lead])
-  if (!saved || lead === null) return null
+  const st = useSettings()
+  if (!saved || lead === null || !st) return null
+  /* 10問の前に一度だけ、生まれた年を聞く（経験した時の年齢を出すため）。飛ばせる。設定でいつでも直せる */
+  if (lead && !st.asked && !st.birth) return <Who />
   if (lead) return <div className="intro" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}><Lead onDone={() => setLead(false)} /></div>
   const first = QUESTIONS.findIndex(q => saved[q.key] === undefined)
   const i = at ?? (first < 0 ? 0 : first), q = QUESTIONS[i]

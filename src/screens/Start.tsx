@@ -1,18 +1,15 @@
-import { useState } from 'react'
 import { motion } from 'motion/react'
 import { CUE, WORDS } from '../config'
-import { setKV } from '../db'
+import { getKV, setKV, type Settings } from '../db'
 import { useNav } from '../nav'
 import { Btn, Jacket, Sub } from '../ui'
 import { InstallHint } from './Settings'
 
 export default function Start() {
-  const { go, toast } = useNav()
-  const [birth, setBirth] = useState('')
+  const { go } = useNav()
   const begin = async () => {
-    const b = +birth
-    if (birth && !(b >= 1920 && b <= 2020)) return toast('生まれた年は西暦４けたで入れてください')
-    await setKV('settings', { started: true, birth: b || null })
+    const cur = await getKV<Settings>('settings', { started: false, birth: null })
+    await setKV('settings', { ...cur, started: true })
     go({ name: 'intro' }, { replace: true })
   }
   return (
@@ -31,10 +28,6 @@ export default function Start() {
         過去の経験を{CUE === 'music' ? '、あの頃の音楽をきっかけに' : ''}思い出して書き留めます。「{WORDS.good}」と「{WORDS.hard}」に分けて見返し、２つを並べて、自分が大事にしていることを自分の言葉にします。
       </p>
       <InstallHint />
-      <label className="field">生まれた年（任意）
-        <small>その頃の年齢の表示に使います。あとで変えられます。</small>
-        <input id="birth" className="input" type="number" inputMode="numeric" min={1920} max={2020} placeholder="例：1968" value={birth} onChange={e => setBirth(e.target.value)} />
-      </label>
       <Btn onClick={begin} className="mt-6">はじめる</Btn>
       <Sub>記録はこの端末だけに残り、どこにも送られません。{CUE === 'music' ? '曲を探す時は打った言葉が Apple に送られ、試聴する時は Apple Music の枠を読み込みます。' : ''}</Sub>
     </>

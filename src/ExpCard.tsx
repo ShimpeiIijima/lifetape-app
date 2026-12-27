@@ -1,4 +1,4 @@
-/* 経験１件のサムネイル：上に画像、下に題目。写真のない経験は、年代の色の面に題目を載せた文字カード。年代ごとに色分けする（色はレコードのジャケットの帯と同じ）。 */
+/* 経験１件のサムネイル：上に画像、下にタイトル。写真のない経験は、年代の色の面にタイトルを載せた文字カード。年代ごとに色分けする（色はレコードのジャケットの帯と同じ）。 */
 import type { ReactNode } from 'react'
 import { FIELDS, decadeOf, feelingOf, toneOf } from './config'
 import type { Item, Photo } from './db'

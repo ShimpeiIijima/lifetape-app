@@ -24,8 +24,8 @@ const settle = () => p.waitForFunction(() => document.querySelectorAll('main.pag
 const tap = async t => { await settle(); await p.getByRole('button', { name: t }).last().tap(); await p.waitForTimeout(60); await settle() }
 const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('items').objectStore('items').getAll(); q.onsuccess = () => res(q.result) } }))
 try {
-  await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
-  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.lead'); await settle(); await p.waitForTimeout(2200); await shot('01a-lead'); for (let k = 0; k < 3; k++) { await p.locator('.lead').tap(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700); await shot('01b-intro')
+  await p.goto(url); await p.waitForSelector('text=はじめる'); await shot('01-start')
+  await tap('はじめる'); await p.waitForSelector('.who'); await p.fill('#birth', '1968'); await shot('01b-who'); await tap('次へ'); await p.waitForSelector('.lead'); await settle(); await p.waitForTimeout(2200); await shot('01a-lead'); for (let k = 0; k < 3; k++) { await p.locator('.lead').tap(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700); await shot('01b-intro')
   await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('.home'); await shot('02-home-empty')
   // 音楽から
   await p.waitForSelector('.today'); await shot('03b-home-empty'); await tap('曲を探す'); await p.waitForSelector('#ssearch'); await shot('03c-cue'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap()
@@ -49,7 +49,7 @@ try {
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.today'); await tap('聴いて思い出す'); await p.waitForSelector('.musicplayer iframe'); assert((await p.locator('.musicplayer iframe').getAttribute('src')).endsWith('/222?i=111')); await p.waitForSelector('text=枠の中の再生ボタン'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('05c-home-music')
   await tap('この曲で思い出した経験を足す'); await p.waitForSelector('.rec'); await tap('1980年代'); await tap('1988年'); await tap('次へ'); assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'Get Wild' }).count(), 1); await tap('書きかけを消す'); await p.waitForSelector('.today')
   await p.setInputFiles('#homefile', ['src/assets/cover-1980.jpg']); await p.waitForSelector('.rec'); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1); await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 0)
-  await tap('1990年代'); await tap('1998年'); await p.fill('#title', '独立して店を開いた')
+  await p.fill('#age', '30'); assert.equal(await p.locator('.yearchip[aria-pressed=true]').getAttribute('aria-label'), '1998年'); await tap('1997年'); assert.equal(await p.inputValue('#age'), '29'); await tap('1998年'); assert.equal(await p.inputValue('#age'), '30'); await p.fill('#title', '独立して店を開いた')
   // 写真を2枚足し、1枚外して、もう一度足す。気持ちをタップで選ぶ
   await p.setInputFiles('#photofile', ['src/assets/cover-1990.jpg', 'src/assets/cover-2000.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
   await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1)
