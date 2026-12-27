@@ -824,7 +824,25 @@ b, strong { font-weight: 600; }
 @keyframes veilout { to { opacity: 0; } }
 @keyframes camout { to { opacity: 0; transform: scale(1.03); } }
 @keyframes gone { to { opacity: 0; } }
+/* ---- はじめの画面。カセットと見出し、説明、案内、ボタンの間をゆったり取る（真平 12/28 00:32「詰め込まれすぎている」）。
+   高さのある窓ではまとまりを縦のまん中に置き、低い窓ではカセットと間を縮めて「はじめる」に届きやすくする ---- */
+.start { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding-bottom: 4vh; }
+/* 枠の高さは、重ねた3つのカセット（傾きと下へのずれを含む）が収まる比率。見出しに重ならない */
+.starttapes { position: relative; flex: none; width: clamp(200px, 80vh - 260px, min(100%, 520px)); aspect-ratio: 1 / .46; margin: clamp(8px, 3vh, 32px) auto clamp(28px, 6.5vh, 64px); }
 .starttapes .tape { filter: drop-shadow(0 18px 24px rgb(0 0 0 / .2)); }
+/* 本体の写真は穴が透けているので、重ねた時に後ろのカセットの色や文字がのぞかないよう、穴の奥を暗くふさぐ */
+.starttapes .tape::before { content: ""; position: absolute; inset: 14% 9% 3% 9%; background: #141416; }
+.start .startlead { margin-top: clamp(14px, 2.4vh, 22px); line-height: 1.75; }
+.start .hint { margin-top: clamp(22px, 4.5vh, 40px); padding: 20px 22px; }
+.start .hint .t-sub { margin-top: 8px; }
+.start .btn { margin-top: clamp(22px, 4.5vh, 40px); }
+.start > .t-sub { margin-top: 18px; }
+@media (max-width: 899px) {
+  .starttapes { margin: 8px auto clamp(24px, 4.2vh, 36px); }
+  .start .hint, .start .btn { margin-top: clamp(18px, 3vh, 26px); }
+}
+/* 低い窓（ノートPCなど）では上の余白も詰めて、「はじめる」まで一目で見えるようにする */
+@media (min-width: 900px) and (max-height: 760px) { .page[data-bare]:has(.start) { padding-top: 20px; } .starttapes { margin-top: 0; } }
 
 /* ---- 並べて比べる（2〜4つ）。行をそろえて横に読めるようにし、そろっている所は色だけでなく ✓ と言葉でも示す ---- */
 .facets { margin-top: 14px; display: grid; gap: 8px; }
