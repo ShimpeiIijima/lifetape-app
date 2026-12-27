@@ -1,4 +1,4 @@
-/* 経験を足す・直す。1ページにまとめた形（真平 12/27 22:55「複数ページは使い勝手が悪い。1ページに集約」）と、保存のあと。
+/* 経験を追加・直す。1ページにまとめた形（真平 12/27 22:55「複数ページは使い勝手が悪い。1ページに集約」）と、保存のあと。
    上にタイトル。PCの幅では2列：左に 音楽・いつごろ（年齢）・写真、右に 気持ち・分野・きっかけ・人・効いたこと・★8つ（真平 12/27 23:14）。
    右は広めにとり、選ぶ札は1行に、★は1項目1行に収める（真平 12/27 23:23「右が窮屈」「★が見づらい」）。
    その下に よかった所・しんどかった所 を横に並べ、一番下に何でも書けるメモ。
@@ -128,13 +128,13 @@ function Form({ init }: { init: Draft }) {
     return (
       <div className="rec recdone" style={style}>
         <div className="body"><div className="col">
-          <p className="count">経験を足す</p>
+          <p className="count">経験を追加</p>
           <h1>保存しました。</h1>
           <div className="donecard">
             {urls[0] ? <img src={urls[0].url} alt="" /> : <span className="noimg" />}
             <span><span className="yr">{f.year}年</span><b>{f.title.trim() || '無題の記録'}</b></span>
           </div>
-          {rated < SCALES.length ? <p className="note">★は {rated} / {SCALES.length} まで付いています。残りは、あとからでも足せます。</p> : null}
+          {rated < SCALES.length ? <p className="note">★は {rated} / {SCALES.length} まで付いています。残りは、あとからでも追加できます。</p> : null}
           <div className="acts">
             <button type="button" className="go" onClick={() => go({ name: 'detail', id: saved }, { replace: true })}>この経験を見る</button>
             {rated < SCALES.length ? <button type="button" className="ghost" onClick={() => editRecord(go, saved, 'stars')}>続きを入れる</button> : null}
@@ -154,13 +154,13 @@ function Form({ init }: { init: Draft }) {
     <div className="rec one" style={style}>
       <header>
         <button type="button" className="nav" onClick={cancel} aria-label={f.id ? '直さずに戻る' : '書きかけを消して閉じる'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-        <span className="count">{f.id ? '記録を直す' : '経験を足す'}</span>
+        <span className="count">{f.id ? '記録を直す' : '経験を追加'}</span>
         <button type="button" className="go small" data-wait={f.year ? undefined : ''} onClick={() => save()}>保存する</button>
       </header>
       <div className="body">
         <div className="col">
           <h1>どんな経験でしたか。</h1>
-          <p className="lead">必須は「いつごろ」だけです。ほかは分かる所だけで構いません。あとからでも足せます。</p>
+          <p className="lead">必須は「いつごろ」だけです。ほかは分かる所だけで構いません。あとからでも追加できます。</p>
           <div className="rows top">
         <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
           </div>
@@ -216,12 +216,12 @@ function Form({ init }: { init: Draft }) {
             <Row key={a.key} name={a.label}>
               <div className="tags" role="group" aria-label={a.label}>
                 {options.map(o => <button key={o} type="button" className="tag" aria-pressed={cur.includes(o)} disabled={full && !cur.includes(o)} onClick={() => put(cur.includes(o) ? cur.filter(c => c !== o) : a.multi ? [...cur, o] : [o])}>{o}</button>)}
-                {a.free && adding !== a.key && !full ? <button type="button" className="tag plain" onClick={() => { setAdding(a.key); setWord('') }}>＋ 言葉を足す</button> : null}
+                {a.free && adding !== a.key && !full ? <button type="button" className="tag plain" onClick={() => { setAdding(a.key); setWord('') }}>＋ 言葉を追加</button> : null}
                 {a.free && adding === a.key ? (
                   <span className="addword">
-                    <input id={'tag-' + a.key} className="line" autoFocus maxLength={24} placeholder="自分の言葉で短く" aria-label={a.label + 'を自分の言葉で足す'} value={word} onChange={e => setWord(e.target.value)}
+                    <input id={'tag-' + a.key} className="line" autoFocus maxLength={24} placeholder="自分の言葉で短く" aria-label={a.label + 'を自分の言葉で追加'} value={word} onChange={e => setWord(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
-                    <button type="button" className="tag" disabled={!word.trim()} onClick={add}>足す</button>
+                    <button type="button" className="tag" disabled={!word.trim()} onClick={add}>追加</button>
                   </span>
                 ) : null}
               </div>
@@ -252,8 +252,8 @@ function Form({ init }: { init: Draft }) {
           </div>
           {/* 書く所：よかった所・しんどかった所を横に並べ、その下に何でも書けるメモ */}
           <div className="faces" id="faces">
-            <label className="face good"><span>{WORDS.good}</span><textarea id="good" maxLength={1000} placeholder="任意。あとからでも足せます" value={f.good} onChange={e => set({ good: e.target.value })} /></label>
-            <label className="face hard"><span>{WORDS.hard}</span><textarea id="hard" maxLength={1000} placeholder="任意。あとからでも足せます" value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
+            <label className="face good"><span>{WORDS.good}</span><textarea id="good" maxLength={1000} placeholder="任意。あとからでも追加できます" value={f.good} onChange={e => set({ good: e.target.value })} /></label>
+            <label className="face hard"><span>{WORDS.hard}</span><textarea id="hard" maxLength={1000} placeholder="任意。あとからでも追加できます" value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
           </div>
           <div className="memosec">
             <p className="memohead"><span className="name">メモ</span><span className="hint">備考として、何でも自由に（任意）</span></p>

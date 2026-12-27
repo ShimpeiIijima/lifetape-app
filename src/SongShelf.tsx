@@ -1,4 +1,4 @@
-/* 曲を開いた時に出すもの：Apple Music の枠と、その曲を添えた経験の列。最後に「この曲で思い出した経験を足す」。
+/* 曲を開いた時に出すもの：Apple Music の枠と、その曲を添えた経験の列。最後に「この曲で思い出した経験を追加」。
    ホームの「きょうの音楽」と、音楽の画面で共通。年・年代の色は、曲ではなく経験の年から出す（真平 12/27 21:03）。 */
 import { decadeOf, toneOf } from './config'
 import { MusicPlayer, canPlay } from './cue/music'
@@ -23,7 +23,7 @@ export function SongShelf({ song, items, photos }: { song: Song; items: Item[]; 
             </button>
           )
         })}
-        <button type="button" className="sq addsq" onClick={() => newRecord(go, 'cue', song)}><span className="pic"><span className="plus">＋</span></span><b>この曲で思い出した経験を足す</b></button>
+        <button type="button" className="sq addsq" onClick={() => newRecord(go, 'cue', song)}><span className="pic"><span className="plus">＋</span></span><b>この曲で思い出した経験を追加</b></button>
       </div>
     </div>
   )

@@ -105,7 +105,7 @@ export function Intro({ again: wantAgain = false }: { again?: boolean }) {
     } else {
       await setKV('intro', next)
       if (!(await getKV<string>('introDate', ''))) await setKV('introDate', today())
-      return setDone(true) /* 最初の10問を答え終えたら、分析ではなく「経験を1つ足す」へ。答えを見る道も残す */
+      return setDone(true) /* 最初の10問を答え終えたら、分析ではなく「経験を1つ追加」へ。答えを見る道も残す */
     }
     go({ name: 'answers' }, { replace: true })
   }
@@ -118,9 +118,9 @@ export function Intro({ again: wantAgain = false }: { again?: boolean }) {
       <div className="body">
         <section className="col after">
           <motion.p className="count" {...rise(0)}>10問の答えを残しました</motion.p>
-          <motion.h1 {...rise(0)}>{'つぎは、経験を１つ\n足してみましょう。'}</motion.h1>
+          <motion.h1 {...rise(0)}>{'つぎは、経験を１つ\n追加してみましょう。'}</motion.h1>
           <div className="opts" data-n="2">
-            <motion.button type="button" className="opt go" onClick={() => newRecord(go, 'exp')} {...rise(0.12)}><span>経験を足す</span><span className="arrow" aria-hidden="true">›</span></motion.button>
+            <motion.button type="button" className="opt go" onClick={() => newRecord(go, 'exp')} {...rise(0.12)}><span>経験を追加</span><span className="arrow" aria-hidden="true">›</span></motion.button>
             <motion.button type="button" className="opt go mid" onClick={() => go({ name: 'answers' }, { replace: true })} {...rise(0.19)}><span>先に、10問の答えを見る</span><span className="arrow" aria-hidden="true">›</span></motion.button>
           </div>
         </section>
@@ -184,7 +184,7 @@ export function Answers() {
             </tbody>
           </table>
         </div>
-      ) : <Sub>★を付けた経験は、まだありません。経験を足して★を付けると、ここに並びます。</Sub>}
+      ) : <Sub>★を付けた経験は、まだありません。経験を追加して★を付けると、ここに並びます。</Sub>}
     </div>
   )
 }
@@ -277,7 +277,7 @@ function Counts({ items }: { items: Item[] }) {
         <ul className="mt-3">
           {rows.map(([k, n]) => <li key={k}><span>{label(k)}</span><i><u style={{ width: (n / max) * 100 + '%' }} /></i><b>{n} 件</b></li>)}
         </ul>
-      ) : <Sub>経験を足すと、登録した月ごとの件数がここに出ます。</Sub>}
+      ) : <Sub>経験を追加すると、登録した月ごとの件数がここに出ます。</Sub>}
     </div>
   )
 }

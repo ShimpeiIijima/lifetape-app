@@ -35,7 +35,7 @@ export default function Music() {
     <div className="musicpage">
       <Title>音楽</Title>
       <SongSearch keep picked={found?.tid} placeholder="曲名・歌手で探す" onPick={h => { setFound(songOf(h)); setOpen(null) }}
-        after={<button type="button" className="textlink" onClick={() => newRecord(go, 'cue')}>見つからない時は、手で書いて足す</button>} />
+        after={<button type="button" className="textlink" onClick={() => newRecord(go, 'cue')}>見つからない時は、手で書いて追加</button>} />
       {found ? (
         <div className="cuenow">
           <h2>{found.title}　<small>{found.artist}</small></h2>

@@ -58,7 +58,7 @@ function Shelf({ dec }: { dec: number }) {
           <>
             <p className="mt-3">{dec}年代の経験は、まだ入っていません。この頃のことを思い出してみますか。</p>
             {CUE === 'music' ? <Btn onClick={() => go({ name: 'music' })}>音楽から思い出す</Btn> : null}
-            <Btn kind={CUE === 'music' ? 'line' : 'primary'} onClick={() => newRecord(go, 'exp')}>この年代の経験を足す</Btn>
+            <Btn kind={CUE === 'music' ? 'line' : 'primary'} onClick={() => newRecord(go, 'exp')}>この年代の経験を追加</Btn>
           </>
         ) : (
           <>
@@ -77,7 +77,7 @@ function Shelf({ dec }: { dec: number }) {
                   </div>
                 )
               })}
-              <button type="button" className="addcard" onClick={() => newRecord(go, 'exp')}>＋ この年代に足す</button>
+              <button type="button" className="addcard" onClick={() => newRecord(go, 'exp')}>＋ この年代に追加</button>
             </ExpGrid>
           </>
         )}
@@ -105,7 +105,7 @@ export function Detail({ id }: { id: number }) {
     <div className="glass mt-3 p-5">
       <b className={'t-cap !font-semibold ' + (k === 'good' ? '!text-good' : '!text-hard')}>{WORDS[k]}</b>
       {x[k] ? <p className="pre mt-1.5">{x[k]}</p> : <p className="mt-1.5 text-muted">まだ書いていません。</p>}
-      {x[k] ? null : <Btn kind="quiet" onClick={() => editRecord(go, id, k)}>書き足す</Btn>}
+      {x[k] ? null : <Btn kind="quiet" onClick={() => editRecord(go, id, k)}>追記する</Btn>}
     </div>
   )
   return (
@@ -142,7 +142,7 @@ export function Detail({ id }: { id: number }) {
           <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
           <Btn kind="line" aria-pressed={favs.items.includes(id)} onClick={async () => toast((await toggleFavItem(id)) ? 'お気に入りに入れました' : 'お気に入りから外しました')}>{favs.items.includes(id) ? '♥ お気に入りから外す' : '♡ お気に入りに入れる'}</Btn>
           <Btn kind="line" onClick={() => go({ name: 'axisnew', id })}>この経験から、{WORDS.axis}を残す</Btn>
-          <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
+          <Btn kind="line" onClick={() => editRecord(go, id)}>追記・直す</Btn>
           {related.length ? (
             <>
               <Head>この経験から生まれた言葉</Head>

@@ -125,7 +125,7 @@ export function PhotoPicker({ ids, onChange, query = '' }: { ids: number[]; onCh
   }
   return (
     <div className="photos">
-      {over ? <div className="dropveil" aria-hidden="true"><b>ここに置くと、この経験に写真が足されます</b></div> : null}
+      {over ? <div className="dropveil" aria-hidden="true"><b>ここに置くと、この経験に写真が追加されます</b></div> : null}
       <AnimatePresence initial={false}>
         {urls.map(u => (
           <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
@@ -140,7 +140,7 @@ export function PhotoPicker({ ids, onChange, query = '' }: { ids: number[]; onCh
           <button type="button" className="pway" onClick={pasteNow}>貼り付ける</button>
           <button type="button" className="pway" onClick={seek}>Googleで画像を探す<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" /></svg></button>
         </span>
-        <span className="hint">{sought ? '探した画像を右クリックして「画像をコピー」し、ここで「貼り付ける」を押してください。' : '写真はこの画面のどこに置いても足せます。コピーした画像は「貼り付ける」か ⌘V で。（任意）'}</span>
+        <span className="hint">{sought ? '探した画像を右クリックして「画像をコピー」し、ここで「貼り付ける」を押してください。' : '写真はこの画面のどこに置いても追加できます。コピーした画像は「貼り付ける」か ⌘V で。（任意）'}</span>
       </div>
       <input ref={input} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) add(fs) }} />
     </div>
