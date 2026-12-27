@@ -132,7 +132,7 @@ function Form({ init }: { init: Draft }) {
           )
         })}
       </div>
-      <div className="field">この経験をふり返ると<small>近い所をタップ。分からないものは空のままで構いません。良し悪しではなく、どのくらいだったかを選びます。</small></div>
+      <div className="field">この経験をふり返ると<small>★をタップ。★が多いほど、よかった・楽だった向きです。分からないものは空のままで構いません。</small></div>
       <ScaleInput value={f.scales ?? {}} onChange={scales => set({ scales })} />
       {f.entry === 'exp' ? songPart : null}
       <div className="field">分野</div>

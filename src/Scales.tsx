@@ -1,4 +1,4 @@
-/* 経験を評価する指標の部品：入力（5段階のタップ）と、表示（点の並び）。合計や診断は出さない。 */
+/* 経験を評価する指標の部品：入力（★5つのタップ）と、表示（★の並び）。合計や診断は出さない。 */
 import { SCALES } from './config'
 import type { Item } from './db'
 
@@ -16,12 +16,12 @@ export function ScaleInput({ value, onChange }: { value: Record<string, number>;
             <b>{sc.label}</b>
             <button type="button" className="na" aria-pressed={value[sc.key] === 0} onClick={() => set(sc.key, 0)}>当てはまらない</button>
           </div>
-          <div className="mt-2 grid grid-cols-5 gap-1.5">
+          <div className="stars mt-1 flex gap-1">
             {[1, 2, 3, 4, 5].map(n => (
-              <button key={n} type="button" className="step" aria-pressed={value[sc.key] === n} aria-label={sc.label + ' ' + n} onClick={() => set(sc.key, n)}>{n}</button>
+              <button key={n} type="button" className="star" data-on={(value[sc.key] ?? 0) >= n ? '' : undefined} aria-pressed={value[sc.key] === n} aria-label={sc.label + ' ★' + n} onClick={() => set(sc.key, n)}>★</button>
             ))}
           </div>
-          <div className="t-cap mt-1.5 flex justify-between gap-3"><span>{sc.low}</span><span className="text-right">{sc.high}</span></div>
+          <div className="t-cap mt-1 flex justify-between gap-3"><span>★1 {sc.low}</span><span className="text-right">★5 {sc.high}</span></div>
         </div>
       ))}
     </div>
@@ -30,13 +30,13 @@ export function ScaleInput({ value, onChange }: { value: Record<string, number>;
 
 export const hasScales = (x: Item) => !!x.scales && SCALES.some(sc => x.scales![sc.key] !== undefined)
 
-/** 1つの値を5つの点で見せる。0 は「当てはまらない」、未回答は線 */
+/** 1つの値を★5つで見せる。0 は「当てはまらない」、未回答は線 */
 export function Dots({ v }: { v: number | undefined }) {
   if (v === undefined) return <span className="t-cap" aria-label="未回答">―</span>
   if (v === 0) return <span className="t-cap">当てはまらない</span>
   return (
-    <span className="dots" role="img" aria-label={v + ' / 5'}>
-      {[1, 2, 3, 4, 5].map(n => <i key={n} data-on={n <= v ? '' : undefined} />)}
+    <span className="dots" role="img" aria-label={'★' + v + '（5つのうち）'}>
+      {[1, 2, 3, 4, 5].map(n => <i key={n} data-on={n <= v ? '' : undefined}>★</i>)}
     </span>
   )
 }
