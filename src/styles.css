@@ -716,7 +716,8 @@ b, strong { font-weight: 600; }
 .rec.one .rows.pick .row { padding: 11px 4px; align-items: center; }
 .rec.one .rows.pick .name { padding-top: 0; }
 .rec.one .rows.pick .tags { gap: 6px; }
-.rec.one .rows.pick .row { grid-template-columns: 88px minmax(0, 1fr); }
+.rec.one .rows.pick .row { grid-template-columns: 104px minmax(0, 1fr); }
+.rec.one .hint.over { color: var(--hard); }
 .rec.one .rows.pick .tag { min-height: 38px; line-height: 38px; padding: 0 12px; font-size: 0.9375rem; }
 @media (min-width: 1100px) and (max-width: 1320px) { .rec.one .rows.pick .tag { padding: 0 10px; font-size: 0.875rem; } .rec.one .rows.pick .tags { gap: 5px; } .rec.one .starline { grid-template-columns: 6.6em minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 6px; } .rec.one .starline .end { font-size: 0.75rem; } }
 .rec.one .rows.pick .tag.plain { padding: 0 6px; }

@@ -39,8 +39,10 @@ function Form({ init }: { init: Draft }) {
     if (!birth) return
     if (!v) return set({ year: '' })
     const y = birth + +v
-    if (y <= new Date().getFullYear()) { set({ year: y }); setDec(decadeOf(y)) }
+    /* 今より先の年齢は、年の選択を外して知らせる（前に選んだ年のまま保存されないように） */
+    if (y <= new Date().getFullYear()) { set({ year: y }); setDec(decadeOf(y)) } else set({ year: '' })
   }
+  const ageOver = !!birth && !!age && birth + +age > new Date().getFullYear()
   /* 設定は少し遅れて届くので、届いた時に年齢の欄を合わせる */
   useEffect(() => { if (birth && init.year) setAge(a => a || String(+init.year - birth)) }, [birth, init.year])
   const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
@@ -79,7 +81,14 @@ function Form({ init }: { init: Draft }) {
   const years = dec === null ? [] : Array.from({ length: 10 }, (_, k) => dec + k).filter(y => y <= now && (!birth || y >= birth))
   const rated = SCALES.filter(sc => f.scales[sc.key] !== undefined).length
 
+  const saving = useRef(false)
   const save = async (): Promise<number | null> => {
+    /* 二度押しで同じ経験が2件できないように、保存の途中は受け付けない */
+    if (saving.current) return null
+    saving.current = true
+    try { return await saveOnce() } finally { saving.current = false }
+  }
+  const saveOnce = async (): Promise<number | null> => {
     const title = f.title.trim()
     const need = (id: string, text: string) => { toast(text); const el = document.getElementById(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.focus({ preventScroll: true }); return null }
     if (!f.year) return need('when', '「いつごろ」を選んでください')
@@ -178,7 +187,7 @@ function Form({ init }: { init: Draft }) {
                 </div>
               ) : null}
             </>
-          ) : <span className="hint">だいたいで構いません。</span>}
+          ) : ageOver ? <span className="hint over" role="alert">今より先の年になります。年齢を確かめてください。</span> : <span className="hint">だいたいで構いません。</span>}
         </Row>
         <Row name="写真">
           <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
@@ -222,7 +231,7 @@ function Form({ init }: { init: Draft }) {
         })}
               {/* ★8つ：1項目を1行に（名前・★1の言葉・星・★5の言葉・なし）。行を低くして高さを抑える */}
               <div className="starbox" id="stars" tabIndex={-1}>
-                <h2>★の評価<small>★が多いほど、よかった</small></h2>
+                <h2>★の評価<small>★が多いほど、よかった。つらければ、空のままで構いません。</small></h2>
                 {SCALES.map(sc => {
                   const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
                   const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }

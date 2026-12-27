@@ -18,10 +18,13 @@ export function shelfDecades(items: Item[], birth: number | null | undefined) {
 }
 
 type Go = (r: Route, opt?: { replace?: boolean }) => void
-const hasText = (d: Draft | null) => !!d && !!(d.title || d.good || d.hard)
+/** 書きかけに中身があるか。タイトルが空でも、年・★・気持ち・札・メモ・写真のどれかがあれば「ある」とみなす（曲だけの書きかけは数えない） */
+const hasText = (d: Draft | null) => !!d && !!(d.title || d.good || d.hard || d.memo || d.year || d.field !== null || d.photoIds.length || d.feelings.length || Object.keys(d.scales).length || Object.keys(d.aspects ?? {}).length)
+/** 書きかけがある時に聞く。OK で続きを開き、キャンセルで書きかけを消して進む（OK が消す側にならないようにする） */
+const keepDraft = () => confirm('書きかけの記録があります。続きを開きますか？\n（キャンセルを押すと、書きかけを消して進みます）')
 export async function newRecord(go: Go, entry: Draft['entry'], song?: Song, year?: number) {
   const cur = await getKV<Draft | null>('draft', null)
-  if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
+  if (hasText(cur) && keepDraft()) return go({ name: 'record' })
   await db.photos.where('itemId').equals(DRAFT).delete()
   await setKV('draft', emptyDraft(entry, song, year))
   go({ name: 'record' })
@@ -31,7 +34,7 @@ export async function newRecordWithPhotos(go: Go, files: File[]) {
   const imgs = files.filter(f => f.type.startsWith('image/'))
   if (!imgs.length) return
   const cur = await getKV<Draft | null>('draft', null)
-  if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
+  if (hasText(cur) && keepDraft()) return go({ name: 'record' })
   await db.photos.where('itemId').equals(DRAFT).delete()
   const photoIds = await addPhotos(imgs)
   await setKV('draft', { ...emptyDraft('exp'), photoIds })
@@ -40,6 +43,9 @@ export async function newRecordWithPhotos(go: Go, files: File[]) {
 export async function editRecord(go: Go, id: number, focus?: Draft['focus']) {
   const x = await db.items.get(id)
   if (!x) return
+  /* 別の経験の書きかけが残っている時は、黙って置き換えない */
+  const cur = await getKV<Draft | null>('draft', null)
+  if (cur && cur.id !== id && hasText(cur) && keepDraft()) return go({ name: 'record' })
   await db.photos.where('itemId').equals(DRAFT).delete()
   const photoIds = (await db.photos.where('itemId').equals(id).primaryKeys()) as number[]
   await setKV('draft', draftOf(x, photoIds, focus))
