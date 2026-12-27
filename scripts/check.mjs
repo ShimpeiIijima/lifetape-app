@@ -38,7 +38,8 @@ try {
   assert.equal(xs[0].song.sid, '5CwhBU7eqQgkOVMnRNuzzT'); assert.equal(xs[0].field, 1)
   await tap('を試聴する'); assert((await p.locator('iframe').getAttribute('src')).startsWith('https://open.spotify.com/embed/track/5CwhBU7eqQgkOVMnRNuzzT'))
   // 経験から
-  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('経験を足す'); await p.waitForSelector('#year')
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.todaymusic iframe, .todaymusic .songrow, .todaymusic .expcard'); await shot('05c-home-music')
+  await p.setInputFiles('#homefile', ['src/assets/cover-1980.jpg']); await p.waitForSelector('#year'); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1); await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 0)
   await p.selectOption('#year', '1998'); await p.fill('#title', '独立して店を開いた'); await tap('仕事')
   await p.fill('#slink', 'https://example.com/x'); await tap('保存する'); assert(await p.locator('#slink').isVisible(), 'bad link accepted')
   await p.fill('#slink', '')
@@ -90,7 +91,7 @@ try {
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail-deck'); await p.waitForTimeout(2600); await shot('pc-3a-detail-playing'); await p.waitForFunction(() => !document.querySelector('.detail-deck'), null, { timeout: 6000 }); await p.waitForTimeout(600); await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('#year'); await shot('pc-4-record')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home')
-  await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
+  await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); assert((await p.locator('.countbox li').first().innerText()).includes('2 件')); await p.locator('.countbox').scrollIntoViewIfNeeded(); await shot('pc-5c-counts'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   console.log('ok: all checks passed')
 } catch (e) {

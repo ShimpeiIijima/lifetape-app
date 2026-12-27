@@ -2,7 +2,7 @@
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
-import { setKV, useIntro, useItems } from '../db'
+import { setKV, useIntro, useItems, type Item } from '../db'
 import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
@@ -60,6 +60,8 @@ export function Answers() {
       <Sub>最初の10問から見立てた自分と、経験に付けた★の平均を重ねています。見立ては好みを点に読み替えた目安です。差をどう読むかは、ご自身で決めてください。</Sub>
       {answered ? <Radar answers={saved} items={items} /> : <><Sub>最初の10問に答えると、ここにグラフが出ます。</Sub><Btn onClick={() => go({ name: 'intro' })}>最初の10問に答える</Btn></>}
       {rated.length < 3 ? <Sub>{rated.length ? '経験がまだ ' + rated.length + ' 件なので、平均は１件ごとに大きく動きます。' : '経験に★を付けると、ここに重なります。'}</Sub> : null}
+      <Head>経験の登録数</Head>
+      <Counts items={items} />
       <Head>最初の10問の答え</Head>
       <div className="card mt-4 px-5 py-2">
         {QUESTIONS.map((q, i) => (
@@ -86,6 +88,31 @@ export function Answers() {
           </table>
         </div>
       ) : <Sub>★を付けた経験は、まだありません。経験を足して★を付けると、ここに並びます。</Sub>}
+    </div>
+  )
+}
+
+/* 経験の登録数：登録した年・月ごとの件数（登録日 created で数える） */
+function Counts({ items }: { items: Item[] }) {
+  const [unit, setUnit] = useState<'month' | 'year'>('month')
+  const m = new Map<string, number>()
+  for (const x of items) { const k = String(x.created ?? '').slice(0, unit === 'month' ? 7 : 4); if (k) m.set(k, (m.get(k) ?? 0) + 1) }
+  const rows = [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)), max = Math.max(1, ...rows.map(r => r[1]))
+  const label = (k: string) => (unit === 'month' ? k.slice(0, 4) + '年' + +k.slice(5, 7) + '月' : k + '年')
+  return (
+    <div className="countbox">
+      <div className="flex items-center justify-between gap-4">
+        <p className="counts">これまでに <b>{items.length}</b> 件</p>
+        <div className="flex gap-2" role="group" aria-label="数え方">
+          <button type="button" className="chip" aria-pressed={unit === 'month'} onClick={() => setUnit('month')}>月ごと</button>
+          <button type="button" className="chip" aria-pressed={unit === 'year'} onClick={() => setUnit('year')}>年ごと</button>
+        </div>
+      </div>
+      {rows.length ? (
+        <ul className="mt-3">
+          {rows.map(([k, n]) => <li key={k}><span>{label(k)}</span><i><u style={{ width: (n / max) * 100 + '%' }} /></i><b>{n} 件</b></li>)}
+        </ul>
+      ) : <Sub>経験を足すと、登録した月ごとの件数がここに出ます。</Sub>}
     </div>
   )
 }

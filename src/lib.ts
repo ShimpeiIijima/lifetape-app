@@ -1,3 +1,4 @@
+import { addPhotos } from './photos'
 import { FIELDS, decadeOf } from './config'
 import { db, delKV, getKV, setKV, emptyDraft, draftOf, DRAFT, type Draft, type Item, type Song } from './db'
 import type { Route } from './nav'
@@ -23,6 +24,17 @@ export async function newRecord(go: Go, entry: Draft['entry'], song?: Song, year
   if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
   await db.photos.where('itemId').equals(DRAFT).delete()
   await setKV('draft', emptyDraft(entry, song, year))
+  go({ name: 'record' })
+}
+/** 写真を置くだけで新しい記録を始める（ホームの枠から） */
+export async function newRecordWithPhotos(go: Go, files: File[]) {
+  const imgs = files.filter(f => f.type.startsWith('image/'))
+  if (!imgs.length) return
+  const cur = await getKV<Draft | null>('draft', null)
+  if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
+  await db.photos.where('itemId').equals(DRAFT).delete()
+  const photoIds = await addPhotos(imgs)
+  await setKV('draft', { ...emptyDraft('exp'), photoIds })
   go({ name: 'record' })
 }
 export async function editRecord(go: Go, id: number, focus?: Draft['focus']) {
