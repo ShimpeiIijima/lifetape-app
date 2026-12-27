@@ -357,8 +357,8 @@ b, strong { font-weight: 600; }
 .pillbtn.dark, .homedrop .pillbtn.dark { background: var(--btn); color: var(--btnfg); }
 
 .countbox { margin-top: 12px; padding: 20px; border-radius: 20px; background: var(--field); }
-.countbox .chip { background: var(--bg); }
-.countbox li { display: grid; grid-template-columns: 96px 1fr 56px; align-items: center; gap: 12px; padding: 7px 0; font-variant-numeric: tabular-nums; }
+.countbox .chip:not([aria-pressed=true]) { background: var(--bg); }
+.countbox li { display: grid; grid-template-columns: 124px 1fr 56px; align-items: center; gap: 12px; padding: 7px 0; font-variant-numeric: tabular-nums; }
 .countbox li i { height: 10px; border-radius: 5px; background: color-mix(in oklab, var(--fg) 8%, transparent); overflow: hidden; }
 .countbox li u { display: block; height: 100%; border-radius: 5px; background: #16807F; }
 .countbox li b { text-align: right; }
