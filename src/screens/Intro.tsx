@@ -1,31 +1,31 @@
 /* 使い始めの10問と、その答えを★の記録と並べて見る画面。診断や採点は出さない。読み取りは本人に任せる。 */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { INTRO_LEAD, NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
-import { setKV, useIntro, useItems, useSettings, type Item } from '../db'
+import { INTRO_AGAIN_LEAD, INTRO_LEAD, NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
+import { dateLabel, delKV, getKV, setKV, today, useIntro, useIntroAgain, useIntroDate, useIntroRounds, useItems, useSettings, type IntroRound, type Item, type Settings } from '../db'
 import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
 import { Radar } from '../Radar'
-import { Btn, Head, Sub, Title } from '../ui'
+import { Btn, Chips, Head, Sub, Title } from '../ui'
 
 const flat = (t: string) => t.replace(/\n/g, '')
 const rise = (delay: number, dur = 0.6) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: dur, delay, ease: [0.2, 0.8, 0.2, 1] as const } })
 
 /* 10問の前の案内。3画面を順に出し、最後は左上へ縮んで1問目につなぐ。クリック、Enter、スペースですぐ次へ */
-function Lead({ onDone }: { onDone: () => void }) {
+function Lead({ onDone, pages = INTRO_LEAD }: { onDone: () => void; pages?: [string, string][] }) {
   const calm = useReducedMotion()
   const [n, setN] = useState(0)
   const next = () => setN(v => v + 1)
   useEffect(() => {
-    if (n >= INTRO_LEAD.length) { const t = setTimeout(onDone, calm ? 0 : 560); return () => clearTimeout(t) }
+    if (n >= pages.length) { const t = setTimeout(onDone, calm ? 0 : 560); return () => clearTimeout(t) }
     const t = setTimeout(next, calm ? 5000 : 3600)
     const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next() } }
     addEventListener('keydown', key)
     return () => { clearTimeout(t); removeEventListener('keydown', key) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, calm])
-  const last = n === INTRO_LEAD.length - 1, cur = INTRO_LEAD[n]
+  const last = n === pages.length - 1, cur = pages[n]
   return (
     <div className="lead" onClick={next} role="button" tabIndex={0} aria-label="次へ">
       <AnimatePresence mode="wait">
@@ -68,9 +68,15 @@ function Who() {
   )
 }
 
-export function Intro() {
+const allDone = (a: Record<string, number>) => QUESTIONS.every(q => a[q.key] !== undefined)
+
+/* again: もう一度答える回。最初の答えは書き換えず、答えている途中は introAgain、そろったら introRounds に1回分として足す。
+   前の答えに引っぱられないよう、もう一度の回では前の答えを選んだ状態で出さない。最初の10問がまだ途中の時は、最初の10問として続ける */
+export function Intro({ again: wantAgain = false }: { again?: boolean }) {
   const { go } = useNav()
-  const saved = useIntro()
+  const first = useIntro(), draft = useIntroAgain()
+  const again = wantAgain && !!first && allDone(first)
+  const saved = again ? draft : first
   const [at, setAt] = useState<number | null>(null), [hot, setHot] = useState<number | null>(null)
   const busy = useRef(false)
   /* 案内は、まだ1問も答えていない時だけ。途中から再開する時は出さない */
@@ -79,14 +85,28 @@ export function Intro() {
   const st = useSettings()
   if (!saved || lead === null || !st) return null
   /* 10問の前に一度だけ、生まれた年を聞く（経験した時の年齢を出すため）。飛ばせる。設定でいつでも直せる */
-  if (lead && !st.asked && !st.birth) return <Who />
-  if (lead) return <div className="intro" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}><Lead onDone={() => setLead(false)} /></div>
-  const first = QUESTIONS.findIndex(q => saved[q.key] === undefined)
-  const i = at ?? (first < 0 ? 0 : first), q = QUESTIONS[i]
+  if (lead && !again && !st.asked && !st.birth) return <Who />
+  if (lead) return <div className="intro" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}><Lead pages={again ? INTRO_AGAIN_LEAD : INTRO_LEAD} onDone={() => setLead(false)} /></div>
+  const open = QUESTIONS.findIndex(q => saved[q.key] === undefined)
+  const i = at ?? (open < 0 ? 0 : open), q = QUESTIONS[i]
   const pick = async (n: number) => {
-    await setKV('intro', { ...saved, [q.key]: n })
-    if (i + 1 < QUESTIONS.length) setAt(i + 1)
-    else go({ name: 'answers' }, { replace: true })
+    const next = { ...saved, [q.key]: n }
+    if (i + 1 < QUESTIONS.length || !allDone(next)) {
+      await setKV(again ? 'introAgain' : 'intro', next)
+      if (i + 1 < QUESTIONS.length) setAt(i + 1); else setAt(QUESTIONS.findIndex(x => next[x.key] === undefined))
+      return
+    }
+    if (again) {
+      /* 1回分として足し、途中の分と、知らせる日を片づける */
+      await setKV('introRounds', [...(await getKV<IntroRound[]>('introRounds', [])), { date: today(), answers: next }])
+      await delKV('introAgain')
+      const s = await getKV<Settings>('settings', st)
+      if (s.remind) await setKV('settings', { ...s, remind: null, remindLater: undefined })
+    } else {
+      await setKV('intro', next)
+      if (!(await getKV<string>('introDate', ''))) await setKV('introDate', today())
+    }
+    go({ name: 'answers' }, { replace: true })
   }
   const choose = (n: number) => { if (busy.current) return; busy.current = true; setHot(n); setTimeout(() => { busy.current = false; setHot(null); pick(n) }, 400) }
   const on = (n: number) => (hot ?? saved[q.key]) === n
@@ -97,11 +117,11 @@ export function Intro() {
       <header>
         {i > 0 ? <button type="button" className="nav" onClick={() => setAt(i - 1)} aria-label="前の問いへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button> : <span className="nav" />}
         <div className="dots" role="img" aria-label={(i + 1) + ' / ' + QUESTIONS.length}>{QUESTIONS.map((x, n) => <i key={x.key} className={n <= i ? 'on' : undefined} />)}</div>
-        <button type="button" className="later" onClick={() => go({ name: 'home' }, { replace: true })}>あとで続ける</button>
+        <button type="button" className="later" onClick={() => go({ name: again ? 'answers' : 'home' }, { replace: true })}>あとで続ける</button>
       </header>
       <div className="body">
         <section key={q.key} className="col">
-          <motion.p className="count" {...rise(0)}>{i + 1} / {QUESTIONS.length}</motion.p>
+          <motion.p className="count" {...rise(0)}>{again ? 'もう一度　' : ''}{i + 1} / {QUESTIONS.length}</motion.p>
           <motion.h1 {...rise(0)}>{q.ask}</motion.h1>
           {/* 「どちらとも言えない」も同じ行の形で、最後に置く */}
           <div className="opts" data-n={q.options.length} role="group" aria-label={flat(q.ask)}>
@@ -132,16 +152,7 @@ export function Answers() {
       {rated.length < 3 ? <Sub>{rated.length ? '経験がまだ ' + rated.length + ' 件なので、平均は１件ごとに大きく動きます。' : '経験に★を付けると、ここに重なります。'}</Sub> : null}
       <Head>経験の登録数</Head>
       <Counts items={items} />
-      <Head>最初の10問の答え</Head>
-      <div className="card mt-4 px-5 py-2">
-        {QUESTIONS.map((q, i) => (
-          <div key={q.key} className="flex items-baseline gap-3 py-2.5">
-            <span className="t-cap w-6 flex-none">{i + 1}</span>
-            <span className="min-w-0 flex-1"><span className="t-cap block">{flat(q.ask)}</span><b className={saved[q.key] === undefined ? 'text-muted !font-normal' : ''}>{textOf(q, saved[q.key]) || 'まだ答えていません'}</b></span>
-          </div>
-        ))}
-      </div>
-      <Btn kind="line" onClick={() => go({ name: 'intro' })}>{answered ? '答え直す' : '最初の10問に答える'}</Btn>
+      <Tens first={saved} />
       <Head>経験に付けた★</Head>
       {rated.length ? (
         <div className="startable card mt-3">
@@ -158,6 +169,74 @@ export function Answers() {
           </table>
         </div>
       ) : <Sub>★を付けた経験は、まだありません。経験を足して★を付けると、ここに並びます。</Sub>}
+    </div>
+  )
+}
+
+/* 10問の答え。最初の答えだけの時は一覧、もう一度答えた後は、最初の答えと並べて「変わった」「同じ」を見せる。
+   変わったことの意味づけや診断の言葉は出さない。読み取りは本人に任せる。 */
+function Tens({ first }: { first: Record<string, number> }) {
+  const { go } = useNav()
+  const rounds = useIntroRounds(), draft = useIntroAgain(), firstDate = useIntroDate(), st = useSettings()
+  const [pick, setPick] = useState<number | null>(null), [show, setShow] = useState(0)
+  if (!rounds || !draft || firstDate === undefined || !st) return null
+  const done = allDone(first), started = QUESTIONS.some(q => first[q.key] !== undefined)
+  const left = QUESTIONS.filter(q => draft[q.key] === undefined).length, midway = left < QUESTIONS.length
+  const r = rounds.length ? rounds[Math.min(pick ?? rounds.length - 1, rounds.length - 1)] : null
+  const againBtn = done ? <Btn kind={r ? 'line' : 'primary'} onClick={() => go({ name: 'intro', again: true })}>{midway ? 'もう一度の10問を続ける（あと ' + left + ' 問）' : 'もう一度10問に答える'}</Btn> : null
+  const remind = done ? (
+    <p className="tensremind">
+      <span>{st.remind ? '次に答える日：' + dateLabel(st.remind) : '次に答える日は、設定で決めておけます。'}</span>
+      <button type="button" onClick={() => go({ name: 'settings' })}>{st.remind ? '日を変える' : '日を決める'}</button>
+    </p>
+  ) : null
+  if (!r) return (
+    <>
+      <Head>最初の10問の答え</Head>
+      <div className="card mt-4 px-5 py-2">
+        {QUESTIONS.map((q, i) => (
+          <div key={q.key} className="flex items-baseline gap-3 py-2.5">
+            <span className="t-cap w-6 flex-none">{i + 1}</span>
+            <span className="min-w-0 flex-1"><span className="t-cap block">{flat(q.ask)}</span><b className={first[q.key] === undefined ? 'text-muted !font-normal' : ''}>{textOf(q, first[q.key]) || 'まだ答えていません'}</b></span>
+          </div>
+        ))}
+      </div>
+      {done ? (
+        <>
+          <Head>もう一度10問に答える</Head>
+          <Sub>経験を振り返ったあとで、同じ10問にもう一度答えられます。最初の答えはそのまま残り、変わった所と変わらない所を並べて見られます。</Sub>
+          {againBtn}{remind}
+        </>
+      ) : <Btn kind="line" onClick={() => go({ name: 'intro' })}>{started ? '最初の10問の続きに答える' : '最初の10問に答える'}</Btn>}
+    </>
+  )
+  const rows = QUESTIONS.map((q, i) => ({ q, i, a: first[q.key], b: r.answers[q.key], moved: first[q.key] !== r.answers[q.key] }))
+  const moved = rows.filter(x => x.moved).length
+  const list = rows.filter(x => show === 0 || (show === 1) === x.moved)
+  return (
+    <div className="tens" data-moved={moved}>
+      <Head>10問の答えの変化</Head>
+      <Sub>最初の答え{firstDate ? '（' + dateLabel(firstDate) + '）' : ''}と、もう一度答えた時（{dateLabel(r.date)}）の答えを並べています。10問のうち、変わった答えは {moved} つ、同じ答えは {QUESTIONS.length - moved} つです。どう読むかは、ご自身で決めてください。</Sub>
+      {rounds.length > 1 ? <Chips items={rounds.map((x, n) => (n + 1) + '回目　' + dateLabel(x.date))} value={Math.min(pick ?? rounds.length - 1, rounds.length - 1)} onChange={setPick} label="もう一度答えた回を選ぶ" /> : null}
+      <Chips items={['すべて', '変わった答え（' + moved + '）', '同じ答え（' + (QUESTIONS.length - moved) + '）']} value={show} onChange={setShow} label="表示する答えを選ぶ" />
+      <div className="card px-5 py-1">
+        {list.length ? list.map(({ q, i, a, b, moved }) => (
+          <div key={q.key} className="tensrow" data-moved={moved ? '' : undefined}>
+            <span className="no">{i + 1}</span>
+            <div className="min-w-0">
+              <span className="ask">{flat(q.ask)}</span>
+              {moved ? (
+                <dl>
+                  <div><dt>最初</dt><dd>{textOf(q, a)}</dd></div>
+                  <div className="now"><dt>今回</dt><dd>{textOf(q, b)}</dd></div>
+                </dl>
+              ) : <b className="same">{textOf(q, b)}</b>}
+            </div>
+            <span className="mark">{moved ? '変わった' : '同じ'}</span>
+          </div>
+        )) : <p className="t-sub py-4">{show === 1 ? '変わった答えはありません。' : '同じ答えはありません。'}</p>}
+      </div>
+      {againBtn}{remind}
     </div>
   )
 }

@@ -748,3 +748,26 @@ b, strong { font-weight: 600; }
 .songpicker .tags + .songfind, .songpicker .tags + .songform, .songpicker .tags + .hint { margin-top: 12px; }
 .songpicker .tags:empty + .songfind, .songpicker .tags:empty + .songform { margin-top: 0; }
 .songpicker .songform .tag.plain[disabled] { opacity: .45; cursor: default; }
+
+/* ---- もう一度10問に答える：ホームのお知らせ、分析の「答えの変化」 ---- */
+.remind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 4px 0 20px; padding: 18px 22px; border-radius: 20px; background: var(--field); }
+.remind .txt { flex: 1 1 320px; min-width: 0; }
+.remind .txt b { display: block; font-size: 1.1875rem; }
+.remind .txt span { display: block; margin-top: 2px; font-size: 0.9375rem; color: var(--muted); }
+.remind .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.remind button { min-height: 44px; padding: 8px 18px; border-radius: 22px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--edge); }
+.remind button.do { background: var(--btn); color: var(--btnfg); border-color: transparent; }
+.tensrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 14px 0; }
+.tensrow + .tensrow { border-top: 1px solid var(--edge); }
+.tensrow .no { font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.tensrow .ask { display: block; font-size: 0.9375rem; color: var(--muted); }
+.tensrow .same { display: block; margin-top: 2px; }
+.tensrow dl { display: grid; gap: 4px; margin-top: 4px; }
+.tensrow dl div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.tensrow dt { font-size: 0.9375rem; color: var(--muted); }
+.tensrow dd { color: var(--muted); }
+.tensrow .now dd { color: var(--fg); font-weight: 600; }
+.tensrow .mark { align-self: center; padding: 4px 12px; border-radius: 14px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: var(--muted); border: 1px solid var(--edge); }
+.tensrow[data-moved] .mark { background: var(--btn); color: var(--btnfg); border-color: transparent; }
+.tensremind { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; font-size: 0.9375rem; color: var(--muted); }
+.tensremind button { min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

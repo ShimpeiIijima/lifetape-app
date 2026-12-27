@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CUE, WORDS } from '../config'
-import { exportAll, importAll, setKV, useAxes, useItems, useSettings, wipeAll } from '../db'
+import { CUE, QUESTIONS, WORDS } from '../config'
+import { dateLabel, exportAll, importAll, setKV, today, useAxes, useIntro, useItems, useSettings, wipeAll } from '../db'
 import { useNav } from '../nav'
 import { Btn, Head, Sub, Title } from '../ui'
 
@@ -23,12 +23,20 @@ export function InstallHint() {
 
 export default function Settings() {
   const { toast } = useNav()
-  const st = useSettings(), items = useItems(), axes = useAxes()
-  const [birth, setBirth] = useState<string | null>(null)
+  const st = useSettings(), items = useItems(), axes = useAxes(), intro = useIntro()
+  const [birth, setBirth] = useState<string | null>(null), [remind, setRemind] = useState<string | null>(null)
   const [kept, setKept] = useState<boolean | null>(null)
   const file = useRef<HTMLInputElement>(null)
   useEffect(() => { navigator.storage?.persisted?.().then(setKept).catch(() => {}) }, [])
-  if (!st || !items || !axes) return null
+  if (!st || !items || !axes || !intro) return null
+  /* もう一度10問に答える日。通知は出せないので、その日以降に開いた時にホームで知らせる */
+  const day = remind ?? st.remind ?? ''
+  const saveRemind = async () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return toast('日を選んでください')
+    if (day < today()) return toast('きょう以降の日を選んでください')
+    await setKV('settings', { ...st, remind: day, remindLater: undefined }); setRemind(null); toast(dateLabel(day) + 'に知らせます')
+  }
+  const clearRemind = async () => { await setKV('settings', { ...st, remind: null, remindLater: undefined }); setRemind(null); toast('知らせる日を消しました') }
   const saveBirth = async () => {
     const v = birth ?? String(st.birth ?? ''), b = +v
     if (v && !(b >= 1920 && b <= 2020)) return toast('西暦４けたで入れてください')
@@ -54,6 +62,14 @@ export default function Settings() {
         <input id="birth" className="input" type="number" inputMode="numeric" min={1920} max={2020} value={birth ?? st.birth ?? ''} onChange={e => setBirth(e.target.value)} />
       </label>
       <Btn kind="line" onClick={saveBirth}>生まれた年を保存する</Btn>
+      <Head>もう一度10問に答える日</Head>
+      <Sub>決めた日からあとにこのアプリを開くと、ホームでお知らせします。この端末の中だけで動くので、アプリを閉じている間に通知は届きません。</Sub>
+      {QUESTIONS.every(q => intro[q.key] !== undefined) ? null : <Sub>お知らせは、最初の10問を答え終えてから出ます。</Sub>}
+      <label className="field">知らせる日
+        <input id="remind" className="input" type="date" min={today()} value={day} onChange={e => setRemind(e.target.value)} />
+      </label>
+      <Btn kind="line" onClick={saveRemind}>知らせる日を保存する</Btn>
+      {st.remind ? <Btn kind="quiet" onClick={clearRemind}>知らせる日を消す（いまは {dateLabel(st.remind)}）</Btn> : null}
       <InstallHint />
       <Head>記録の扱い</Head>
       <Sub>記録（経験 {items.length} 件、{WORDS.axis} {axes.length} 件）は、この端末だけに保存されます。評価や分析のための送信はありません。</Sub>

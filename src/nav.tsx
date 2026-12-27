@@ -2,7 +2,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 export type Route =
-  | { name: 'start' | 'home' | 'intro' | 'answers' | 'cue' | 'music' | 'record' | 'review' | 'choose' | 'favs' | 'axes' | 'settings' }
+  | { name: 'start' | 'home' | 'answers' | 'cue' | 'music' | 'record' | 'review' | 'choose' | 'favs' | 'axes' | 'settings' }
+  /* again: もう一度10問に答える（最初の答えは残し、別の回として保存する） */
+  | { name: 'intro'; again?: boolean }
   | { name: 'disc'; dec: number }
   | { name: 'detail'; id: number }
   | { name: 'axis'; id: number; talk?: boolean }
