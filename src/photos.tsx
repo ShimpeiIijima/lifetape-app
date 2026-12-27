@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { db, DRAFT, today, type Photo } from './db'
+import { useNav } from './nav'
 
 const MAX = 1600 // 長い辺の上限（px）。スクショの文字が読める大きさを残しつつ、端末の容量を節約する
 async function shrink(file: Blob): Promise<{ blob: Blob; w: number; h: number }> {
@@ -26,6 +27,34 @@ export async function addPhotos(files: Iterable<File>) {
     ids.push((await db.photos.add({ itemId: DRAFT, blob, w, h, created: today() } as never)) as number)
   }
   return ids
+}
+/** 引きずっているものが画像になりそうか（ファイル、またはほかのページの画像） */
+export const dragHasImage = (e: DragEvent) => { const t = [...(e.dataTransfer?.types ?? [])]; return t.includes('Files') || t.includes('text/uri-list') }
+/** 置かれたものから画像を取り出す。ファイルがなければ、ほかのページから引きずった画像の場所を読みにいく。
+    相手のサイトが読み出しを許していない時は空を返す（その時はコピーして貼り付けてもらう） */
+export async function imagesFromDrop(dt: DataTransfer | null): Promise<File[]> {
+  if (!dt) return []
+  const files = [...dt.files].filter(f => f.type.startsWith('image/'))
+  if (files.length) return files
+  const html = dt.getData('text/html'), src = html ? new DOMParser().parseFromString(html, 'text/html').querySelector('img')?.src : ''
+  const url = src || dt.getData('text/uri-list').split('\n').find(l => l && !l.startsWith('#'))?.trim() || ''
+  if (!/^(https:|data:image\/)/.test(url)) return []
+  try {
+    const blob = await (await fetch(url, { referrerPolicy: 'no-referrer' })).blob()
+    return blob.type.startsWith('image/') ? [new File([blob], 'image', { type: blob.type })] : []
+  } catch { return [] }
+}
+/** コピーしてある画像を読む（ボタンから）。読めない端末では null、画像がなければ空を返す */
+export async function imagesFromClipboard(): Promise<File[] | null> {
+  if (!navigator.clipboard?.read) return null
+  try {
+    const out: File[] = []
+    for (const it of await navigator.clipboard.read()) {
+      const type = it.types.find(t => t.startsWith('image/'))
+      if (type) out.push(new File([await it.getType(type)], 'image', { type }))
+    }
+    return out
+  } catch { return null }
 }
 /** 番号の順に、表示用のURLを返す。画面を離れたらURLを片づける */
 export function usePhotoUrls(ids: number[]) {
@@ -51,46 +80,69 @@ export function Thumb({ photo, className = '' }: { photo: Photo; className?: str
   return <img src={url} alt="" className={'object-cover ' + className} loading="lazy" draggable={false} />
 }
 
-/** 記録の画面で使う：写真を足す枠と、足した写真の並び */
-export function PhotoPicker({ ids, onChange }: { ids: number[]; onChange: (ids: number[]) => void }) {
+/** 記録の画面で使う、写真を足す部品（これだけで完結する。置き場所は .rec の中ならどこでもよい）。
+    足し方は４通り：選ぶ／画面のどこにでも置く／貼り付ける（ボタンか ⌘V）／Google で探してコピーして貼り付ける。
+    ids は書きかけの写真の番号、query は Google で探す時の言葉（タイトル）。 */
+export function PhotoPicker({ ids, onChange, query = '' }: { ids: number[]; onChange: (ids: number[]) => void; query?: string }) {
+  const { toast } = useNav()
   const urls = usePhotoUrls(ids)
   const input = useRef<HTMLInputElement>(null)
-  const [over, setOver] = useState(false), [busy, setBusy] = useState(false)
-  const live = useRef(ids); live.current = ids
-  const add = async (files: Iterable<File>) => { setBusy(true); try { const got = await addPhotos(files); if (got.length) onChange([...live.current, ...got]) } finally { setBusy(false) } }
+  const [over, setOver] = useState(false), [busy, setBusy] = useState(false), [sought, setSought] = useState(false)
+  const live = useRef({ ids, onChange, toast }); live.current = { ids, onChange, toast }
+  const add = async (files: Iterable<File>) => { setBusy(true); try { const got = await addPhotos(files); if (got.length) live.current.onChange([...live.current.ids, ...got]) } finally { setBusy(false) } }
+  const addRef = useRef(add); addRef.current = add
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])].filter(f => f.type.startsWith('image/'))
-      if (files.length) { e.preventDefault(); add(files) }
+      if (files.length) { e.preventDefault(); addRef.current(files) }
     }
-    document.addEventListener('paste', paste)
-    return () => document.removeEventListener('paste', paste)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    /* 画面のどこに置いても受け取る。この画面の中から引きずったものは相手にしない */
+    let depth = 0, own = false
+    const start = () => { own = true }, end = () => { own = false }
+    const enter = (e: DragEvent) => { if (!own && dragHasImage(e)) { depth++; setOver(true) } }
+    const leave = () => { depth = Math.max(0, depth - 1); if (!depth) setOver(false) }
+    const dragover = (e: DragEvent) => { if (!own && dragHasImage(e)) e.preventDefault() }
+    const drop = async (e: DragEvent) => {
+      if (own || !dragHasImage(e)) return
+      e.preventDefault(); depth = 0; setOver(false)
+      const files = await imagesFromDrop(e.dataTransfer)
+      if (files.length) addRef.current(files); else live.current.toast('この画像は置けませんでした。画像をコピーして「貼り付ける」を押してください')
+    }
+    document.addEventListener('paste', paste); addEventListener('dragstart', start); addEventListener('dragend', end); addEventListener('dragenter', enter); addEventListener('dragleave', leave); addEventListener('dragover', dragover); addEventListener('drop', drop)
+    return () => { document.removeEventListener('paste', paste); removeEventListener('dragstart', start); removeEventListener('dragend', end); removeEventListener('dragenter', enter); removeEventListener('dragleave', leave); removeEventListener('dragover', dragover); removeEventListener('drop', drop) }
   }, [])
+  const pasteNow = async () => {
+    const files = await imagesFromClipboard()
+    if (files === null) return toast('⌘V（Windows は Ctrl+V）で貼り付けてください')
+    if (!files.length) return toast('コピーした画像が見つかりません。画像をコピーしてから押してください')
+    add(files)
+  }
+  /* Google の画像検索を、となりに並ぶ小さな窓で開く。探した画像はコピーして、ここへ貼り付けてもらう */
+  const seek = () => {
+    const q = query.trim(), w = Math.min(640, screen.availWidth / 2)
+    open(q ? 'https://www.google.com/search?udm=2&q=' + encodeURIComponent(q) : 'https://www.google.com/imghp', 'lifetape-image-search', `popup,width=${w},height=${screen.availHeight},left=${screen.availWidth - w},top=0`)
+    setSought(true)
+  }
   return (
-    <div className="field">写真・スクショ（任意）
-      <small>その頃の写真、スクショ、紙の写真を撮ったものなど。何枚でも足せます。</small>
-      <div className={'dropzone mt-2' + (over ? ' over' : '')}
-        onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
-        onDrop={e => { e.preventDefault(); setOver(false); add([...e.dataTransfer.files]) }}>
-        {urls.length ? (
-          <div className="grid grid-cols-3 gap-2 min-[900px]:grid-cols-5">
-            <AnimatePresence initial={false}>
-              {urls.map(u => (
-                <motion.div key={u.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} className="pthumb relative aspect-square overflow-hidden rounded-xl bg-black/10">
-                  <img src={u.url} alt="" className="h-full w-full object-cover" />
-                  <button type="button" aria-label="この写真を外す" className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-full bg-black/65 text-white" onClick={() => onChange(ids.filter(i => i !== u.id))}>×</button>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        ) : null}
-        <button type="button" className="addphoto mt-2 flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-xl font-semibold" onClick={() => input.current?.click()}>
-          <span>{busy ? '読み込んでいます…' : '＋ 写真・スクショを足す'}</span>
-          <span className="t-cap font-normal">選ぶ ・ ここに置く ・ 貼り付ける（⌘V / Ctrl+V）</span>
-        </button>
-        <input ref={input} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) add(fs) }} />
+    <div className="photos">
+      {over ? <div className="dropveil" aria-hidden="true"><b>ここに置くと、この経験に写真が足されます</b></div> : null}
+      <AnimatePresence initial={false}>
+        {urls.map(u => (
+          <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
+            <img src={u.url} alt="" draggable={false} />
+            <button type="button" aria-label="この写真を外す" onClick={() => onChange(ids.filter(i => i !== u.id))}>×</button>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      <button type="button" className="addp" onClick={() => input.current?.click()} aria-label="写真・スクショを選ぶ"><b>{busy ? '…' : '＋'}</b><span>選ぶ</span></button>
+      <div className="pways">
+        <span className="pbtns">
+          <button type="button" className="pway" onClick={pasteNow}>貼り付ける</button>
+          <button type="button" className="pway" onClick={seek}>Googleで画像を探す<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18" /></svg></button>
+        </span>
+        <span className="hint">{sought ? '探した画像を右クリックして「画像をコピー」し、ここで「貼り付ける」を押してください。' : '写真はこの画面のどこに置いても足せます。コピーした画像は「貼り付ける」か ⌘V で。（任意）'}</span>
       </div>
+      <input ref={input} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) add(fs) }} />
     </div>
   )
 }
