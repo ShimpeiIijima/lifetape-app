@@ -153,9 +153,6 @@ details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 
 /* ---- 写真 ---- */
-.dropzone { padding: 10px; border-radius: 18px; border: 1.5px dashed color-mix(in oklab, var(--fg) 26%, transparent); background: color-mix(in oklab, var(--field) 55%, transparent); transition: border-color .2s, background .2s; font-weight: 400; }
-.dropzone.over { border-color: var(--good); background: color-mix(in oklab, var(--good) 12%, var(--field)); }
-.addphoto { cursor: pointer; }
 .lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: calc(100dvh - 40px); border-radius: 14px; box-shadow: 0 30px 80px rgb(0 0 0 / .6); }
 .lightbox .close { position: absolute; right: 18px; top: max(env(safe-area-inset-top), 18px); width: 46px; height: 46px; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; font-size: 22px; cursor: pointer; }
@@ -474,7 +471,13 @@ b, strong { font-weight: 600; }
 .rec .pthumb, .rec .addp { position: relative; flex: none; height: clamp(72px, 11vh, 108px); aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--face); }
 .rec .pthumb img { width: 100%; height: 100%; object-fit: cover; }
 .rec .pthumb button { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgb(0 0 0 / .62); color: #fff; cursor: pointer; }
-.rec .addp { font-size: 2.25rem; font-weight: 300; color: var(--muted); cursor: pointer; }
+.rec .addp { display: grid; place-content: center; justify-items: center; gap: 2px; color: var(--muted); cursor: pointer; border: 1.5px dashed var(--line); }
+.rec .addp b { font-size: 2rem; font-weight: 300; line-height: 1; }
+.rec .addp span { font-size: 0.875rem; }
+.rec .pways { flex: 1 1 380px; display: grid; gap: 8px; }
+.rec .pbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.rec .pway { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--face); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+.rec .pway:hover { background: var(--rest); }
 .rec .addp:hover { color: var(--fg); }
 .rec .songfind, .rec .songform { margin-top: 12px; }
 .rec .tags:empty + .songfind, .rec .tags:empty + .songform { margin-top: 0; }

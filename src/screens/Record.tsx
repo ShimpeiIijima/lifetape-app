@@ -2,7 +2,6 @@
    PCの幅では2列：左に タイトル・いつごろ・写真・気持ち・分野・音楽、右に ★8つ・きっかけ・人・効いたこと。下に、書く人だけが開くメモ。
    必須は「いつごろ」だけ。上と下の「保存する」で、どこまで入れていても保存できる。文字と余白は10問の画面と 38-experience-input/SPEC.md に合わせる。
    項目と言葉は config.ts のまま。入力は触るたびに自動で残る。 */
-import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ASPECTS, CUE, FEELINGS, FIELDS, SCALES, WORDS, decadeOf, toneOf } from '../config'
 import { songOf } from '../cue/apple'
@@ -10,7 +9,7 @@ import { SongSearch } from '../cue/SongSearch'
 import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
 import { editRecord } from '../lib'
 import { MemoInput, sanitizeMemo } from '../Memo'
-import { addPhotos, usePhotoUrls } from '../photos'
+import { PhotoPicker, usePhotoUrls } from '../photos'
 import { useNav } from '../nav'
 
 const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" /></svg>
@@ -45,10 +44,9 @@ function Form({ init }: { init: Draft }) {
   const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
   const [saved, setSaved] = useState<number | null>(null)
   const [hover, setHover] = useState<[string, number] | null>(null)
-  const [busy, setBusy] = useState(false)
   /* メモの折りたたみ。すでに書いてある時と、書き足すために開いた時は、開いて始める */
   const [fold, setFold] = useState(!!(init.memo || init.good || init.hard || init.focus === 'good' || init.focus === 'hard'))
-  const live = useRef(f), done = useRef(false), file = useRef<HTMLInputElement>(null)
+  const live = useRef(f), done = useRef(false)
   const set = (patch: Partial<Draft>) => setF(p => ({ ...p, ...patch }))
   const urls = usePhotoUrls(f.photoIds)
 
@@ -68,16 +66,6 @@ function Form({ init }: { init: Draft }) {
     const el = document.getElementById(init.focus)
     el?.focus(); el?.scrollIntoView({ block: 'center' })
   }, [init.focus])
-  const addFiles = async (files: Iterable<File>) => { setBusy(true); try { const got = await addPhotos(files); if (got.length) setF(p => ({ ...p, photoIds: [...p.photoIds, ...got] })) } finally { setBusy(false) } }
-  const addRef = useRef(addFiles); addRef.current = addFiles
-  useEffect(() => {
-    const paste = (e: ClipboardEvent) => {
-      const files = [...(e.clipboardData?.files ?? [])].filter(x => x.type.startsWith('image/'))
-      if (files.length) { e.preventDefault(); addRef.current(files) }
-    }
-    document.addEventListener('paste', paste)
-    return () => document.removeEventListener('paste', paste)
-  }, [])
 
   const music = CUE === 'music'
   const tone = f.year ? toneOf(decadeOf(f.year)) : dec ? toneOf(dec) : 'oklch(.55 .2 232)'
@@ -194,19 +182,7 @@ function Form({ init }: { init: Draft }) {
           ) : null}
         </Row>
         <Row name="写真">
-          <div className="photos" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles([...e.dataTransfer.files]) }}>
-            <AnimatePresence initial={false}>
-              {urls.map(u => (
-                <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
-                  <img src={u.url} alt="" />
-                  <button type="button" aria-label="この写真を外す" onClick={() => set({ photoIds: f.photoIds.filter(i => i !== u.id) })}>×</button>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-            <button type="button" className="addp" onClick={() => file.current?.click()} aria-label="写真・スクショを足す">{busy ? '…' : '＋'}</button>
-            <span className="hint">選ぶ・ここに置く・貼り付ける（任意）</span>
-            <input ref={file} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) addFiles(fs) }} />
-          </div>
+          <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
         </Row>
         <Row name="気持ち">
           <div className="tags" role="group" aria-label="その時の気持ち">
