@@ -6,6 +6,7 @@ import { Tap } from './ui'
 import Start from './screens/Start'
 import Home from './screens/Home'
 import CueMusic from './screens/CueMusic'
+import Music from './screens/Music'
 import Record from './screens/Record'
 import { Review, Disc, Detail } from './screens/Review'
 import { Choose, Compare } from './screens/Compare'
@@ -18,6 +19,7 @@ function Screen({ route }: { route: Route }) {
     case 'start': return <Start />
     case 'home': return <Home />
     case 'cue': return CUE === 'music' ? <CueMusic /> : <Home />
+    case 'music': return CUE === 'music' ? <Music /> : <Home />
     case 'record': return <Record />
     case 'review': return <Review />
     case 'disc': return <Disc dec={route.dec} />
@@ -31,13 +33,14 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
-const TABS: { name: 'home' | 'review' | 'axes' | 'settings'; label: string; icon: string }[] = [
+const TABS: { name: 'home' | 'review' | 'music' | 'axes' | 'settings'; label: string; icon: string }[] = [
   { name: 'home', label: 'ホーム', icon: 'M3 11 12 3 21 11V21H15V14H9V21H3Z' },
   { name: 'review', label: '見返す', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5Z' },
+  ...(CUE === 'music' ? [{ name: 'music' as const, label: '音楽', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z' }] : []),
   { name: 'axes', label: '基準', icon: 'M12 6Q7 3 2 4V20Q7 19 12 22Q17 19 22 20V4Q17 3 12 6V22' },
   { name: 'settings', label: '設定', icon: 'M4 7H20M4 12H20M4 17H20M8 5V9M15 10V14M10 15V19' },
 ]
-const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].includes(r.name) ? 'review' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : 'home')
+const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].includes(r.name) ? 'review' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
 
 function Shell() {
   const { route, idx, dir, go, picked, setPicked } = useNav()
@@ -65,6 +68,7 @@ function Shell() {
       </AnimatePresence>
       {bare ? null : (
         <nav className="tabbar glass" aria-label="メイン">
+          <div className="brand" aria-hidden="true">LIFETAPE</div>
           {TABS.map(t => {
             const on = tabOf(route) === t.name
             return (

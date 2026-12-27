@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { CUE, FIELDS, WORDS } from '../config'
-import { db, delKV, setKV, today, useDraft, useSettings, type Draft } from '../db'
+import { CUE, FEELINGS, FIELDS, WORDS } from '../config'
+import { db, delKV, DRAFT, setKV, today, useDraft, useSettings, type Draft } from '../db'
+import { PhotoPicker } from '../photos'
 import { trackId } from '../cue/music'
 import { ageText } from '../lib'
 import { useNav } from '../nav'
@@ -49,17 +50,21 @@ function Form({ init }: { init: Draft }) {
     const title = f.title.trim(), sid = f.link ? trackId(f.link) : f.song.sid
     const need = (id: string, text: string) => { toast(text); document.getElementById(id)?.focus() }
     if (!f.year) return need('year', '「いつごろ」を選んでください')
-    if (!title) return need('title', '「したこと」を一言入れてください')
+    if (!title && !f.photoIds.length) return need('title', '「したこと」を一言入れるか、写真を足してください')
     if (music && f.entry === 'cue' && !f.song.title.trim()) return need('stitle', '音楽の題名を入れてください')
     if (f.link && !sid) return need('slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください')
     const data = {
-      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry,
+      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings,
       song: { title: f.song.title.trim(), artist: f.song.artist.trim(), sid: sid || '' },
     }
     try {
       let id = f.id
       if (id && (await db.items.get(id))) await db.items.update(id, { ...data, updated: today() })
       else id = await db.items.add({ ...data, created: today() } as never)
+      // 写真：残すものをこの経験に結びつけ、外したものと書きかけの残りを消す
+      const keep = new Set(f.photoIds)
+      await db.photos.where('itemId').anyOf(id as number, DRAFT).filter(ph => !keep.has(ph.id)).delete()
+      await db.photos.where('id').anyOf(f.photoIds).modify({ itemId: id as number })
       done.current = true
       await delKV('draft')
       toast('保存しました')
@@ -69,8 +74,9 @@ function Form({ init }: { init: Draft }) {
     }
   }
   const cancel = async () => {
-    if (!f.id && (f.title || f.good || f.hard) && !confirm('書きかけを消しますか？')) return
+    if (!f.id && (f.title || f.good || f.hard || f.photoIds.length) && !confirm('書きかけを消しますか？')) return
     done.current = true
+    await db.photos.where('itemId').equals(DRAFT).delete()
     await delKV('draft')
     go(f.id ? { name: 'detail', id: f.id } : { name: 'home' }, { replace: true })
   }
@@ -100,9 +106,10 @@ function Form({ init }: { init: Draft }) {
   )
   return (
     <>
-      <Eyebrow>{f.id ? 'EDIT' : 'REC'}　/　{f.entry === 'cue' ? '音楽から思い出す' : '経験から書く'}</Eyebrow>
-      <Title>{f.id ? '記録を直す' : f.entry === 'cue' ? 'この音楽で思い出したこと' : '経験を書き留める'}</Title>
+      <Eyebrow>{f.id ? 'EDIT' : 'REC'}　/　{f.entry === 'cue' ? '音楽から思い出す' : '経験を足す'}</Eyebrow>
+      <Title>{f.id ? '記録を直す' : f.entry === 'cue' ? 'この音楽で思い出したこと' : '経験を足す'}</Title>
       {f.entry === 'cue' ? songPart : null}
+      <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} />
       <label className="field">いつごろ
         <select id="year" className="input" value={f.year} onChange={e => set({ year: +e.target.value || '' })}>
           <option value="">選ぶ</option>
@@ -110,15 +117,27 @@ function Form({ init }: { init: Draft }) {
         </select>
       </label>
       <label className="field">したこと
-        <small>やってみたこと、挑戦したことを一言で。</small>
+        <small>やってみたこと、挑戦したことを一言で。写真があれば空でも構いません。</small>
         <input id="title" className="input" maxLength={60} value={f.title} onChange={e => set({ title: e.target.value })} />
       </label>
+      <div className="field">その時の気持ち<small>近いものをいくつでも。選ばなくても構いません。</small></div>
+      <div className="mt-2 grid grid-cols-3 gap-2 min-[900px]:grid-cols-6" role="group" aria-label="その時の気持ち">
+        {FEELINGS.map(fe => {
+          const on = f.feelings.includes(fe.key)
+          return (
+            <button key={fe.key} type="button" className="feel" aria-pressed={on} aria-label={fe.label}
+              onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>
+              <span aria-hidden="true">{fe.emoji}</span><span>{fe.label}</span>
+            </button>
+          )
+        })}
+      </div>
       {f.entry === 'exp' ? songPart : null}
       <div className="field">分野</div>
       <Chips items={FIELDS} value={f.field ?? -1} onChange={i => set({ field: f.field === i ? null : i })} label="分野" />
       <details id="faces" className="card mt-4 px-4 py-1" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
         <summary className="flex min-h-[54px] items-center justify-between font-bold">
-          <span>{WORDS.good}・{WORDS.hard}を書く<span className="t-cap block font-normal">後からでも足せます</span></span>
+          <span>{WORDS.good}・{WORDS.hard}を言葉で書く<span className="t-cap block font-normal">任意。後からでも足せます</span></span>
           <span aria-hidden="true" className="text-muted">{f.open ? '−' : '＋'}</span>
         </summary>
         <label className="field !mt-2"><span className="text-good">{WORDS.good}</span>

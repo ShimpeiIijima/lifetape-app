@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { WORDS, decadeOf, toneOf } from '../config'
 import { lastOf, useAxes, useItems, useSettings, type Item } from '../db'
-import { ageText } from '../lib'
+import { ageText, titleOf } from '../lib'
 import { useNav, type Route } from '../nav'
 import { BackBtn, Btn, Eyebrow, Sub, Title } from '../ui'
 
@@ -51,7 +51,7 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
       c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(left, y, colW, 180, 24); c.fill()
       c.fillStyle = toneOf(decadeOf(x.year)); c.beginPath(); c.roundRect(left, y, 14, 180, [24, 0, 0, 24]); c.fill()
       c.fillStyle = '#6b675f'; c.font = '26px ' + F; c.fillText(x.year + '年' + (ageText(birth, x.year) ? '　' + ageText(birth, x.year) : ''), left + 40, y + 30)
-      c.fillStyle = '#16150f'; c.font = '700 34px ' + F; wrap(c, x.title, left + 40, y + 72, colW - 70, 46, 2)
+      c.fillStyle = '#16150f'; c.font = '700 34px ' + F; wrap(c, titleOf(x), left + 40, y + 72, colW - 70, 46, 2)
       if (withText) {
         let yy = y + 210
         for (const [k, col] of [['good', '#1f6b5c'], ['hard', '#a23a22']] as const) {

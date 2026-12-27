@@ -26,7 +26,7 @@ export function Jacket({ dec, count, layoutId, className = '', sizes = '160px', 
     <motion.span layoutId={layoutId} className={'jacket ' + className} style={{ '--tone': toneOf(dec) } as React.CSSProperties}
       transition={{ type: 'spring', stiffness: 260, damping: 30 }} aria-hidden="true">
       <Pic data={cv.pic} sizes={sizes} style={cv.zoom ? { transform: cv.zoom } : undefined} eager={eager} />
-      <span className="obi"><i /><b>{dec}年代</b>{count ? <u>{count}</u> : null}</span>
+      <span className="obi"><i /><b>{[...String(dec), '年', '代'].map((ch, i) => <span key={i}>{ch}</span>)}</b>{count ? <u>{count}</u> : null}</span>
     </motion.span>
   )
 }

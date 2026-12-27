@@ -37,13 +37,22 @@ try {
   assert.equal(xs[0].song.sid, '5CwhBU7eqQgkOVMnRNuzzT'); assert.equal(xs[0].field, 1)
   await tap('を試聴する'); assert((await p.locator('iframe').getAttribute('src')).startsWith('https://open.spotify.com/embed/track/5CwhBU7eqQgkOVMnRNuzzT'))
   // 経験から
-  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('経験から書く'); await p.waitForSelector('#year')
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('経験を足す'); await p.waitForSelector('#year')
   await p.selectOption('#year', '1998'); await p.fill('#title', '独立して店を開いた'); await tap('仕事')
   await p.fill('#slink', 'https://example.com/x'); await tap('保存する'); assert(await p.locator('#slink').isVisible(), 'bad link accepted')
-  await p.fill('#slink', ''); await p.locator('summary').tap()
+  await p.fill('#slink', '')
+  // 写真を2枚足し、1枚外して、もう一度足す。気持ちをタップで選ぶ
+  await p.setInputFiles('#photofile', ['src/assets/cover-1990.jpg', 'src/assets/cover-2000.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
+  await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1)
+  await p.setInputFiles('#photofile', ['src/assets/cover-1970.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
+  await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await shot('04b-record-photos')
+  await p.locator('summary').tap()
   await p.fill('#good', '自分で決めて動けた。常連さんができた。'); await p.fill('#hard', '休みがなく、体がもたなかった。お金の不安が大きかった。')
   await tap('保存する'); await p.waitForSelector('text=1 曲目')
-  xs = await items(); assert.equal(xs.length, 2)
+  xs = await items(); assert.equal(xs.length, 2); assert.deepEqual(xs[1].feelings, ['joy', 'tough'])
+  const ph = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => res(q.result.map(x => x.itemId)) } }))
+  assert.deepEqual(ph, [2, 2], 'photos not tied to the saved item: ' + ph)
+  await p.waitForSelector('.gallery'); await p.waitForTimeout(1500); await shot('05b-detail-photos')
   // 見返す
   await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await p.waitForSelector('.alb'); await shot('06-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('07-disc')
@@ -61,10 +70,19 @@ try {
   await p.getByRole('navigation').getByRole('button', { name: '基準' }).tap(); await p.waitForSelector('.paper'); await shot('12-axes')
   await p.getByRole('navigation').getByRole('button', { name: '設定' }).tap(); await p.waitForSelector('text=控え'); await shot('13-settings')
   const [dl] = await Promise.all([p.waitForEvent('download'), tap('記録の控えを書き出す')])
-  const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.axes[0].versions.length, 2)
+  const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.photos.length, 2); assert(data.photos[0].blob.startsWith('data:image/')); assert.equal(data.axes[0].versions.length, 2)
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('14-home')
   // 再読み込みしても残る／オフラインでも開く
   await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('text=次の一歩'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
+  // 音楽のタブ
+  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.musicgroup'); assert.equal(await p.getByRole('tab').count(), 1); await shot('15-music-tab')
+  // PCの幅
+  await p.setViewportSize({ width: 1280, height: 800 })
+  await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await shot('pc-1-shelf')
+  await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('pc-2-disc')
+  await p.locator('.item .open').first().tap(); await p.waitForSelector('.gallery'); await p.waitForTimeout(1600); await shot('pc-3-detail')
+  await tap('書き足す・直す'); await p.waitForSelector('#year'); await shot('pc-4-record')
+  await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   console.log('ok: all checks passed')
 } catch (e) {

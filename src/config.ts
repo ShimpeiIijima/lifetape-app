@@ -7,6 +7,17 @@ export const WORDS = {
   axis: '基準の言葉',
 }
 export const FIELDS = ['仕事', 'プライベート', '家族', 'その他']
+/* その時の気持ち。タップで選ぶ（複数可）。決まった選択肢として保存するので、あとで絞り込みや整理に使える。
+   key は保存に使うので変えない。絵文字と言葉は差し替えてよい（6つに絞った一覧。仮置き）。 */
+export const FEELINGS: { key: string; emoji: string; label: string }[] = [
+  { key: 'joy', emoji: '😊', label: 'うれしい' },
+  { key: 'absorbed', emoji: '🔥', label: '夢中' },
+  { key: 'relief', emoji: '😌', label: 'ほっとした' },
+  { key: 'tough', emoji: '😣', label: 'しんどい' },
+  { key: 'frustrated', emoji: '😤', label: 'くやしい' },
+  { key: 'unsettled', emoji: '🤔', label: 'もやもや' },
+]
+export const feelingOf = (key: string) => FEELINGS.find(f => f.key === key)
 export const KINDS = ['見直し', '人に話した後']
 
 /* 思い出すきっかけ。'music' は音楽の一覧と試聴を出す。'none' にすると音楽の画面と入力欄がすべて消える。

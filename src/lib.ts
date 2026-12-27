@@ -1,5 +1,5 @@
 import { FIELDS, decadeOf } from './config'
-import { db, delKV, getKV, setKV, emptyDraft, draftOf, type Draft, type Item, type Song } from './db'
+import { db, delKV, getKV, setKV, emptyDraft, draftOf, DRAFT, type Draft, type Item, type Song } from './db'
 import type { Route } from './nav'
 
 export const ageOf = (birth: number | null | undefined, y: number) => (birth && y >= birth ? y - birth : null)
@@ -21,13 +21,17 @@ const hasText = (d: Draft | null) => !!d && !!(d.title || d.good || d.hard)
 export async function newRecord(go: Go, entry: Draft['entry'], song?: Song, year?: number) {
   const cur = await getKV<Draft | null>('draft', null)
   if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
+  await db.photos.where('itemId').equals(DRAFT).delete()
   await setKV('draft', emptyDraft(entry, song, year))
   go({ name: 'record' })
 }
 export async function editRecord(go: Go, id: number, focus?: Draft['focus']) {
   const x = await db.items.get(id)
   if (!x) return
-  await setKV('draft', draftOf(x, focus))
+  await db.photos.where('itemId').equals(DRAFT).delete()
+  const photoIds = (await db.photos.where('itemId').equals(id).primaryKeys()) as number[]
+  await setKV('draft', draftOf(x, photoIds, focus))
   go({ name: 'record' })
 }
-export const dropDraft = () => delKV('draft')
+export const dropDraft = async () => { await db.photos.where('itemId').equals(DRAFT).delete(); await delKV('draft') }
+export const titleOf = (x: Item) => x.title || '無題の記録'

@@ -12,9 +12,13 @@ export interface Item {
   hard: string
   entry: 'cue' | 'exp'
   song: Song
+  feelings?: string[]
   created: string
   updated?: string
 }
+/** 写真やスクショ。端末の中だけに保存する。itemId が DRAFT のものは、書きかけの記録に足した写真 */
+export interface Photo { id: number; itemId: number; blob: Blob; w: number; h: number; created: string }
+export const DRAFT = -1
 export interface AxisVersion { body: string; date: string; kind: string }
 export interface Axis { id: number; ids: number[]; versions: AxisVersion[]; next: string }
 export interface Draft {
@@ -27,6 +31,8 @@ export interface Draft {
   field: number | null
   good: string
   hard: string
+  feelings: string[]
+  photoIds: number[]
   open: boolean
   focus?: 'good' | 'hard'
 }
@@ -37,8 +43,10 @@ export const db = new Dexie('lifetape') as Dexie & {
   items: EntityTable<Item, 'id'>
   axes: EntityTable<Axis, 'id'>
   kv: EntityTable<KV, 'key'>
+  photos: EntityTable<Photo, 'id'>
 }
 db.version(1).stores({ items: '++id, year', axes: '++id', kv: 'key' })
+db.version(2).stores({ photos: '++id, itemId' })
 
 export const today = () => {
   const d = new Date()
@@ -67,27 +75,30 @@ export const pairKey = (ids: number[]) => ids.slice().sort((a, b) => a - b).join
 
 export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): Draft => ({
   id: null, entry, year: year ?? '', title: '', song: song ?? { title: '', artist: '', sid: '' },
-  link: '', field: null, good: '', hard: '', open: false,
+  link: '', field: null, good: '', hard: '', feelings: [], photoIds: [], open: false,
 })
-export const draftOf = (x: Item, focus?: Draft['focus']): Draft => ({
+export const draftOf = (x: Item, photoIds: number[], focus?: Draft['focus']): Draft => ({
   id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
-  field: x.field, good: x.good, hard: x.hard, open: true, focus,
+  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], photoIds, open: true, focus,
 })
 
-/* ---- 控え（書き出しと読み込み） ---- */
+/* ---- 控え（書き出しと読み込み）。写真も含める ---- */
+const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = rej; r.readAsDataURL(b) })
 export async function exportAll() {
+  const photos = await Promise.all((await db.photos.toArray()).map(async p => ({ ...p, blob: await toDataUrl(p.blob) })))
   return JSON.stringify({
-    app: 'lifetape', v: 1, exported: new Date().toISOString(),
-    items: await db.items.toArray(), axes: await db.axes.toArray(), kv: await db.kv.toArray(),
+    app: 'lifetape', v: 2, exported: new Date().toISOString(),
+    items: await db.items.toArray(), axes: await db.axes.toArray(), kv: await db.kv.toArray(), photos,
   })
 }
 export async function importAll(text: string) {
   const x = JSON.parse(text)
   if (!x || x.app !== 'lifetape' || !Array.isArray(x.items) || !Array.isArray(x.axes)) throw new Error('shape')
-  await db.transaction('rw', db.items, db.axes, db.kv, async () => {
-    await Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear()])
-    await db.items.bulkAdd(x.items); await db.axes.bulkAdd(x.axes)
+  const photos: Photo[] = await Promise.all((Array.isArray(x.photos) ? x.photos : []).map(async (p: Photo & { blob: string }) => ({ ...p, blob: await (await fetch(p.blob)).blob() })))
+  await db.transaction('rw', db.items, db.axes, db.kv, db.photos, async () => {
+    await Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear(), db.photos.clear()])
+    await db.items.bulkAdd(x.items); await db.axes.bulkAdd(x.axes); await db.photos.bulkAdd(photos)
     if (Array.isArray(x.kv)) await db.kv.bulkAdd(x.kv)
   })
 }
-export const wipeAll = () => db.transaction('rw', db.items, db.axes, db.kv, () => Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear()]))
+export const wipeAll = () => db.transaction('rw', db.items, db.axes, db.kv, db.photos, () => Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear(), db.photos.clear()]))

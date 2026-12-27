@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { CUE, WORDS, decadeOf } from '../config'
 import { db, getKV, lastOf, pairKey, setKV, today, useAxes, useItems, useSettings, type Item } from '../db'
-import { decadesOf, editRecord, inDecade, metaOf, newRecord } from '../lib'
+import { decadesOf, editRecord, inDecade, metaOf, newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { BackBtn, Btn, Eyebrow, Head, Jacket, Sub, Tap, Title } from '../ui'
+import { Thumb, usePhotoIndex } from '../photos'
+import { Feels } from './Review'
 
 /* ---- 比べる２つを、全部の年代の経験から選ぶ ---- */
 export function Choose() {
@@ -32,7 +34,7 @@ export function Choose() {
             return (
               <Tap key={x.id} className="choice card mt-2.5 flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left cursor-pointer" aria-pressed={on} onClick={() => toggle(x.id)}
                 style={on ? { borderColor: 'var(--fg)', boxShadow: '0 0 0 1.5px var(--fg)' } : undefined}>
-                <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{x.title}</span><span className="t-cap block">{metaOf(x, st.birth)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{titleOf(x)}</span><span className="t-cap block">{metaOf(x, st.birth)}</span></span>
                 <span aria-hidden="true" className={'grid h-7 w-7 place-items-center rounded-full border text-sm font-bold ' + (on ? 'border-transparent bg-btn text-btnfg' : 'border-edge')}>{on ? '✓' : ''}</span>
               </Tap>
             )
@@ -46,7 +48,7 @@ export function Choose() {
 /* ---- ２つを並べて、共通点を自分の言葉で書く（アプリは候補を出さない） ---- */
 export function Compare({ ids }: { ids: number[] }) {
   const { go, back, setPicked, toast } = useNav()
-  const items = useItems(), axes = useAxes()
+  const items = useItems(), axes = useAxes(), photos = usePhotoIndex()
   const k = pairKey(ids)
   const [text, setText] = useState<string | null>(null)
   useEffect(() => { getKV<Record<string, string>>('cdraft', {}).then(c => setText(c[k] || '')) }, [k])
@@ -70,9 +72,18 @@ export function Compare({ ids }: { ids: number[] }) {
   const top = (x: Item) => (
     <div className="flex items-center gap-2.5">
       <Jacket dec={decadeOf(x.year)} className="w-10 flex-none" sizes="40px" />
-      <span className="min-w-0"><b className="block text-[0.9375rem] leading-snug">{x.title}</b><span className="t-cap">{x.year}年</span></span>
+      <span className="min-w-0"><b className="block text-[0.9375rem] leading-snug">{titleOf(x)}</b><span className="t-cap">{x.year}年</span></span>
     </div>
   )
+  const pics = (x: Item) => {
+    const ps = photos?.get(x.id) ?? []
+    return (
+      <div className="min-w-0">
+        {ps.length ? <div className="grid grid-cols-2 gap-1.5">{ps.slice(0, 4).map(ph => <Thumb key={ph.id} photo={ph} className="aspect-square w-full rounded-lg" />)}</div> : null}
+        <Feels x={x} className="mt-1.5 block text-[1.25rem]" />
+      </div>
+    )
+  }
   const cell = (x: Item, s: 'good' | 'hard') => <div className={'pre card p-3 text-[0.9375rem] leading-relaxed ' + (x[s] ? '' : 'text-muted')}>{x[s] || 'まだ書いていません'}</div>
   return (
     <>
@@ -81,6 +92,7 @@ export function Compare({ ids }: { ids: number[] }) {
       <Title>２つを並べてみる</Title>
       <div className="pair grid grid-cols-2 gap-x-3 gap-y-2.5">
         {top(a)}{top(b)}
+        {pics(a)}{pics(b)}
         <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-good">{WORDS.good}</div>{cell(a, 'good')}{cell(b, 'good')}
         <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-hard">{WORDS.hard}</div>{cell(a, 'hard')}{cell(b, 'hard')}
         <Btn kind="quiet" onClick={() => editRecord(go, a.id, 'good')}>左を書き足す</Btn>
