@@ -91,7 +91,7 @@ const opened = new Set<number>()
 /* ---- １つの経験 ---- */
 export function Detail({ id }: { id: number }) {
   const { go, setPicked, dir } = useNav()
-  const items = useItems(), axes = useAxes(), st = useSettings(), photos = usePhotoIndex()
+  const items = useItems(), axes = useAxes(), st = useSettings()
   const calm = useReducedMotion()
   /* 大きいカセットを見せるのは、初めて開いた時だけ。戻って来た時、一度開いた経験、動きを減らす設定では最初から小さく止める */
   const [big, setBig] = useState(() => dir === 1 && !calm && !opened.has(id))
