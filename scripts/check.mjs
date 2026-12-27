@@ -34,7 +34,7 @@ try {
   await p.waitForSelector('.today'); await shot('03b-home-empty'); await tap('曲を探す'); await p.waitForSelector('#ssearch'); await shot('03c-cue'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap()
   await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('#ssearch'); await p.waitForSelector('.nosong')
   await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); await p.waitForSelector('.musicplayer iframe'); await shot('03-music')
-  await tap('この曲で思い出した経験を足す'); await p.waitForSelector('.rec')
+  await tap('この曲で思い出した経験を追加'); await p.waitForSelector('.rec')
   // 経験の年は、曲の発売年から決めない（真平 12/27 21:03）
   assert.equal(await p.locator('.yearchip[aria-pressed=true]').count(), 0)
   await tap('保存する'); assert(await p.locator('#title').isVisible(), 'saved without year'); assert.equal((await items()).length, 0); await tap('年から選ぶ'); await tap('1980年代'); await tap('1987年')
@@ -51,7 +51,7 @@ try {
   await tap('を試聴する'); assert.equal(await p.locator('iframe').getAttribute('src'), 'https://embed.music.apple.com/jp/album/222?i=111')
   // 経験から
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.today'); await tap('聴いて思い出す'); await p.waitForSelector('.musicplayer iframe'); assert((await p.locator('.musicplayer iframe').getAttribute('src')).endsWith('/222?i=111')); await p.waitForSelector('text=枠の中の再生ボタン'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('05c-home-music')
-  await tap('この曲で思い出した経験を足す'); await p.waitForSelector('.rec'); await tap('年から選ぶ'); await tap('1980年代'); await tap('1988年'); assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'Get Wild' }).count(), 1); await tap('書きかけを消す'); await p.waitForSelector('.today')
+  await tap('この曲で思い出した経験を追加'); await p.waitForSelector('.rec'); await tap('年から選ぶ'); await tap('1980年代'); await tap('1988年'); assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'Get Wild' }).count(), 1); await tap('書きかけを消す'); await p.waitForSelector('.today')
   await p.setInputFiles('#homefile', ['scripts/fixtures/photo-1980.jpg']); await p.waitForSelector('.rec'); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1); await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 0)
   await p.fill('#age', '30'); await p.fill('#age', '70'); assert(await p.locator('.hint.over').isVisible(), 'no notice for a future age'); assert.equal(await p.locator('.yearnote').count(), 0, 'year kept for a future age'); await p.fill('#age', '30'); await tap('年から選ぶ'); assert.equal(await p.locator('.yearchip[aria-pressed=true]').getAttribute('aria-label'), '1998年'); await tap('1997年'); assert.equal(await p.inputValue('#age'), '29'); await tap('1998年'); assert.equal(await p.inputValue('#age'), '30'); await p.fill('#title', '独立して店を開いた')
   // 写真を2枚足し、1枚外して、もう一度足す。気持ちをタップで選ぶ
@@ -59,12 +59,12 @@ try {
   await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1)
   await p.setInputFiles('#photofile', ['scripts/fixtures/photo-1970.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
   await shot('04a-record-1'); await tap('仕事'); { const n = searches; await p.fill('#ssearch', 'F'); await p.waitForTimeout(700); assert.equal(searches, n, 'searched on one letter'); await p.fill('#ssearch', 'First L'); await p.locator('.songhit').first().tap(); assert.equal(searches, n + 1); assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'First Love' }).count(), 1) }
-  // 曲はいくつでも足せる：2曲目を探して足す、同じ曲は重ならない、手で書いて足す、札を押すと外れる
+  // 曲はいくつでも足せる：2曲目を探して足す、同じ曲は重ならない、手で書いて追加、札を押すと外れる
   await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2)
   await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2, 'same song added twice')
-  await tap('見つからない時は、手で書く'); assert.equal(await p.inputValue('#stitle'), ''); await p.fill('#stitle', '卒業写真'); await p.fill('#sartist', '荒井由実'); await tap('この曲を足す'); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 3); await shot('04a2-record-song')
+  await tap('見つからない時は、手で書く'); assert.equal(await p.inputValue('#stitle'), ''); await p.fill('#stitle', '卒業写真'); await p.fill('#sartist', '荒井由実'); await tap('この曲を追加'); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 3); await shot('04a2-record-song')
   await tap('卒業写真を外す'); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2); await tap('探して選ぶ'); await p.waitForSelector('#ssearch')
-  await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await p.getByRole('button', { name: '体の楽さ ★5' }).tap(); await p.getByRole('button', { name: '自分で決める ★4' }).tap(); await p.getByRole('group', { name: 'お金' }).getByRole('button', { name: '当てはまらない' }).tap(); await shot('04b-record-stars'); await p.getByRole('button', { name: '自分で選んだ' }).tap(); await p.getByRole('button', { name: '大勢で' }).tap(); await p.getByRole('button', { name: '少人数で' }).tap(); await p.getByRole('group', { name: '効いたこと' }).getByRole('button', { name: '＋ 言葉を足す' }).tap(); await p.fill('#tag-worked', '技術的な理解力'); await p.getByRole('button', { name: '足す', exact: true }).tap(); await shot('04b-record-photos')
+  await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await p.getByRole('button', { name: '体の楽さ ★5' }).tap(); await p.getByRole('button', { name: '自分で決める ★4' }).tap(); await p.getByRole('group', { name: 'お金' }).getByRole('button', { name: '未回答' }).tap(); await shot('04b-record-stars'); await p.getByRole('button', { name: '自分で選んだ' }).tap(); await p.getByRole('button', { name: '大勢で' }).tap(); await p.getByRole('button', { name: '少人数で' }).tap(); await p.getByRole('group', { name: '効いたこと' }).getByRole('button', { name: '＋ 言葉を追加' }).tap(); await p.fill('#tag-worked', '技術的な理解力'); await p.getByRole('button', { name: '追加', exact: true }).tap(); await shot('04b-record-photos')
   await p.waitForSelector('#memo')
   // メモ：書式つきで書ける。貼り付けは文字だけ。危ない中身は保存されない
   await p.locator('#memo').click(); await p.keyboard.type('開店の日のこと'); await p.keyboard.press('Enter'); await p.getByRole('button', { name: '太字' }).click(); await p.keyboard.type('母が来てくれた')
@@ -106,7 +106,7 @@ try {
   // 最初の10問：途中から再開して、答えを記録と並べて見る
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('最初の10問'); await p.waitForSelector('text=3 / 10'); await settle()
   for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(700) }
-  // 答え終えたら「経験を1つ足す」の画面。答えを見る道もある
+  // 答え終えたら「経験を1つ追加」の画面。答えを見る道もある
   await p.waitForSelector('.intro .after'); await shot('14a-after-intro'); await tap('先に、10問の答えを見る')
   await p.waitForSelector('.answers'); await shot('14b-answers')
   assert.deepEqual(JSON.parse(await p.locator('.radar').getAttribute('data-self')), { body_ease: 5, mind_ease: 4, speed: 4, cost_ease: 4, autonomy: 5, skill: 2, result: 2, overall: 4 })
@@ -119,7 +119,7 @@ try {
   await p.locator('.songrow', { hasText: 'First Love' }).click(); await p.waitForSelector('.songitem .musicplayer iframe'); await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('pc-2-disc')
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail .cdeck'); assert.equal(await p.locator('.detail .papertape').count(), 1); assert.equal(await p.locator('.detail .decink').innerText(), '- 1990 -'); if (process.env.MOTION) { await p.waitForSelector('.detail .cdeck[data-play]'); await p.waitForTimeout(900); await shot('pc-3a-detail-playing'); await p.waitForSelector('.detail .cdeck:not([data-play])', { timeout: 6000 }) } await shot('pc-3-detail')
-  await tap('書き足す・直す'); await p.waitForSelector('.rec'); await shot('pc-4-record'); await p.locator('#memo').scrollIntoViewIfNeeded(); await shot('pc-4e-record-memo')
+  await tap('追記・直す'); await p.waitForSelector('.rec'); await shot('pc-4-record'); await p.locator('#memo').scrollIntoViewIfNeeded(); await shot('pc-4e-record-memo')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home'); await tap('聴いて思い出す'); await p.waitForSelector('text=枠の中の再生ボタン'); await shot('pc-5b-home-open'); await tap('閉じる')
   await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); assert((await p.locator('.countbox li').first().innerText()).includes('2 件')); await p.locator('.countbox').scrollIntoViewIfNeeded(); await shot('pc-5c-counts'); await p.locator('.radar').scrollIntoViewIfNeeded()
   // もう一度10問に答える：最初の答えは残り、別の回として保存され、変わった答えと同じ答えが並ぶ

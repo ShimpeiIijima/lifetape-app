@@ -4,10 +4,9 @@ import type { Item } from './db'
 
 export const hasScales = (x: Item) => !!x.scales && SCALES.some(sc => x.scales![sc.key] !== undefined)
 
-/** 1つの値を★5つで見せる。0 は「当てはまらない」、未回答は線 */
+/** 1つの値を★5つで見せる。★を付けていない項目も、「未回答」を押した項目（値 0）も、同じ「未回答」と出す（真平 12/28 00:30「なしではなく、未回答」） */
 export function Dots({ v }: { v: number | undefined }) {
-  if (v === undefined) return <span className="t-cap" aria-label="未回答">―</span>
-  if (v === 0) return <span className="t-cap">当てはまらない</span>
+  if (v === undefined || v === 0) return <span className="t-cap">未回答</span>
   return (
     <span className="dots" role="img" aria-label={'★' + v + '（5つのうち）'}>
       {[1, 2, 3, 4, 5].map(n => <i key={n} data-on={n <= v ? '' : undefined}>★</i>)}

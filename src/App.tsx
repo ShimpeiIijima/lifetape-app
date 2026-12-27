@@ -83,7 +83,7 @@ function Shell() {
       {bare ? null : (
         <nav className="tabbar glass" aria-label="メイン">
           <div className="brand" aria-hidden="true">LIFETAPE</div>
-          <button type="button" className="addbtn" onClick={() => newRecord(go, 'exp')}>＋ 経験を足す</button>
+          <button type="button" className="addbtn" onClick={() => newRecord(go, 'exp')}>＋ 経験を追加</button>
           {TABS.map(t => {
             const on = tabOf(route) === t.name
             return (
