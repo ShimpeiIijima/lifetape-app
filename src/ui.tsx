@@ -44,3 +44,11 @@ export function BackBtn({ onClick, label }: { onClick: () => void; label: string
     </Tap>
   )
 }
+/** 2つから1つを選ぶ（HIG Segmented controls：近い選択肢をまとめて、選んでいる方が一目でわかる形。幅は同じ、言葉は名詞） */
+export function Seg<T extends string>({ items, value, onChange, label }: { items: { key: T; label: string }[]; value: T; onChange: (k: T) => void; label: string }) {
+  return (
+    <div className="seg" role="radiogroup" aria-label={label}>
+      {items.map(i => <button key={i.key} type="button" role="radio" aria-checked={value === i.key} onClick={() => onChange(i.key)}>{value === i.key ? <span aria-hidden="true">✓ </span> : null}{i.label}</button>)}
+    </div>
+  )
+}

@@ -12,7 +12,7 @@ import Music from './screens/Music'
 import Record from './screens/Record'
 import { Review, Disc, Detail } from './screens/Review'
 import { Choose, Compare } from './screens/Compare'
-import { Axes, AxisPage } from './screens/Axes'
+import { Axes, AxisNew, AxisPage } from './screens/Axes'
 import Share from './screens/Share'
 import Settings from './screens/Settings'
 import Favs from './screens/Favs'
@@ -24,7 +24,7 @@ function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'start': return <Start />
     case 'home': return <Home />
-    case 'intro': return <Intro />
+    case 'intro': return <Intro again={!!route.again} />
     case 'answers': return <Answers />
     case 'cue': return CUE === 'music' ? <Music /> : <Home />
     case 'music': return CUE === 'music' ? <Music /> : <Home />
@@ -36,6 +36,7 @@ function Screen({ route }: { route: Route }) {
     case 'compare': return <Compare ids={route.ids} />
     case 'axes': return <Axes />
     case 'axis': return <AxisPage id={route.id} />
+    case 'axisnew': return <AxisNew id={route.id} />
     case 'share': return <Share route={route} />
     case 'favs': return <Favs />
     case 'settings': return <Settings />
@@ -52,7 +53,7 @@ const TABS: { name: 'home' | 'review' | 'music' | 'choose' | 'axes' | 'answers' 
   { name: 'favs', label: 'お気に入り', icon: 'M12 20.5S4 15.6 4 9.6A4.3 4.3 0 0 1 12 7.4A4.3 4.3 0 0 1 20 9.6C20 15.6 12 20.5 12 20.5Z' },
   { name: 'settings', label: '設定', icon: 'M4 7H20M4 12H20M4 17H20M8 5V9M15 10V14M10 15V19' },
 ]
-const tabOf = (r: Route) => (['review', 'disc', 'detail'].includes(r.name) ? 'review' : ['choose', 'compare'].includes(r.name) ? 'choose' : r.name === 'favs' ? 'favs' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : r.name === 'answers' ? 'answers' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
+const tabOf = (r: Route) => (['review', 'disc', 'detail', 'axisnew'].includes(r.name) ? 'review' : ['choose', 'compare'].includes(r.name) ? 'choose' : r.name === 'favs' ? 'favs' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : r.name === 'answers' ? 'answers' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
 
 function Shell() {
   const { route, idx, dir, go, picked, setPicked } = useNav()

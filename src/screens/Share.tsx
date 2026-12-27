@@ -1,7 +1,7 @@
 /* 人に話してみる：相手に見せる１枚の画像を作る。画像は本人が自分で送った相手にだけ届く。 */
 import { useEffect, useRef, useState } from 'react'
 import { WORDS, decadeOf, toneOf } from '../config'
-import { lastOf, useAxes, useItems, useSettings, type Item } from '../db'
+import { lastOf, sideOf, useAxes, useItems, useSettings, type Item } from '../db'
 import { ageText, titleOf } from '../lib'
 import { useNav, type Route } from '../nav'
 import { zen } from '../same'
@@ -40,7 +40,7 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
     let y = 124
     if (a) {
       c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(60, y, 960, 400, 28); c.fill()
-      c.fillStyle = '#6b675f'; c.font = '28px ' + F; c.fillText('いまの、自分の基準', 104, y + 40)
+      c.fillStyle = '#6b675f'; c.font = '28px ' + F; c.fillText(sideOf(a) === 'care' ? 'いまの、自分の基準（気をつけたいこと）' : 'いまの、自分の基準', 104, y + 40)
       c.fillStyle = '#16150f'; c.font = '700 48px ' + M
       const end = wrap(c, lastOf(a).body, 104, y + 96, 872, 70, 3)
       if (a.next) { c.font = '30px ' + F; wrap(c, '次にやるなら：' + a.next, 104, Math.max(end + 14, y + 318), 872, 44, 1) }
