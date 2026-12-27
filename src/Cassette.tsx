@@ -19,7 +19,7 @@ export const shellOf = (dec: number | null) => SHELL[String(dec)] ?? SHELL.base
 /** 幕を出す前に読み込んでおく画像 */
 export const DECK_IMAGES = [deckSrc, keySrc, spindleL, spindleR, SHELL.base]
 
-const { ratio, reels, reelSize: d, memo: M } = CASSETTE
+const { ratio, reels, reelSize: d, memo: M, decade: D } = CASSETTE
 const dh = d * ratio
 /** リール1つ分：本体の写真の同じ場所を、丸い窓から見せる */
 const reelStyle = (r: { x: number; y: number }, src: string): React.CSSProperties => ({
@@ -50,6 +50,21 @@ export function Memo({ text }: { text: string }) {
     </span>
   )
 }
+/** カセットに直接書いた年代。ラベルの窓の下・中央に、紙テープと同じ書体とばらつきで書く（真平 12/27 23:01）。言葉は config.ts の CASSETTE.decade.text */
+export function DecadeInk({ dec }: { dec: number }) {
+  const text = D.text(dec)
+  const chars = useMemo(() => {
+    const r = rng(seedOf(text) + 1), u = (x: number) => (r() * 2 - 1) * x
+    return [...text].map(ch => ({ ch, dy: u(M.dy), rot: u(M.rot), sc: 1 + u(M.scale) }))
+  }, [text])
+  return (
+    <span className="decink" style={{ left: D.side + '%', right: D.side + '%', top: D.top + '%', height: D.height + '%' }}>
+      <span style={{ transform: 'rotate(' + D.line + 'deg) skewX(' + M.skew + 'deg)' }}>
+        {chars.map((c, i) => <span key={i} style={{ transform: 'translateY(' + c.dy.toFixed(2) + 'em) rotate(' + c.rot.toFixed(1) + 'deg) scale(' + c.sc.toFixed(2) + ')' }}>{c.ch}</span>)}
+      </span>
+    </span>
+  )
+}
 /** なぐり書きの線をゆらすフィルタ。アプリに1つだけ置く（大きいカセット用と、小さいカセット用） */
 export const InkFilters = () => (
   <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
@@ -60,13 +75,14 @@ export const InkFilters = () => (
   </svg>
 )
 
-/** spin: リールを回すか。memo: 紙テープに書く言葉（なければ貼らない） */
-export function Tape({ dec, spin, memo }: { dec: number | null; spin?: boolean; memo?: string }) {
+/** spin: リールを回すか。memo: 紙テープに書く言葉（なければ貼らない）。年代はラベルに手書きで入る（plain で書かない。ごく小さいカセットでは CSS で隠す） */
+export function Tape({ dec, spin, memo, plain }: { dec: number | null; spin?: boolean; memo?: string; plain?: boolean }) {
   const src = shellOf(dec)
   return (
     <div className="tape" data-spin={spin ? '' : undefined} style={{ aspectRatio: String(ratio) }} aria-hidden="true">
       <img className="shell" src={src} alt="" draggable={false} />
       {reels.map((r, i) => <span key={i} className="reel" style={reelStyle(r, src)} />)}
+      {dec !== null && !plain ? <DecadeInk dec={dec} /> : null}
       {memo ? <Memo text={memo} /> : null}
     </div>
   )
