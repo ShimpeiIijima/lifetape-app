@@ -624,3 +624,18 @@ b, strong { font-weight: 600; }
 .memocard .memotext { margin-top: 6px; }
 @media (max-width: 700px) { .memotext.edit { padding: 14px 6px; font-size: 1.0625rem; } .memobox .tools { padding: 6px 0; } .memobox .tool { width: 40px; } .memobox .tools > i { margin: 0 3px; } }
 @media (prefers-color-scheme: dark) { .memotext font[color="#1d1d1f"] { color: inherit; } .memobox .menu { background: #2c2c2e; } }
+
+/* ---- カセット（Cassette.tsx）。本体の写真の上で、リールが回る。写真が届くまでは使われない ---- */
+.tape { position: relative; width: 100%; }
+.tape .shell { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tape .reel { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
+.tape[data-spin] .reel { animation: reel 2.4s linear infinite; }
+@keyframes reel { to { rotate: -360deg; } }
+.cassette { display: grid; place-items: center; padding: 28px 0 36px; }
+.cassette .tape { width: min(560px, 86%); filter: drop-shadow(0 26px 30px rgb(0 0 0 / .22)) drop-shadow(0 4px 8px rgb(0 0 0 / .12)); animation: tapein .8s cubic-bezier(.2, .8, .2, 1) both; }
+.cassette[data-calm] .tape { animation: none; }
+@keyframes tapein { from { opacity: 0; transform: translateY(-28px) scale(1.06); } to { opacity: 1; transform: none; } }
+.minitape { flex: none; width: 132px; cursor: pointer; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .22)); transition: opacity .3s, scale .3s; }
+.minitape[data-hide] { opacity: 0; scale: .6; }
+.minitape:hover { scale: 1.04; }
+@media (min-width: 900px) { .minitape { width: 168px; } }

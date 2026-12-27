@@ -8,6 +8,7 @@ import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindView, ScaleView } from '../Scales'
 export { Feels }
 import { SongRow } from '../cue/music'
+import { Cassette, HAS_CASSETTE, Tape } from '../Cassette'
 import { Deck } from '../Deck'
 import { coverOf, PHOTO, Pic } from '../pic'
 import { editRecord, inDecade, metaOf, newRecord, shelfDecades, titleOf } from '../lib'
@@ -130,15 +131,19 @@ export function Detail({ id }: { id: number }) {
       <AnimatePresence initial={false}>
         {big ? (
           <motion.div key="deck" className="detail-deck" exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-            <Deck dec={dec} photo={photo ?? null} position={all.length > 1 ? no / (all.length - 1) : 0} drop />
+            {HAS_CASSETTE ? <Cassette dec={dec} /> : <Deck dec={dec} photo={photo ?? null} position={all.length > 1 ? no / (all.length - 1) : 0} drop />}
           </motion.div>
         ) : null}
       </AnimatePresence>
       <div className="detail-head">
-        <button type="button" className="minidisc" onClick={() => setBig(true)} aria-label="レコードをもう一度回す" disabled={big} data-hide={big ? '' : undefined}>
-          <Pic data={PHOTO.record} sizes="120px" eager />
-          <span className="label">{photo ? <Thumb photo={photo} /> : null}</span>
-        </button>
+        {HAS_CASSETTE ? (
+          <button type="button" className="minitape" onClick={() => setBig(true)} aria-label="カセットをもう一度回す" disabled={big} data-hide={big ? '' : undefined}><Tape dec={dec} /></button>
+        ) : (
+          <button type="button" className="minidisc" onClick={() => setBig(true)} aria-label="レコードをもう一度回す" disabled={big} data-hide={big ? '' : undefined}>
+            <Pic data={PHOTO.record} sizes="120px" eager />
+            <span className="label">{photo ? <Thumb photo={photo} /> : null}</span>
+          </button>
+        )}
         <div className="min-w-0">
           <span className="yearline">{dec}年代 ・ {x.year}年<span className="sr-only">　{no + 1} 曲目</span></span>
           <h1 className="t-title mt-0.5">{titleOf(x)}</h1>

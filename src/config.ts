@@ -101,3 +101,8 @@ export const INTRO_EFFECTS: Record<string, Record<string, number>[]> = {
   q9: [{ overall: 1 }, { overall: -1 }],
   q10: [{ skill: 1 }, { autonomy: 1 }, { result: 1 }, {}],
 }
+
+/* ---- カセット（真平 12/27 21:34「レコードじゃなくて、カセットに」）。写真は src/assets/cassette/ に置く（README.md）。
+   値は本体の写真に対する割合（%）。ratio=本体の横÷縦、reels=左右のリールの中心、reelSize=リールの直径（横幅に対して）。
+   写真が届いたら、ここを写真に合わせて直す。 ---- */
+export const CASSETTE = { ratio: 1.58, reels: [{ x: 30.6, y: 47 }, { x: 69.4, y: 47 }], reelSize: 15.5 }
