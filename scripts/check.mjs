@@ -46,7 +46,7 @@ try {
   assert.equal(await p.inputValue('#good'), '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。', 'draft lost on reload')
   await tap('保存する'); await p.waitForSelector('.recdone'); await shot('04c-saved'); await tap('この経験を見る'); await p.waitForSelector('text=1 曲目'); await p.waitForTimeout(1500); await shot('05-detail')
   let xs = await items()
-  assert.deepEqual(xs[0].song, { title: 'Get Wild', artist: 'TM NETWORK', sid: '', tid: 111, cid: 222, year: 1987 }); assert.equal(xs[0].field, 1)
+  assert.deepEqual(xs[0].song, { title: 'Get Wild', artist: 'TM NETWORK', sid: '', tid: 111, cid: 222, year: 1987 }); assert.deepEqual(xs[0].songs, [xs[0].song], 'songs not saved'); assert.equal(xs[0].field, 1)
   await tap('を試聴する'); assert.equal(await p.locator('iframe').getAttribute('src'), 'https://embed.music.apple.com/jp/album/222?i=111')
   // 経験から
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.today'); await tap('聴いて思い出す'); await p.waitForSelector('.musicplayer iframe'); assert((await p.locator('.musicplayer iframe').getAttribute('src')).endsWith('/222?i=111')); await p.waitForSelector('text=枠の中の再生ボタン'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('05c-home-music')
@@ -58,7 +58,11 @@ try {
   await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1)
   await p.setInputFiles('#photofile', ['scripts/fixtures/photo-1970.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
   await shot('04a-record-1'); await tap('次へ'); await tap('仕事'); { const n = searches; await p.fill('#ssearch', 'F'); await p.waitForTimeout(700); assert.equal(searches, n, 'searched on one letter'); await p.fill('#ssearch', 'First L'); await p.locator('.songhit').first().tap(); assert.equal(searches, n + 1); assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'First Love' }).count(), 1) }
-  await tap('見つからない時は、手で書く'); assert.equal(await p.inputValue('#stitle'), 'First Love'); await tap('探して選ぶ'); await shot('04a2-record-song')
+  // 曲はいくつでも足せる：2曲目を探して足す、同じ曲は重ならない、手で書いて足す、札を押すと外れる
+  await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2)
+  await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2, 'same song added twice')
+  await tap('見つからない時は、手で書く'); assert.equal(await p.inputValue('#stitle'), ''); await p.fill('#stitle', '卒業写真'); await p.fill('#sartist', '荒井由実'); await tap('この曲を足す'); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 3); await shot('04a2-record-song')
+  await tap('卒業写真を外す'); assert.equal(await p.locator('.songpicker .tag[aria-pressed=true]').count(), 2); await tap('探して選ぶ'); await p.waitForSelector('#ssearch')
   await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await tap('次へ'); await p.getByRole('button', { name: '体の楽さ ★5' }).tap(); await p.getByRole('button', { name: '自分で決める ★4' }).tap(); await p.getByRole('group', { name: 'お金' }).getByRole('button', { name: '当てはまらない' }).tap(); await shot('04b-record-stars'); await tap('次へ'); await p.getByRole('button', { name: '自分で選んだ' }).tap(); await p.getByRole('button', { name: '大勢で' }).tap(); await p.getByRole('button', { name: '少人数で' }).tap(); await tap('＋ 言葉を足す'); await p.fill('#tag-worked', '技術的な理解力'); await p.getByRole('button', { name: '足す', exact: true }).tap(); await shot('04b-record-photos')
   await tap('次へ'); await p.waitForSelector('#memo')
   // メモ：書式つきで書ける。貼り付けは文字だけ。危ない中身は保存されない
@@ -68,7 +72,7 @@ try {
   await p.locator('summary').tap()
   await p.fill('#good', '自分で決めて動けた。常連さんができた。'); await p.fill('#hard', '休みがなく、体がもたなかった。お金の不安が大きかった。')
   await tap('保存する'); await p.waitForSelector('.recdone'); await tap('続きを入れる'); await p.waitForSelector('.starrow'); await p.getByRole('button', { name: 'うまくいった ★3' }).tap(); await tap('保存して閉じる'); await p.waitForSelector('.recdone'); await tap('この経験を見る'); await p.waitForSelector('text=1 曲目')
-  xs = await items(); assert.equal(xs.length, 2); assert.deepEqual(xs[1].feelings, ['joy', 'tough']); assert(xs[1].memo.includes('開店の日のこと') && xs[1].memo.includes('<b>母が来てくれた') && xs[1].memo.includes('はりつけ') && !/img|script|onerror/.test(xs[1].memo), 'memo: ' + xs[1].memo); assert(await p.locator('.memocard b', { hasText: '母が来てくれた' }).count() >= 1); assert.deepEqual(xs[1].aspects, { trigger: ['自分で選んだ'], people: ['少人数で'], worked: ['技術的な理解力'] }); assert.deepEqual(xs[1].scales, { body_ease: 5, autonomy: 4, cost_ease: 0, result: 3 })
+  xs = await items(); assert.equal(xs.length, 2); assert.deepEqual(xs[1].songs.map(x => x.title), ['First Love', 'Get Wild']); assert.equal(xs[1].song.title, 'First Love'); assert.equal(await p.locator('.songrows .songline').count(), 2); assert.deepEqual(xs[1].feelings, ['joy', 'tough']); assert(xs[1].memo.includes('開店の日のこと') && xs[1].memo.includes('<b>母が来てくれた') && xs[1].memo.includes('はりつけ') && !/img|script|onerror/.test(xs[1].memo), 'memo: ' + xs[1].memo); assert(await p.locator('.memocard b', { hasText: '母が来てくれた' }).count() >= 1); assert.deepEqual(xs[1].aspects, { trigger: ['自分で選んだ'], people: ['少人数で'], worked: ['技術的な理解力'] }); assert.deepEqual(xs[1].scales, { body_ease: 5, autonomy: 4, cost_ease: 0, result: 3 })
   const ph = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => res(q.result.map(x => x.itemId)) } }))
   assert.deepEqual(ph, [2, 2], 'photos not tied to the saved item: ' + ph)
   await p.waitForSelector('.gallery'); await p.waitForTimeout(1500); await shot('05b-detail-photos')
@@ -78,7 +82,7 @@ try {
   await p.locator('.alb', { hasText: '1980年代' }).tap(); await p.waitForSelector('.item'); await settle()
   assert.equal(await p.locator('.pickbar').count(), 0)
   await tap('並べて比べる'); await p.waitForSelector('.choice'); await p.locator('.choice .open').nth(0).tap(); await p.locator('.choice .open').nth(1).tap(); await p.waitForSelector('.pickbar'); await shot('08-picked')
-  await tap('並べて比べる'); await p.waitForSelector('#common'); await p.waitForSelector('.cmp .fact'); await shot('09-compare')
+  await tap('並べて比べる'); await p.waitForSelector('#common'); await p.waitForSelector('.cmp .fact'); assert(await p.locator('.cmp', { hasText: 'Get Wild' }).count() >= 1, 'shared song not shown'); await shot('09-compare')
   await p.fill('#common', '自分で決めて、仲間や常連さんと一緒に作っている時に力が出る。'); await p.waitForTimeout(700)
   await tap('自分の基準として残す'); await p.waitForSelector('.words'); await shot('10-axis')
   await p.fill('#next', '一人で抱えず、手伝ってくれる人を先に見つける'); await tap('「次にやるなら」を残す')
@@ -100,16 +104,34 @@ try {
   const intro = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('intro'); q.onsuccess = () => res(q.result.value) } }))
   assert.deepEqual(intro, { q1: 1, q2: -1, q3: 0, q4: 1, q5: 1, q6: 0, q7: 0, q8: 1, q9: 0, q10: 1 })
   // 音楽のタブ
-  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.songrow'); assert.equal(await p.locator('.songrow').count(), 2); assert((await p.locator('.songrow').first().innerText()).includes('First Love')); await p.locator('.songrow').nth(1).tap(); await p.waitForSelector('.songitem .musicplayer iframe'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('15-music-tab')
+  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.songrow'); assert.equal(await p.locator('.songrow').count(), 2); assert.equal((await p.locator('.songrow', { hasText: 'Get Wild' }).innerText()).replace(/\s+/g, ' ').trim(), '1 Get Wild 1987年・1998年 ' + new Date().toLocaleDateString('sv').replace(/-/g, '/'), 'row: number, title, years of the experiences, date added'); await p.locator('.songrow', { hasText: 'Get Wild' }).tap(); await p.waitForSelector('text=この曲を添えた経験'); assert((await p.locator('.songitem .shelfhead').innerText()).includes('2件')); await p.waitForSelector('.songitem .musicplayer iframe'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('15-music-tab')
   // PCの幅
   await p.setViewportSize({ width: 1280, height: 800 })
-  await p.locator('.songrow').first().click(); await p.waitForSelector('.songitem .musicplayer iframe'); await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
+  await p.locator('.songrow', { hasText: 'First Love' }).click(); await p.waitForSelector('.songitem .musicplayer iframe'); await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('pc-2-disc')
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail .cdeck'); assert.equal(await p.locator('.detail .papertape').count(), 1); assert.equal(await p.locator('.detail .decink').innerText(), '1990年代'); if (process.env.MOTION) { await p.waitForSelector('.detail .cdeck[data-play]'); await p.waitForTimeout(900); await shot('pc-3a-detail-playing'); await p.waitForSelector('.detail .cdeck:not([data-play])', { timeout: 6000 }) } await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('.rec'); await shot('pc-4-record'); await tap('次へ'); await shot('pc-4b-record'); await tap('次へ'); await p.waitForSelector('.starrow'); await shot('pc-4c-record'); await tap('次へ'); await shot('pc-4d-record'); await tap('次へ'); await p.waitForSelector('#memo'); await shot('pc-4e-record-memo')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home'); await tap('聴いて思い出す'); await p.waitForSelector('text=枠の中の再生ボタン'); await shot('pc-5b-home-open'); await tap('閉じる')
   await p.getByRole('navigation').getByRole('button', { name: '分析' }).tap(); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); assert((await p.locator('.countbox li').first().innerText()).includes('2 件')); await p.locator('.countbox').scrollIntoViewIfNeeded(); await shot('pc-5c-counts'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
+  // ---- 1曲だけ持っていた頃のデータ：前の版のまま開いても、曲が消えずに並びへ移る。前の版の控えも読める ----
+  const old = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  await old.route('https://itunes.apple.com/**', r => r.fulfill({ contentType: 'application/json', body: '{"results":[]}' })); await old.route(/embed\.music\.apple\.com/, r => r.fulfill({ contentType: 'text/html', body: '<p>Apple Music</p>' }))
+  const LEGACY = [{ id: 1, year: 1987, title: '前の版で足した経験', field: 1, good: '', hard: '', entry: 'cue', song: { title: 'Get Wild', artist: 'TM NETWORK', sid: '', tid: 111, cid: 222, year: 1987 }, created: '2026-12-27' }, { id: 2, year: 1999, title: '曲のない経験', field: null, good: '', hard: '', entry: 'exp', song: { title: '', artist: '', sid: '' }, created: '2026-12-27' }]
+  // アプリより先に、前の版（Dexie の版2＝IndexedDB の版20）の形でデータを作っておく
+  await old.addInitScript(items => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); const r = indexedDB.open('lifetape', 20); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('items', { keyPath: 'id', autoIncrement: true }).createIndex('year', 'year'); d.createObjectStore('axes', { keyPath: 'id', autoIncrement: true }); d.createObjectStore('kv', { keyPath: 'key' }); d.createObjectStore('photos', { keyPath: 'id', autoIncrement: true }).createIndex('itemId', 'itemId'); const t = r.transaction; for (const x of items) t.objectStore('items').add(x); t.objectStore('kv').add({ key: 'settings', value: { started: true, birth: 1968, asked: true } }); t.objectStore('kv').add({ key: 'intro', value: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0, q10: 0 } }) }; r.onsuccess = () => r.result.close() }, LEGACY)
+  const q = await old.newPage(), qerr = []; q.on('pageerror', e => qerr.push(e.message)); q.on('dialog', d => d.accept()); q.setDefaultTimeout(5000)
+  const qsettle = () => q.waitForFunction(() => document.querySelectorAll('main.page').length === 1, null, { timeout: 4000 })
+  const qitems = () => q.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const g = r.result.transaction('items').objectStore('items').getAll(); g.onsuccess = () => { r.result.close(); res(g.result) } } }))
+  await q.goto(url); await q.waitForSelector('.today'); assert((await q.locator('.today').innerText()).includes('Get Wild'), 'legacy song lost on home')
+  let old1 = await qitems(); assert.equal(old1.length, 2); assert.deepEqual(old1[0].songs, [LEGACY[0].song], 'legacy song not moved to songs'); assert.deepEqual(old1[0].song, LEGACY[0].song); assert.deepEqual(old1[1].songs, []); assert.equal(old1[0].title, '前の版で足した経験')
+  await q.getByRole('navigation').getByRole('button', { name: '音楽' }).click(); await q.waitForSelector('.songrow'); await qsettle(); assert.equal(await q.locator('.songrow').count(), 1); assert((await q.locator('.songrow').innerText()).includes('Get Wild'))
+  // 前の版の控え（曲は song だけ）を読み込む
+  const backup = JSON.stringify({ app: 'lifetape', v: 2, exported: 'x', items: [{ ...LEGACY[0], title: '控えから戻した経験', song: { title: 'First Love', artist: '宇多田ヒカル', sid: '', tid: 333, cid: 444 } }], axes: [], kv: [{ key: 'settings', value: { started: true, birth: 1968, asked: true } }, { key: 'intro', value: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0, q10: 0 } }], photos: [] })
+  await q.getByRole('navigation').getByRole('button', { name: '設定' }).click(); await q.waitForSelector('text=控え'); await q.locator('input[type=file][accept*=json]').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(backup) }); await q.waitForSelector('text=控えから戻しました')
+  old1 = await qitems(); assert.equal(old1.length, 1); assert.deepEqual(old1[0].songs.map(x => x.title), ['First Love'], 'old backup: song not moved to songs'); assert.equal(old1[0].song.title, 'First Love')
+  await q.getByRole('navigation').getByRole('button', { name: '音楽' }).click(); await q.waitForSelector('.songrow'); await qsettle(); assert((await q.locator('.songrow').innerText()).includes('First Love'))
+  assert.deepEqual(qerr, []); await old.close()
   console.log('ok: all checks passed')
 } catch (e) {
   await p.screenshot({ path: out + '/_fail.png' }); console.error(e); console.error(errors); process.exitCode = 1

@@ -4,9 +4,8 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ASPECTS, CUE, FEELINGS, FIELDS, SCALES, WORDS, decadeOf, toneOf } from '../config'
-import { songOf } from '../cue/apple'
-import { SongSearch } from '../cue/SongSearch'
-import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
+import { SongPicker } from '../cue/SongPicker'
+import { db, delKV, DRAFT, setKV, songsOf, today, useDraft, useItems, useSettings, withSongs, type Draft } from '../db'
 import { ageText, editRecord } from '../lib'
 import { MemoInput, sanitizeMemo } from '../Memo'
 import { PhotoPicker, usePhotoUrls } from '../photos'
@@ -33,7 +32,6 @@ function Form({ init }: { init: Draft }) {
   const [f, setF] = useState(init)
   const [step, setStep] = useState(Math.min(LAST, Math.max(0, init.step ?? 0)))
   const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
-  const [manual, setManual] = useState(false)
   /* 「何歳のころ」と年は連動する。年齢を入れると年代と年が選ばれ、年を選ぶと年齢が入る（生まれ年が分かる時だけ） */
   const [age, setAge] = useState(() => (birth && init.year ? String(init.year - birth) : ''))
   const typeAge = (raw: string) => {
@@ -69,6 +67,8 @@ function Form({ init }: { init: Draft }) {
   }, [init.focus])
 
   const music = CUE === 'music'
+  /* 添えた曲。以前の書きかけ（1曲だけ）も、ここで並びとして読む */
+  const songs = songsOf(f)
   const tone = f.year ? toneOf(decadeOf(f.year)) : dec ? toneOf(dec) : 'oklch(.55 .2 232)'
   const now = new Date().getFullYear(), from = birth ? decadeOf(birth) : 1940
   const decades: number[] = []; for (let d = from; d <= now; d += 10) decades.push(d)
@@ -79,10 +79,10 @@ function Form({ init }: { init: Draft }) {
     const title = f.title.trim()
     const need = (at: number, id: string, text: string) => { toast(text); setStep(at); setTimeout(() => document.getElementById(id)?.focus(), 80); return null }
     if (!f.year) return need(0, 'title', '「いつごろ」を選んでください')
-    if (music && f.entry === 'cue' && !f.song.title.trim()) return need(1, manual ? 'stitle' : 'ssearch', '音楽を選んでください')
+    if (music && f.entry === 'cue' && !songs.length) return need(1, document.getElementById('stitle') ? 'stitle' : 'ssearch', '音楽を選んでください')
     const data = {
       year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {}, memo: sanitizeMemo(f.memo),
-      song: { ...f.song, title: f.song.title.trim(), artist: f.song.artist.trim(), sid: '' },
+      ...withSongs({ songs }),
     }
     try {
       let id = f.id
@@ -136,22 +136,8 @@ function Form({ init }: { init: Draft }) {
     )
   }
 
-  const none = { title: '', artist: '', sid: '' }
   const songBlock = !music ? null : (
-    <Row name="音楽">
-      <div className="tags">
-        {f.song.title ? <button type="button" className="tag" aria-pressed={true} aria-label={f.song.title + 'を外す'} onClick={() => set({ song: none })}>{f.song.title}{f.song.artist ? <small>{f.song.artist}</small> : null}</button> : null}
-      </div>
-      {!manual ? (
-        <SongSearch picked={f.song.tid} onPick={h => set({ song: songOf(h) })} after={<button type="button" className="textlink" onClick={() => setManual(true)}>見つからない時は、手で書く</button>} />
-      ) : (
-        <div className="songform">
-          <input id="stitle" className="line" maxLength={80} value={f.song.title} placeholder="曲の題名" aria-label="曲の題名" onChange={e => set({ song: { title: e.target.value, artist: f.song.artist, sid: '' } })} />
-          <input id="sartist" className="line" maxLength={80} value={f.song.artist} placeholder="歌手（任意）" aria-label="歌手" onChange={e => set({ song: { title: f.song.title, artist: e.target.value, sid: '' } })} />
-          <span className="hint">手で書いた曲は、題名だけが残ります（試聴の枠は出ません）。<button type="button" className="textlink" onClick={() => setManual(false)}>探して選ぶ</button></span>
-        </div>
-      )}
-    </Row>
+    <Row name="音楽"><SongPicker songs={songs} onChange={v => set(withSongs({ songs: v }))} /></Row>
   )
 
   const pages = [
