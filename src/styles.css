@@ -807,7 +807,8 @@ b, strong { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .playerbtn { animation: none; } }
 /* 開いた時の幕（Splash.tsx） */
 .splash { position: fixed; inset: 0; z-index: 200; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(20px, 5vh, 44px); overflow: hidden; }
-.splash .cam { width: min(760px, 92vw, 118vh); }
+/* 下に進み具合のバー（index.html の #bootbar）が入るので、背の低い画面では装置を少し小さくする */
+.splash .cam { width: min(760px, 92vw, 104vh); }
 .splash .mark { font-size: clamp(20px, 3.4vw, 30px); font-weight: 600; letter-spacing: .34em; text-indent: .34em; color: #1d1d1f; animation: markin .7s cubic-bezier(.2, .7, .2, 1) both; }
 .splash.first .cdeck { animation: deckrise .6s cubic-bezier(.2, .7, .2, 1) both; }
 .splash.first .slot { animation: casdrop .85s cubic-bezier(.3, 1.15, .5, 1) .3s both; }

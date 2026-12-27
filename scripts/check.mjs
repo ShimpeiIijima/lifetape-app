@@ -26,7 +26,9 @@ const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.op
 try {
   await p.goto(url)
   // 開いた時のカセットと装置の動き：動きを減らす設定では出ない。出た時は、途中の絵を撮ってから、押して幕を引けることを確かめる
-  if (process.env.MOTION) { await p.waitForSelector('.splash.first.play'); await p.waitForTimeout(2300); await p.screenshot({ path: out + '/00-splash.png' }); assert.equal(await p.locator('.splash .cdeck[data-play]').count(), 1); await p.mouse.click(200, 200); await p.waitForSelector('.splash', { state: 'detached', timeout: 1000 }) } else assert.equal(await p.locator('.splash').count(), 0)
+  if (process.env.MOTION) { await p.waitForSelector('.splash.first.play'); await p.waitForTimeout(2300); await p.screenshot({ path: out + '/00-splash.png' }); assert.equal(await p.locator('.splash .cdeck[data-play]').count(), 1); assert(+(await p.locator('#bootbar').getAttribute('aria-valuenow')) > 30, 'no progress bar'); await p.mouse.click(200, 200); await p.waitForSelector('.splash', { state: 'detached', timeout: 1000 }) } else assert.equal(await p.locator('.splash').count(), 0)
+  // 進み具合のバーと白い幕は、開き終わったら残らない
+  await p.waitForSelector('#boot, #bootbar', { state: 'detached', timeout: 1000 })
   await p.waitForSelector('text=はじめる'); await shot('01-start')
   await tap('はじめる'); await p.waitForSelector('.who'); await p.fill('#birth', '1968'); await shot('01b-who'); await tap('次へ'); await p.waitForSelector('.lead'); await settle(); await p.waitForTimeout(2200); await shot('01a-lead'); for (let k = 0; k < 3; k++) { await p.locator('.lead').tap(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700); await shot('01b-intro')
   await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('.home'); await shot('02-home-empty')

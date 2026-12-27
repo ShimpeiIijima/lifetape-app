@@ -12,6 +12,7 @@ export default defineConfig({
     tailwindcss(),
     imagetools(),
     VitePWA({
+      // 新しい版は裏で受け取って、次に開いた時から使う。開いている途中のページは読み直さない（src/boot.ts）
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icon-192.png'],
       workbox: {
