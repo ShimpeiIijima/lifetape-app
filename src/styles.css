@@ -624,3 +624,25 @@ b, strong { font-weight: 600; }
 .memocard .memotext { margin-top: 6px; }
 @media (max-width: 700px) { .memotext.edit { padding: 14px 6px; font-size: 1.0625rem; } .memobox .tools { padding: 6px 0; } .memobox .tool { width: 40px; } .memobox .tools > i { margin: 0 3px; } }
 @media (prefers-color-scheme: dark) { .memotext font[color="#1d1d1f"] { color: inherit; } .memobox .menu { background: #2c2c2e; } }
+
+/* ---- カセット（Cassette.tsx）。本体の写真の上で、リールの部分だけが回る。ラベルに本人の写真とタイトル ---- */
+.tape { position: relative; width: 100%; container-type: inline-size; }
+.tape .shell { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tape .reel { position: absolute; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background-repeat: no-repeat; }
+.tape[data-spin] .reel { animation: reel 2.6s linear infinite; }
+@keyframes reel { to { rotate: -360deg; } }
+.tape .tlabel { position: absolute; display: flex; align-items: center; gap: 3cqw; color: #2a2a2c; overflow: hidden; }
+.tape .tlabel .ph { flex: none; height: 100%; aspect-ratio: 4 / 3; border-radius: .8cqw; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); }
+.tape .tlabel .ph img { width: 100%; height: 100%; object-fit: cover; }
+.tape .tlabel .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; mix-blend-mode: multiply; }
+.tape .tlabel b { font-size: 5.2cqw; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.tape .tlabel small { margin-top: .6cqw; font-size: 3cqw; font-weight: 600; letter-spacing: .08em; color: #6e6e73; }
+.cassette { display: grid; place-items: center; padding: 28px 0 36px; }
+.cassette .tape { width: min(560px, 86%); filter: drop-shadow(0 26px 30px rgb(0 0 0 / .22)) drop-shadow(0 4px 8px rgb(0 0 0 / .12)); animation: tapein .8s cubic-bezier(.2, .8, .2, 1) both; }
+.cassette[data-calm] .tape { animation: none; }
+@keyframes tapein { from { opacity: 0; transform: translateY(-28px) scale(1.06); } to { opacity: 1; transform: none; } }
+.minitape { flex: none; width: 132px; cursor: pointer; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .22)); transition: opacity .3s, scale .3s; }
+.minitape[data-hide] { opacity: 0; scale: .6; }
+.minitape:hover { scale: 1.04; }
+@media (min-width: 900px) { .minitape { width: 168px; } }
+.starttapes .tape { filter: drop-shadow(0 18px 24px rgb(0 0 0 / .2)); }
