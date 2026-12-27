@@ -20,7 +20,7 @@ export default function Start() {
           <motion.div key={dec} className="absolute top-0 w-[62%]" style={{ left: ['0%', '38%', '19%'][i], zIndex: i }}
             initial={{ opacity: 0, y: 30, rotate: 0 }} animate={{ opacity: 1, y: [8, 14, 0][i], rotate: [-7, 6, -1][i], scale: [0.86, 0.86, 1][i] }}
             transition={{ type: 'spring', stiffness: 140, damping: 16, delay: 0.1 + i * 0.12 }}>
-            <Tape dec={dec} />
+            <Tape dec={dec} plain />
           </motion.div>
         ))}
       </div>

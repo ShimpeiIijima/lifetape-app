@@ -590,18 +590,22 @@ b, strong { font-weight: 600; }
 .musicpage .cuenow { margin-bottom: 8px; }
 .songshelf { margin-top: 4px; }
 .songshelf .musicplayer { max-width: 760px; }
-.songlist { border-top: 1px solid var(--edge); }
-.songitem { border-bottom: 1px solid var(--edge); }
-.songitem .songshelf { padding: 4px 0 24px; }
-.songrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; padding: 10px 4px; text-align: left; cursor: pointer; }
-.songrow:hover { background: var(--field); }
-.songrow .names { flex: 1; min-width: 0; }
-.songrow b { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.songrow small, .songrow .n { font-size: 0.8125rem; color: var(--muted); }
-.songrow .n { flex: none; }
-.songrow .minis { flex: none; display: flex; gap: 4px; }
-.songrow .mini { position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; }
-.songrow .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.songlist { border-top: 0; }
+.songitem .songshelf { padding: 4px 0 24px 44px; }
+.songrow { position: relative; display: flex; align-items: center; gap: 0; width: 100%; min-height: 46px; padding: 0 8px 0 0; text-align: left; cursor: pointer; border-radius: 8px; }
+.songrow::after { content: ''; position: absolute; left: 44px; right: 0; bottom: 0; border-bottom: 1px solid var(--edge); }
+.songrow:hover, .songrow[aria-expanded=true] { background: var(--field); }
+.songrow .no { flex: none; width: 44px; text-align: center; font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.songrow .names { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.songrow b { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songrow small { flex: none; font-size: 0.8125rem; color: var(--muted); }
+.songrow .when, .songrow .added, .songcols .when, .songcols .added { flex: none; text-align: right; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.songrow .when, .songcols .when { width: 150px; }
+.songrow .added, .songcols .added { width: 104px; }
+.songcols { display: flex; align-items: center; height: 30px; padding-right: 8px; font-size: 0.8125rem; color: var(--muted); border-bottom: 1px solid var(--edge); }
+.songcols .no { flex: none; width: 44px; }
+.songcols .names { flex: 1; }
+@media (max-width: 899px) { .songitem .songshelf { padding-left: 0; } .songrow .when, .songcols .when { width: 104px; } .songrow .added, .songcols .added { width: 88px; } .songrow .no, .songcols .no { width: 32px; } .songrow::after { left: 32px; } }
 .nosong { margin-top: 28px; font-size: 1.0625rem; color: var(--muted); }
 @media (min-width: 900px) { .page:has(.musicpage) { padding: 36px 48px 44px; } .musicpage .t-title { font-size: 2.125rem; font-weight: 700; } }
 
@@ -749,6 +753,11 @@ b, strong { font-weight: 600; }
 .papertape .ink { position: absolute; inset: 0 7% 0 9%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-family: "Yusei Magic", "Yomogi", cursive; font-size: max(var(--minfs, 11px), min(8.1cqw, calc(60.48cqw / var(--n)))); line-height: 1; color: #17171a; opacity: .9; mix-blend-mode: multiply; filter: url(#ink); }
 .papertape .ink span { display: inline-block; }
 @container (max-width: 299px) { .papertape .ink { --minfs: 9px; filter: url(#ink-s); } }
+/* ラベルに直接書いた年代。大きさはカセットの幅の6.8%（8.5pxより小さくしない）。幅110px未満のごく小さいカセットには書かない */
+.decink { position: absolute; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-family: "Yusei Magic", "Yomogi", cursive; font-size: max(8.5px, 6.8cqw); line-height: 1; color: #17171a; opacity: .88; mix-blend-mode: multiply; filter: url(#ink); }
+.decink span { display: inline-block; }
+@container (max-width: 299px) { .decink { filter: url(#ink-s); } }
+@container (max-width: 109px) { .decink { display: none; } }
 /* 棚に並べるカセット */
 .castile { display: grid; place-items: center; border-radius: 10px; background: var(--field); }
 .castile .tape { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .18)); }
@@ -814,3 +823,11 @@ b, strong { font-weight: 600; }
   .cmp > .lab { grid-column: 1; margin-top: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
   .cmp > .lab:empty { display: block; }
 }
+
+/* 経験に添えた曲が複数ある時の並び（詳細）と、登録画面の「この曲を足す」 */
+.songrows .songline { padding: 8px 0; }
+.songrows .songline + .songline { border-top: 1px solid var(--edge); }
+.songpicker .tags:empty { display: none; }
+.songpicker .tags + .songfind, .songpicker .tags + .songform, .songpicker .tags + .hint { margin-top: 12px; }
+.songpicker .tags:empty + .songfind, .songpicker .tags:empty + .songform { margin-top: 0; }
+.songpicker .songform .tag.plain[disabled] { opacity: .45; cursor: default; }

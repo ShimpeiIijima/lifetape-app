@@ -3,10 +3,10 @@
    説明文や常設の写真置き場は置かない。写真は画面のどこに置いても新しい経験が始まり、強調はドラッグ中だけ。 */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
-import { canPlay, songText } from '../cue/music'
+import { canPlay } from '../cue/music'
 import { SongShelf } from '../SongShelf'
-import { today, useDraft, useIntro, useItems, useSettings, type Item } from '../db'
-import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, titleOf } from '../lib'
+import { today, useDraft, useIntro, useItems, useSettings, type Item, type Song } from '../db'
+import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, songGroups, titleOf } from '../lib'
 import { usePhotoIndex } from '../photos'
 import { Tape } from '../Cassette'
 import { useNav } from '../nav'
@@ -33,8 +33,8 @@ const writeToday = (k: string) => { try { localStorage.setItem('lifetape-today',
 const Tri = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
 
 /** きょうの音楽。押すと別の画面へ移らず、その場で試聴の枠と、その曲を添えた経験が開く */
-function Today({ songs, holder, open, setOpen, another, photos }: { songs: Item[]; holder: Item; open: boolean; setOpen: (v: boolean) => void; another?: () => void; photos: ReturnType<typeof usePhotoIndex> }) {
-  const song = (songs.find(x => canPlay(x.song)) ?? songs[0]).song, tone = toneOf(decadeOf(holder.year))
+function Today({ song, songs, holder, open, setOpen, another, photos }: { song: Song; songs: Item[]; holder: Item; open: boolean; setOpen: (v: boolean) => void; another?: () => void; photos: ReturnType<typeof usePhotoIndex> }) {
+  const tone = toneOf(decadeOf(holder.year))
   return (
     <section className="today" aria-label="きょうの音楽" style={{ '--tone': tone } as React.CSSProperties}>
       <div className="wide">
@@ -81,17 +81,12 @@ export default function Home() {
     return () => { document.removeEventListener('paste', paste); removeEventListener('dragenter', enter); removeEventListener('dragleave', leave); removeEventListener('dragover', dragover); removeEventListener('drop', drop) }
   }, [])
   /* 曲ごとに、その曲を添えた経験をまとめる */
-  const songs = useMemo(() => {
-    const m = new Map<string, Item[]>()
-    for (const x of items ?? []) if (x.song?.title) { const k = songText(x.song); m.set(k, [...(m.get(k) ?? []), x]) }
-    return [...m.values()]
-  }, [items])
+  const songs = useMemo(() => songGroups(items ?? []), [items])
   if (!items || !dr || !intro || !st) return null
   const left = QUESTIONS.filter(q => intro[q.key] === undefined).length
   /* きょうの音楽：添えた曲から無作為に1つ。その日のうちは同じ曲（真平 12/27 20:49）。「ほかの曲にする」で替える */
-  const keyOf = (xs: Item[]) => songText(xs[0].song)
-  const pick = CUE !== 'music' || !songs.length ? null : songs.find(xs => keyOf(xs) === chosen) ?? songs[Math.floor(dayNumber() % songs.length)]
-  const another = () => { const rest = songs.filter(xs => xs !== pick); const nx = keyOf(rest[Math.floor(Math.random() * rest.length)]); writeToday(nx); setChosen(nx); setPlay(false) }
+  const pick = CUE !== 'music' || !songs.length ? null : songs.find(g => g.k === chosen) ?? songs[Math.floor(dayNumber() % songs.length)]
+  const another = () => { const rest = songs.filter(g => g !== pick); const nx = rest[Math.floor(Math.random() * rest.length)].k; writeToday(nx); setChosen(nx); setPlay(false) }
   const recent = [...items].sort((a, b) => b.id - a.id)
 
   const add = dr.draft
@@ -106,12 +101,12 @@ export default function Home() {
   return (
     <div className="home">
       <Title>ホーム</Title>
-      {pick ? <Today songs={pick} holder={pick[0]} open={play} setOpen={setPlay} another={songs.length > 1 ? another : undefined} photos={photos} /> : null}
+      {pick ? <Today song={pick.song} songs={pick.xs} holder={pick.xs[0]} open={play} setOpen={setPlay} another={songs.length > 1 ? another : undefined} photos={photos} /> : null}
       {/* 曲をまだ1つも添えていない時は、同じ形のカードが「音楽から思い出す」の入口になる（真平 12/27 20:50） */}
       {!pick && CUE === 'music' ? (
         <section className="today" aria-label="音楽から思い出す" style={{ '--tone': toneOf(1980) } as React.CSSProperties}>
           <div className="wide">
-            <span className="casside"><Tape dec={1980} /></span>
+            <span className="casside"><Tape dec={1980} plain /></span>
             <div className="pane">
               <span className="cap">音楽から思い出す</span>
               <b>その頃の曲を聴いて、思い出す</b>
