@@ -42,7 +42,7 @@ export async function editRecord(go: Go, id: number, focus?: Draft['focus'], ste
   if (!x) return
   await db.photos.where('itemId').equals(DRAFT).delete()
   const photoIds = (await db.photos.where('itemId').equals(id).primaryKeys()) as number[]
-  await setKV('draft', { ...draftOf(x, photoIds, focus), step: step ?? (focus ? 3 : 0) })
+  await setKV('draft', { ...draftOf(x, photoIds, focus), step: step ?? (focus ? 4 : 0) })
   go({ name: 'record' })
 }
 export const dropDraft = async () => { await db.photos.where('itemId').equals(DRAFT).delete(); await delKV('draft') }

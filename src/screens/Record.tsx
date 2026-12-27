@@ -8,10 +8,12 @@ import { songOf } from '../cue/apple'
 import { SongSearch } from '../cue/SongSearch'
 import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
 import { ageText, editRecord } from '../lib'
+import { MemoInput, sanitizeMemo } from '../Memo'
 import { addPhotos, usePhotoUrls } from '../photos'
 import { useNav } from '../nav'
 
-const HEADS = ['いつごろの、どんな経験ですか。', 'その頃の気持ちと音楽を、選んでください。', 'その経験は、どうでしたか。', '何がきっかけで、何が効きましたか。']
+const HEADS = ['いつごろの、どんな経験ですか。', 'その頃の気持ちと音楽を、選んでください。', 'その経験は、どうでしたか。', '何がきっかけで、何が効きましたか。', '思い出したことを、自由に書いてください。']
+const LAST = HEADS.length - 1
 const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" /></svg>
 const Row = ({ name, children }: { name: string; children: ReactNode }) => <div className="row"><span className="name">{name}</span><div className="val">{children}</div></div>
 
@@ -29,7 +31,7 @@ function Form({ init }: { init: Draft }) {
   const { go, toast } = useNav()
   const birth = useSettings()?.birth, items = useItems()
   const [f, setF] = useState(init)
-  const [step, setStep] = useState(Math.min(3, Math.max(0, init.step ?? 0)))
+  const [step, setStep] = useState(Math.min(LAST, Math.max(0, init.step ?? 0)))
   const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
   const [manual, setManual] = useState(false)
   /* 「何歳のころ」と年は連動する。年齢を入れると年代と年が選ばれ、年を選ぶと年齢が入る（生まれ年が分かる時だけ） */
@@ -90,7 +92,7 @@ function Form({ init }: { init: Draft }) {
     if (!f.year) return need(0, 'title', '「いつごろ」を選んでください')
     if (music && f.entry === 'cue' && !f.song.title.trim()) return need(1, manual ? 'stitle' : 'ssearch', '音楽を選んでください')
     const data = {
-      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {},
+      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {}, memo: sanitizeMemo(f.memo),
       song: { ...f.song, title: f.song.title.trim(), artist: f.song.artist.trim(), sid: '' },
     }
     try {
@@ -111,7 +113,7 @@ function Form({ init }: { init: Draft }) {
     }
   }
   const cancel = async () => {
-    if (!f.id && (f.title || f.good || f.hard || f.photoIds.length) && !confirm('書きかけを消しますか？')) return
+    if (!f.id && (f.title || f.good || f.hard || f.memo || f.photoIds.length) && !confirm('書きかけを消しますか？')) return
     done.current = true
     await db.photos.where('itemId').equals(DRAFT).delete()
     await delKV('draft')
@@ -119,7 +121,7 @@ function Form({ init }: { init: Draft }) {
   }
   const next = () => {
     if (step === 0 && !f.year) return toast('「いつごろ」を選んでください')
-    if (step < 3) setStep(step + 1); else save()
+    if (step < LAST) setStep(step + 1); else save()
   }
   const style = { '--tone': tone } as React.CSSProperties
 
@@ -262,9 +264,14 @@ function Form({ init }: { init: Draft }) {
             </Row>
           )
         })}
-        {/* 「よかった所／しんどかった所」を言葉で書く欄。★との関係が決まるまで、任意の欄としてここに残す */}
+      </>
+    ),
+    /* 5 */ (
+      <>
+        <MemoInput value={f.memo ?? ''} onChange={memo => set({ memo })} />
+        {/* 「よかった所／しんどかった所」に分けて書く欄。★との関係が決まるまで、任意の欄としてここに残す */}
         <details id="faces" className="words" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
-          <summary><span className="name">言葉でも書く</span><span className="hint">{WORDS.good}・{WORDS.hard}（任意。後からでも足せます）</span></summary>
+          <summary><span className="name">分けて書く</span><span className="hint">{WORDS.good}・{WORDS.hard}（任意。後からでも足せます）</span></summary>
           <label><span className="text-good">{WORDS.good}</span><textarea id="good" maxLength={1000} value={f.good} onChange={e => set({ good: e.target.value })} /></label>
           <label><span className="text-hard">{WORDS.hard}</span><textarea id="hard" maxLength={1000} value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
         </details>
@@ -276,7 +283,7 @@ function Form({ init }: { init: Draft }) {
     <div className="rec" style={style} data-step={step}>
       <header>
         {step > 0 ? <button type="button" className="nav" onClick={() => setStep(step - 1)} aria-label="前のページへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button> : <span className="nav" />}
-        <div className="dots" role="img" aria-label={(step + 1) + ' / 4'}>{HEADS.map((_, n) => <i key={n} className={n <= step ? 'on' : undefined} />)}</div>
+        <div className="dots" role="img" aria-label={(step + 1) + ' / ' + HEADS.length}>{HEADS.map((_, n) => <i key={n} className={n <= step ? 'on' : undefined} />)}</div>
         <button type="button" className="later" onClick={() => save()}>保存して閉じる</button>
       </header>
       <div className="body">
@@ -288,7 +295,7 @@ function Form({ init }: { init: Draft }) {
             <span className="auto">ここまでの内容は、自動で残ります。<button type="button" onClick={cancel}>{f.id ? '直さずに戻る' : '書きかけを消す'}</button></span>
             <span className="fbtns">
               {step === 2 ? <button type="button" className="ghost" onClick={() => setStep(3)}>★はあとでつける</button> : null}
-              <button type="button" className="go" onClick={next}>{step < 3 ? '次へ' : '保存する'}</button>
+              <button type="button" className="go" onClick={next}>{step < LAST ? '次へ' : '保存する'}</button>
             </span>
           </footer>
         </motion.div>

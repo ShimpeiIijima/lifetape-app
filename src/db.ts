@@ -18,6 +18,8 @@ export interface Item {
   scales?: Record<string, number>
   /** 2ページ目の「種類」。指標の key ごとに、選んだ選択肢の言葉 */
   aspects?: Record<string, string[]>
+  /** 自由に書いたメモ。決めた書式だけを残した HTML（Memo.tsx の sanitizeMemo を通したもの） */
+  memo?: string
   created: string
   updated?: string
 }
@@ -44,6 +46,7 @@ export interface Draft {
   focus?: 'good' | 'hard'
   /** 入力のどのページにいるか（0〜3）。途中から再開するために残す */
   step?: number
+  memo?: string
 }
 /** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true） */
 export interface Settings { started: boolean; birth: number | null; asked?: boolean }
@@ -91,7 +94,7 @@ export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): D
 })
 export const draftOf = (x: Item, photoIds: number[], focus?: Draft['focus']): Draft => ({
   id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
-  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, aspects: { ...(x.aspects ?? {}) }, photoIds, open: true, focus,
+  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, aspects: { ...(x.aspects ?? {}) }, memo: x.memo ?? '', photoIds, open: true, focus,
 })
 
 /* ---- 控え（書き出しと読み込み）。写真も含める ---- */

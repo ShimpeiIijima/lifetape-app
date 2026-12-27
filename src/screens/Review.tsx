@@ -1,3 +1,4 @@
+import { MemoView } from '../Memo'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf, toneOf } from '../config'
@@ -151,6 +152,7 @@ export function Detail({ id }: { id: number }) {
       </div>
       <ScaleView x={x} />
       <KindView x={x} />
+      {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
       <div className="grid gap-3 min-[900px]:grid-cols-2">{face('good')}{face('hard')}</div>
       <Gallery itemId={id} />
       {CUE === 'music' ? <SongRow song={x.song} /> : null}
