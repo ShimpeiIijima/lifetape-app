@@ -158,9 +158,6 @@ function Form({ init }: { init: Draft }) {
     /* 1 */ (
       <>
         <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
-        <Row name="写真">
-          <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
-        </Row>
         <Row name="いつごろ">
           {birth ? (
             <label className="agebox">
@@ -177,6 +174,9 @@ function Form({ init }: { init: Draft }) {
               {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{ageText(birth, y) ? <small>{ageText(birth, y)}</small> : null}</button>)}
             </div>
           ) : null}
+        </Row>
+        <Row name="写真">
+          <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
         </Row>
       </>
     ),
