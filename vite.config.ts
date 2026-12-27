@@ -1,0 +1,37 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { imagetools } from 'vite-imagetools'
+import { VitePWA } from 'vite-plugin-pwa'
+
+// base を相対にしてあるので、GitHub Pages のようなサブフォルダでもそのまま動く
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    tailwindcss(),
+    imagetools(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['apple-touch-icon.png', 'icon-192.png'],
+      workbox: { globPatterns: ['**/*.{js,css,html,avif,webp,png,jpg}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      manifest: {
+        name: 'LIFETAPE',
+        short_name: 'LIFETAPE',
+        description: '過去の経験を振り返り、自分の基準を言葉にする',
+        lang: 'ja',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f1efea',
+        theme_color: '#f1efea',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
+  ],
+})
