@@ -25,7 +25,7 @@ export const FEELINGS: { key: string; label: string }[] = [
 ]
 export const feelingOf = (key: string) => FEELINGS.find(f => f.key === key)
 /* 経験を評価する指標。どれも★5つのタップで、★が多いほどポジティブな向きにそろえてある（真平 12/27）。
-   「当てはまらない」も選べ、空でも保存できる。点数の合計や診断は出さない。key は保存に使うので変えない。
+   「未回答」も選べ、空でも保存できる。点数の合計や診断は出さない。key は保存に使うので変えない。
    項目と両端の言葉（low=★1、high=★5）は、ここを書き換えるだけで全画面に反映される。
    「人との関わり」は形を確認中。決まったらここに1行足す。 */
 export const SCALES: { key: string; label: string; ask: string; low: string; high: string }[] = [

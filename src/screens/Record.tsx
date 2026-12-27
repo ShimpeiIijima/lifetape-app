@@ -243,7 +243,7 @@ function Form({ init }: { init: Draft }) {
                         {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} aria-label={sc.label + ' ★' + n} onMouseEnter={() => setHover([sc.key, n])} onClick={() => { setHover(null); put(n) }}><Star /></button>)}
                       </span>
                       <span className="end">{sc.high}</span>
-                      <button type="button" className="na" aria-pressed={v === 0} aria-label="当てはまらない" title="当てはまらない" onClick={() => put(0)}>なし</button>
+                      <button type="button" className="na" aria-pressed={v === 0} aria-label="未回答" title="この項目には答えない" onClick={() => put(0)}>未回答</button>
                     </div>
                   )
                 })}

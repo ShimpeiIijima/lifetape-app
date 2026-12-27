@@ -18,7 +18,7 @@ export function selfView(answers: Record<string, number>) {
   }
   return out
 }
-/** 経験の★の平均。「当てはまらない」(0) と空は数えない */
+/** 経験の★の平均。「未回答」(0) と空は数えない */
 export function expView(items: Item[]) {
   const out: Record<string, { avg: number | null; n: number }> = {}
   for (const sc of SCALES) {
