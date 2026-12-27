@@ -2,7 +2,7 @@ import { MemoView } from '../Memo'
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf, toneOf } from '../config'
-import { db, lastOf, useAxes, useItems, useSettings } from '../db'
+import { db, dropFavItem, lastOf, toggleFavItem, useAxes, useFavs, useItems, useSettings } from '../db'
 import { Gallery, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindView, ScaleView } from '../Scales'
@@ -87,17 +87,17 @@ function Shelf({ dec }: { dec: number }) {
 
 /* ---- １つの経験：左に再生する装置（中のカセットに紙テープのメモ）、その下に曲と写真。右にタイトルと★ ---- */
 export function Detail({ id }: { id: number }) {
-  const { go, setPicked } = useNav()
-  const items = useItems(), axes = useAxes(), st = useSettings()
+  const { go, setPicked, toast } = useNav()
+  const items = useItems(), axes = useAxes(), st = useSettings(), favs = useFavs()
   const [again, setAgain] = useState(0)
-  if (!items || !axes || !st) return null
+  if (!items || !axes || !st || !favs) return null
   const x = items.find(i => i.id === id)
   if (!x) return (<><Title>この経験は見つかりません</Title><Btn kind="line" onClick={() => go({ name: 'review' })}>見返すへ</Btn></>)
   const dec = decadeOf(x.year), all = inDecade(items, dec), no = all.findIndex(y => y.id === id)
   const related = axes.filter(a => a.ids.includes(id))
   const remove = async () => {
     if (!confirm('「' + titleOf(x) + '」を消しますか？元に戻せません。' + (related.length ? '\nこの経験から生まれた言葉は残ります。' : ''))) return
-    await db.items.delete(id); await db.photos.where('itemId').equals(id).delete(); setPicked([])
+    await db.items.delete(id); await db.photos.where('itemId').equals(id).delete(); await dropFavItem(id); setPicked([])
     go({ name: 'review' }, { replace: true })
   }
   const face = (k: 'good' | 'hard') => (
@@ -135,6 +135,7 @@ export function Detail({ id }: { id: number }) {
       {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
       <div className="grid gap-3 min-[900px]:grid-cols-2">{face('good')}{face('hard')}</div>
       <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べる</Btn>
+      <Btn kind="line" aria-pressed={favs.items.includes(id)} onClick={async () => toast((await toggleFavItem(id)) ? 'お気に入りに入れました' : 'お気に入りから外しました')}>{favs.items.includes(id) ? '♥ お気に入りから外す' : '♡ お気に入りに入れる'}</Btn>
       <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
       {related.length ? (
         <>

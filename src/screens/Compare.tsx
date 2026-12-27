@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { CUE, SCALES, WORDS, decadeOf } from '../config'
-import { db, getKV, lastOf, pairKey, setKV, today, useAxes, useItems, useSettings, type Item } from '../db'
+import { db, getKV, lastOf, pairKey, setKV, today, toggleFavSet, useAxes, useFavs, useItems, useSettings, type Item } from '../db'
 import { editRecord, newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Tape } from '../Cassette'
@@ -8,15 +8,15 @@ import { BackBtn, Btn, Head, Sub, Tap, Title } from '../ui'
 import { Thumb, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid } from '../ExpCard'
 import { Dots } from '../Scales'
-import { COMPARE_MAX, TAG_ROWS, facetsOf, overlaps, sharedStars, sharedTags, zen } from '../same'
+import { COMPARE_MAX, TAG_ROWS, differStars, differTags, facetsOf, sharedStars, sharedTags, zen } from '../same'
 
 /* ---- 並べる経験を、全部の年代から選ぶ。同じ札（分野・きっかけ・効いたこと・曲など）でしぼれる ---- */
 export function Choose() {
-  const { go, back, picked, setPicked, toast } = useNav()
+  const { go, picked, setPicked, toast } = useNav()
   const items = useItems(), st = useSettings(), photos = usePhotoIndex()
   const [facet, setFacet] = useState('')
   if (!items || !st) return null
-  const top = (<><BackBtn onClick={back} label="戻る" /><div className="pt-14" /><Title>並べて比べる</Title></>)
+  const top = <Title>比較</Title>
   if (items.length < 2) return (
     <>{top}<Sub>経験が２つになると、並べて読めます。</Sub>
       {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'music' })}>音楽から思い出す</Btn> : null}
@@ -59,7 +59,7 @@ export function Choose() {
 /* ---- 並べて、共通点を自分の言葉で書く。アプリは入力した★と札がそろっている所に印を付けるだけで、言葉の候補は出さない ---- */
 export function Compare({ ids }: { ids: number[] }) {
   const { go, back, setPicked, toast } = useNav()
-  const items = useItems(), axes = useAxes(), photos = usePhotoIndex()
+  const items = useItems(), axes = useAxes(), photos = usePhotoIndex(), favs = useFavs()
   const k = pairKey(ids)
   const [text, setText] = useState<string | null>(null)
   useEffect(() => { getKV<Record<string, string>>('cdraft', {}).then(c => setText(c[k] || '')) }, [k])
@@ -68,10 +68,10 @@ export function Compare({ ids }: { ids: number[] }) {
     const t = setTimeout(async () => { const c = await getKV<Record<string, string>>('cdraft', {}); c[k] = text; setKV('cdraft', c) }, 500)
     return () => clearTimeout(t)
   }, [text, k])
-  if (!items || !axes || text === null) return null
+  if (!items || !axes || !favs || text === null) return null
   const xs = ids.slice(0, COMPARE_MAX).map(id => items.find(x => x.id === id)).filter(Boolean) as Item[]
   if (xs.length < 2 || xs.length !== Math.min(ids.length, COMPARE_MAX)) return (<><Title>並べる経験を選んでください</Title><Btn kind="line" onClick={() => go({ name: 'choose' })}>経験を選ぶ</Btn></>)
-  const n = xs.length, made = axes.filter(x => pairKey(x.ids) === k), same = overlaps(xs)
+  const n = xs.length, made = axes.filter(x => pairKey(x.ids) === k)
   const keep = async () => {
     const body = text.trim()
     if (!body) return toast('書かずに戻ることもできます')
@@ -80,9 +80,35 @@ export function Compare({ ids }: { ids: number[] }) {
     setPicked([])
     go({ name: 'axis', id: id as number }, { replace: true })
   }
-  const Mark = ({ children }: { children: string }) => <span className="same"><span aria-hidden="true">✓</span>{children}</span>
-  const stars = SCALES.filter(sc => xs.some(x => x.scales?.[sc.key] !== undefined))
-  const tags = TAG_ROWS.filter(row => xs.some(x => row.of(x).length))
+  const fav = favs.sets.some(f => pairKey(f.ids) === k)
+  /* ★と札の行を「同じところ」「違うところ」「そのほか」に分ける。札は、そろっている分とそろっていない分を別の行にする */
+  type Line = { key: string; label: string; cells: React.ReactNode[]; all?: boolean }
+  const same: Line[] = [], differ: Line[] = [], rest: Line[] = []
+  for (const sc of SCALES) {
+    if (!xs.some(x => x.scales?.[sc.key] !== undefined)) continue
+    const line = { key: sc.key, label: sc.label, cells: xs.map(x => <Dots key={x.id} v={x.scales?.[sc.key]} />) }
+    ;(sharedStars(xs, sc.key) ? same : differStars(xs, sc.key) ? differ : rest).push(line)
+  }
+  const vals = (vs: string[]) => (vs.length ? vs.map(v => <span key={v} className="v">{v}</span>) : <span className="t-cap" aria-label="なし">―</span>)
+  for (const row of TAG_ROWS) {
+    if (!xs.some(x => row.of(x).length)) continue
+    const s = sharedTags(xs, row), d = differTags(xs, row)
+    if (s.length) same.push({ key: row.key, label: row.label, cells: [vals(s)], all: true })
+    if (d) differ.push({ key: row.key, label: row.label, cells: d.map(vals) })
+    if (!s.length && !d) rest.push({ key: row.key, label: row.label, cells: xs.map(x => vals(row.of(x))) })
+  }
+  const lines = (list: Line[], kind: 'same' | 'differ' | 'rest') => list.map(l => (
+    <Fragment key={kind + l.key}>
+      <span className="lab">{l.label}</span>
+      {l.cells.map((c, i) => <div key={i} className="cell fact" data-kind={kind} style={l.all ? { gridColumn: 'span ' + n } : undefined}>{c}</div>)}
+    </Fragment>
+  ))
+  const sec = (kind: 'same' | 'differ' | 'rest', mark: string, title: string, list: Line[], note: string) => (
+    <>
+      <h2 className="sec" data-kind={kind}><span aria-hidden="true">{mark}</span>{title}<small>{list.length}</small></h2>
+      {list.length ? lines(list, kind) : <p className="none t-cap">{note}</p>}
+    </>
+  )
   return (
     <>
       <BackBtn onClick={back} label="戻る" /><div className="pt-14" />
@@ -103,28 +129,11 @@ export function Compare({ ids }: { ids: number[] }) {
                 return <div key={x.id} className="cell">{ps.length ? <div className={'grid gap-1.5 ' + (ps.length > 1 ? 'grid-cols-2' : '')}>{ps.map(ph => <Thumb key={ph.id} photo={ph} className="aspect-square w-full rounded-lg" />)}</div> : null}</div>
               })}</>
           ) : null}
-          {stars.map(sc => {
-            const s = sharedStars(xs, sc.key)
-            return (
-              <Fragment key={sc.key}>
-                <span className="lab">{sc.label}{s ? <Mark>{s}</Mark> : null}</span>
-                {xs.map(x => <div key={x.id} className="cell fact" data-same={s ? '' : undefined}><Dots v={x.scales?.[sc.key]} /></div>)}
-              </Fragment>
-            )
-          })}
-          {tags.map(row => {
-            const s = sharedTags(xs, row)
-            return (
-              <Fragment key={row.key}>
-                <span className="lab">{row.label}{s.length ? <Mark>{'同じ：' + s.join('・')}</Mark> : null}</span>
-                {xs.map(x => (
-                  <div key={x.id} className="cell fact" data-same={s.length ? '' : undefined}>
-                    {row.of(x).length ? row.of(x).map(v => <span key={v} className="v" data-same={s.includes(v) ? '' : undefined}>{v}</span>) : <span className="t-cap" aria-label="なし">―</span>}
-                  </div>
-                ))}
-              </Fragment>
-            )
-          })}
+          {sec('same', '✓', '同じところ', same, '入れた★や札の中に、' + (n === 2 ? '両方' : '全部') + 'でそろっている所はまだありません。')}
+          {sec('differ', '≠', '違うところ', differ, '入れた★や札の中に、はっきり違う所はまだありません。')}
+          {rest.length ? sec('rest', '', 'そのほか', rest, '') : null}
+          <p className="none t-cap">入れた★と札を突き合わせて分けています。★は、同じ値か、どれも4以上・どれも2以下なら「同じ」、差が2つ以上なら「違う」です。どう読むかは、あなたが決めてください。</p>
+          <h2 className="sec" data-kind="rest">書いたこと</h2>
           {(['good', 'hard'] as const).map(side => (
             <Fragment key={side}>
               <span className={'lab ' + (side === 'good' ? '!text-good' : '!text-hard')}>{WORDS[side]}</span>
@@ -135,18 +144,12 @@ export function Compare({ ids }: { ids: number[] }) {
           {xs.map(x => <div key={x.id} className="cell"><Btn kind="quiet" aria-label={titleOf(x) + 'を書き足す'} onClick={() => editRecord(go, x.id, 'good')}>書き足す</Btn></div>)}
         </div>
       </div>
-      <div className="sameboard card mt-5 px-5 py-4" aria-label="そろっている所">
-        <b className="block text-[0.9375rem]">そろっている所</b>
-        {same.length
-          ? <ul>{same.map(s => <li key={s}><span aria-hidden="true">✓</span>{s}</li>)}</ul>
-          : <p className="t-cap mt-1">入れた★や札の中に、{n === 2 ? '両方' : '全部'}でそろっている所はまだありません。</p>}
-        <p className="t-cap mt-2">入れた★と札が重なった所だけを並べています。どう読むかは、あなたが決めてください。</p>
-      </div>
       <label className="field">共通点を、自分の言葉で
         <small>並べた経験に共通していること、どれでも大事にしていたこと。一言でも、まとまっていなくても構いません。</small>
         <textarea id="common" className="input" maxLength={1000} value={text} onChange={e => setText(e.target.value)} />
       </label>
       <Btn onClick={keep} className="mt-5">{WORDS.axis}として残す</Btn>
+      <Btn kind="line" aria-pressed={fav} onClick={async () => toast((await toggleFavSet(ids)) ? 'この並びを、お気に入りに入れました' : 'お気に入りから外しました')}>{fav ? '♥ お気に入りから外す' : '♡ この並びをお気に入りに入れる'}</Btn>
       <Btn kind="quiet" onClick={() => { setPicked(ids.slice(0, COMPARE_MAX)); go({ name: 'choose' }) }}>並べる経験を選び直す</Btn>
       <Btn kind="quiet" onClick={() => { setPicked([]); go({ name: 'home' }) }}>今は決めない</Btn>
       {made.length ? (

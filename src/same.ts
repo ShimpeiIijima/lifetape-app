@@ -1,6 +1,6 @@
-/* 並べて比べる時の「重なり」。本人が入力した★と札（分野・気持ち・きっかけ・人・効いたこと・曲）が
-   そろっている所を拾うだけで、言葉の案や診断は出さない。共通点を読み取って書くのは本人。 */
-import { ASPECTS, CUE, FIELDS, SCALES, feelingOf } from './config'
+/* 並べて比べる時の「同じところ」と「違うところ」。本人が入力した★と札（分野・気持ち・きっかけ・人・効いたこと・曲）を
+   突き合わせて分けるだけで、言葉の案や診断は出さない。どう読むか、共通点をどう書くかは本人。 */
+import { ASPECTS, CUE, FIELDS, feelingOf } from './config'
 import type { Item } from './db'
 
 /** 並べられる数の上限（PCの幅で、横に読める数） */
@@ -35,10 +35,15 @@ export function sharedStars(xs: Item[], key: string): string | null {
   const lo = Math.min(...(vs as number[])), hi = Math.max(...(vs as number[]))
   return lo === hi ? 'どれも★' + lo : lo >= 4 ? 'どれも★4以上' : hi <= 2 ? 'どれも★2以下' : null
 }
-/** そろっている所の一覧（「項目：中身」） */
-export function overlaps(xs: Item[]): string[] {
-  return [
-    ...SCALES.map(sc => [sc.label, sharedStars(xs, sc.key)] as const).filter(([, s]) => s).map(([l, s]) => l + '：' + s),
-    ...TAG_ROWS.flatMap(row => sharedTags(xs, row).map(v => row.label + '：' + v)),
-  ]
+/** ★が違う時（全部に★が入っていて、差が2つ以上）。差が1つの所や、入れていない所は、同じにも違うにも入れない */
+export function differStars(xs: Item[], key: string): boolean {
+  const vs = xs.map(x => x.scales?.[key])
+  if (xs.length < 2 || vs.some(v => v === undefined || v === 0) || sharedStars(xs, key)) return false
+  return Math.max(...(vs as number[])) - Math.min(...(vs as number[])) >= 2
+}
+/** 札が違う時（全部に札が入っていて、そろっていない札がある）。そろっていない札を、経験ごとに返す */
+export function differTags(xs: Item[], row: TagRow): string[][] | null {
+  if (xs.length < 2 || xs.some(x => !row.of(x).length)) return null
+  const same = sharedTags(xs, row), rest = xs.map(x => row.of(x).filter(v => !same.includes(v)))
+  return rest.some(r => r.length) ? rest : null
 }

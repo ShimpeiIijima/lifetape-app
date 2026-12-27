@@ -85,6 +85,25 @@ export function useAxes() {
 export function useDraft() {
   return useLiveQuery(async () => ({ draft: await getKV<Draft | null>('draft', null) }), [])
 }
+/* ---- お気に入り。個別（経験）と比較（並べた組）を、この端末の kv に残す。控えの書き出しにも入る ----
+   組は並べた順のまま残す。書いた共通点は組ごとの下書き（cdraft）と「自分の基準」に残っているので、開くと同じ並びと言葉に戻る。
+   経験は番号で持つだけなので、後から直した中身はそのまま映る。消された経験は、開く時に外して並べる。 */
+export interface FavSet { ids: number[]; date: string }
+export interface Favs { items: number[]; sets: FavSet[] }
+const NO_FAVS: Favs = { items: [], sets: [] }
+export const useFavs = () => useLiveQuery(() => getKV<Favs>('favs', NO_FAVS), [])
+export const useCompareDrafts = () => useLiveQuery(() => getKV<Record<string, string>>('cdraft', {}), [])
+export async function toggleFavItem(id: number) {
+  const f = await getKV<Favs>('favs', NO_FAVS), on = f.items.includes(id)
+  await setKV('favs', { ...f, items: on ? f.items.filter(i => i !== id) : [...f.items, id] })
+  return !on
+}
+export async function toggleFavSet(ids: number[]) {
+  const f = await getKV<Favs>('favs', NO_FAVS), k = pairKey(ids), on = f.sets.some(s => pairKey(s.ids) === k)
+  await setKV('favs', { ...f, sets: on ? f.sets.filter(s => pairKey(s.ids) !== k) : [...f.sets, { ids: ids.slice(), date: today() }] })
+  return !on
+}
+export const dropFavItem = async (id: number) => { const f = await getKV<Favs>('favs', NO_FAVS); if (f.items.includes(id)) await setKV('favs', { ...f, items: f.items.filter(i => i !== id) }) }
 export const lastOf = (a: Axis) => a.versions[a.versions.length - 1]
 export const pairKey = (ids: number[]) => ids.slice().sort((a, b) => a - b).join('-')
 
