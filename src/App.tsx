@@ -24,7 +24,7 @@ function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'start': return <Start />
     case 'home': return <Home />
-    case 'intro': return <Intro />
+    case 'intro': return <Intro again={!!route.again} />
     case 'answers': return <Answers />
     case 'cue': return CUE === 'music' ? <Music /> : <Home />
     case 'music': return CUE === 'music' ? <Music /> : <Home />

@@ -52,8 +52,11 @@ export interface Draft {
   focus?: 'good' | 'hard' | 'stars'
   memo?: string
 }
-/** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true） */
-export interface Settings { started: boolean; birth: number | null; asked?: boolean }
+/** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true）。
+    remind: もう一度10問に答える日（YYYY-MM-DD）。その日以降に開くと、ホームで知らせる。remindLater: 知らせを「あとで」にした日（その日は出さない） */
+export interface Settings { started: boolean; birth: number | null; asked?: boolean; remind?: string | null; remindLater?: string }
+/** もう一度答えた10問の1回分。最初の答え（kv の intro）は書き換えず、回ごとに足していく */
+export interface IntroRound { date: string; answers: Record<string, number> }
 interface KV { key: string; value: unknown }
 
 export const db = new Dexie('lifetape') as Dexie & {
@@ -94,6 +97,13 @@ const DEFAULT_SETTINGS: Settings = { started: false, birth: null }
 /** 読み込み中は undefined を返す */
 /** 使い始めの10問の答え。問いの key ごとに、選んだ選択肢の番号（-1 は「どちらとも言えない」） */
 export const useIntro = () => useLiveQuery(() => getKV<Record<string, number>>('intro', {}), [])
+/** もう一度答えた回（古い順）。答えている途中の分は introAgain に置き、10問そろったら回として足す */
+export const useIntroRounds = () => useLiveQuery(() => getKV<IntroRound[]>('introRounds', []), [])
+export const useIntroAgain = () => useLiveQuery(() => getKV<Record<string, number>>('introAgain', {}), [])
+/** 最初の10問を答え終えた日。この仕組みを入れる前に答えた人には無い */
+export const useIntroDate = () => useLiveQuery(() => getKV<string>('introDate', ''), [])
+/** 2027-01-04 → 2027年1月4日 */
+export const dateLabel = (d: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d); return m ? +m[1] + '年' + +m[2] + '月' + +m[3] + '日' : d }
 export function useSettings() {
   return useLiveQuery(() => getKV<Settings>('settings', DEFAULT_SETTINGS), [])
 }
