@@ -50,7 +50,7 @@ export function Choose() {
         {list.map(x => {
           const on = picked.includes(x.id)
           return <div key={x.id} className="choice"><ExpCard x={x} photo={photos?.get(x.id)?.[0]} pressed={on} label={titleOf(x) + (on ? '（選択中）' : '')} onClick={() => toggle(x.id)}
-            corner={on ? <span className="corner grid place-items-center" aria-hidden="true" style={{ background: '#fff', color: '#141416' }}>✓</span> : null} /></div>
+            corner={on ? <span className="corner grid place-items-center" aria-hidden="true" style={{ background: '#fff', color: '#141416' }}>✓</span> : <span className="corner empty" aria-hidden="true" />} /></div>
         })}
       </ExpGrid>
     </>

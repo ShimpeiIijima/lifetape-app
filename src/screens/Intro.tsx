@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { INTRO_AGAIN_LEAD, INTRO_LEAD, NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
 import { dateLabel, delKV, getKV, setKV, today, useIntro, useIntroAgain, useIntroDate, useIntroRounds, useItems, useSettings, type IntroRound, type Item, type Settings } from '../db'
-import { titleOf } from '../lib'
+import { newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
 import { Radar } from '../Radar'
@@ -61,7 +61,7 @@ function Who() {
             <label><input id="birth" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoFocus placeholder="1968" aria-label="生まれた年（西暦）" value={v} onChange={e => setV(e.target.value.replace(/[^0-9０-９]/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)))} /><span>年</span></label>
             <button type="submit" className="whogo" disabled={v.length < 4}>次へ</button>
           </form>
-          <p className="whonote">経験した時の年齢を出すために使います。この端末の中だけに残り、あとから設定で直せます。</p>
+          <p className="whonote">西暦の４けたで入れてください（昭和43年なら 1968）。経験した時の年齢を出すために使います。この端末の中だけに残り、あとから設定で直せます。</p>
         </section>
       </div>
     </div>
@@ -77,7 +77,7 @@ export function Intro({ again: wantAgain = false }: { again?: boolean }) {
   const first = useIntro(), draft = useIntroAgain()
   const again = wantAgain && !!first && allDone(first)
   const saved = again ? draft : first
-  const [at, setAt] = useState<number | null>(null), [hot, setHot] = useState<number | null>(null)
+  const [at, setAt] = useState<number | null>(null), [hot, setHot] = useState<number | null>(null), [done, setDone] = useState(false)
   const busy = useRef(false)
   /* 案内は、まだ1問も答えていない時だけ。途中から再開する時は出さない */
   const [lead, setLead] = useState<boolean | null>(null)
@@ -105,12 +105,28 @@ export function Intro({ again: wantAgain = false }: { again?: boolean }) {
     } else {
       await setKV('intro', next)
       if (!(await getKV<string>('introDate', ''))) await setKV('introDate', today())
+      return setDone(true) /* 最初の10問を答え終えたら、分析ではなく「経験を1つ足す」へ。答えを見る道も残す */
     }
     go({ name: 'answers' }, { replace: true })
   }
   const choose = (n: number) => { if (busy.current) return; busy.current = true; setHot(n); setTimeout(() => { busy.current = false; setHot(null); pick(n) }, 400) }
   const on = (n: number) => (hot ?? saved[q.key]) === n
   const [h1, h2] = HUES[i % HUES.length]
+  if (done) return (
+    <div className="intro" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}>
+      <header><span /><span /><span /></header>
+      <div className="body">
+        <section className="col after">
+          <motion.p className="count" {...rise(0)}>10問の答えを残しました</motion.p>
+          <motion.h1 {...rise(0)}>{'つぎは、経験を１つ\n足してみましょう。'}</motion.h1>
+          <div className="opts" data-n="2">
+            <motion.button type="button" className="opt go" onClick={() => newRecord(go, 'exp')} {...rise(0.12)}><span>経験を足す</span><span className="arrow" aria-hidden="true">›</span></motion.button>
+            <motion.button type="button" className="opt go mid" onClick={() => go({ name: 'answers' }, { replace: true })} {...rise(0.19)}><span>先に、10問の答えを見る</span><span className="arrow" aria-hidden="true">›</span></motion.button>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
   const ring = <span className="ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
   return (
     <div className="intro" style={{ '--h1': h1, '--h2': h2 } as React.CSSProperties}>

@@ -43,7 +43,7 @@ function Shelf({ dec }: { dec: number }) {
         {shelfDecades(items, birth).map(d => {
           const n = inDecade(items, d).length
           return (
-            <button key={d} type="button" role="tab" aria-selected={d === dec} className="alb" style={{ '--tone': toneOf(d) } as React.CSSProperties}
+            <button key={d} type="button" role="tab" aria-selected={d === dec} className="alb" data-empty={n ? undefined : ''} style={{ '--tone': toneOf(d) } as React.CSSProperties}
               onClick={() => { setFilter(-1); setFeel(''); go({ name: 'disc', dec: d }, { replace: true }) }}>
               <span className="castile"><Tape dec={d} /></span>
               <b>{d}年代</b><span className="n">{n ? n + ' 件' : 'まだありません'}</span>
