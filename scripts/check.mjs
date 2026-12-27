@@ -20,7 +20,8 @@ const tap = async t => { await settle(); await p.getByRole('button', { name: t }
 const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('items').objectStore('items').getAll(); q.onsuccess = () => res(q.result) } }))
 try {
   await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
-  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
+  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.intro'); await settle(); await shot('01b-intro')
+  await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await tap('あとで続ける'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
   // 音楽から
   await tap('音楽から思い出す'); await p.waitForSelector('.track')
   assert.equal(await p.locator('.chip[aria-pressed=true]').innerText().then(t => t.includes('1985')), true)
@@ -45,7 +46,7 @@ try {
   await p.setInputFiles('#photofile', ['src/assets/cover-1990.jpg', 'src/assets/cover-2000.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
   await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1)
   await p.setInputFiles('#photofile', ['src/assets/cover-1970.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 2)
-  await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await p.getByRole('button', { name: '体の楽さ ★5' }).tap(); await p.getByRole('button', { name: '裁量 ★4' }).tap(); await p.getByRole('group', { name: 'コストの軽さ' }).getByRole('button', { name: '当てはまらない' }).tap(); await p.getByRole('button', { name: '自分で選んだ' }).tap(); await p.getByRole('button', { name: '大勢で' }).tap(); await p.getByRole('button', { name: '少人数で' }).tap(); await p.fill('#tag-worked', '技術的な理解力'); await p.getByRole('button', { name: '足す', exact: true }).tap(); await shot('04b-record-photos')
+  await p.getByRole('button', { name: 'うれしい' }).tap(); await p.getByRole('button', { name: 'しんどい' }).tap(); await p.getByRole('button', { name: '体の楽さ ★5' }).tap(); await p.getByRole('button', { name: '自分で決める ★4' }).tap(); await p.getByRole('group', { name: 'お金' }).getByRole('button', { name: '当てはまらない' }).tap(); await p.getByRole('button', { name: '自分で選んだ' }).tap(); await p.getByRole('button', { name: '大勢で' }).tap(); await p.getByRole('button', { name: '少人数で' }).tap(); await p.fill('#tag-worked', '技術的な理解力'); await p.getByRole('button', { name: '足す', exact: true }).tap(); await shot('04b-record-photos')
   await p.locator('summary').tap()
   await p.fill('#good', '自分で決めて動けた。常連さんができた。'); await p.fill('#hard', '休みがなく、体がもたなかった。お金の不安が大きかった。')
   await tap('保存する'); await p.waitForSelector('text=1 曲目')
@@ -73,6 +74,12 @@ try {
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('14-home')
   // 再読み込みしても残る／オフラインでも開く
   await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('text=次の一歩'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
+  // 最初の10問：途中から再開して、答えを記録と並べて見る
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('最初の10問'); await p.waitForSelector('text=3 / 10'); await settle()
+  for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(450) }
+  await p.waitForSelector('.answers'); await shot('14b-answers')
+  const intro = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('intro'); q.onsuccess = () => res(q.result.value) } }))
+  assert.deepEqual(intro, { q1: 1, q2: -1, q3: 0, q4: 1, q5: 1, q6: 0, q7: 0, q8: 1, q9: 0, q10: 1 })
   // 音楽のタブ
   await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.musicgroup'); assert.equal(await p.getByRole('tab').count(), 1); await shot('15-music-tab')
   // PCの幅

@@ -22,15 +22,32 @@ export const feelingOf = (key: string) => FEELINGS.find(f => f.key === key)
    「当てはまらない」も選べ、空でも保存できる。点数の合計や診断は出さない。key は保存に使うので変えない。
    項目と両端の言葉（low=★1、high=★5）は、ここを書き換えるだけで全画面に反映される。
    「人との関わり」は形を確認中。決まったらここに1行足す。 */
-export const SCALES: { key: string; label: string; low: string; high: string }[] = [
-  { key: 'body_ease', label: '体の楽さ', low: 'とてもきつかった', high: '楽だった' },
-  { key: 'mind_ease', label: '心の楽さ', low: 'とても重かった', high: '気楽だった' },
-  { key: 'speed', label: '早さ', low: '形になるまで長くかかった', high: 'すぐ形になった' },
-  { key: 'cost_ease', label: 'コストの軽さ', low: '大きくかかった', high: 'ほとんどかからなかった' },
-  { key: 'autonomy', label: '裁量', low: '決められた通りにやった', high: 'ほぼ自分で決めた' },
-  { key: 'skill', label: '技能', low: '持っている技能は使わなかった', high: '存分に使えた' },
-  { key: 'result', label: '成果', low: 'うまくいかなかった', high: 'うまくいった' },
-  { key: 'overall', label: '総合（やってよかったか）', low: '二度とやりたくない', high: 'またやりたい' },
+export const SCALES: { key: string; label: string; ask: string; low: string; high: string }[] = [
+  { key: 'body_ease', label: '体の楽さ', ask: '体は楽でしたか', low: 'とてもきつかった', high: '楽だった' },
+  { key: 'mind_ease', label: '気持ちの楽さ', ask: '気持ちは楽でしたか', low: 'とても重かった', high: '気楽だった' },
+  { key: 'speed', label: '早さ', ask: '早く形になりましたか', low: '長くかかった', high: 'すぐ形になった' },
+  { key: 'cost_ease', label: 'お金', ask: 'お金はかからずに済みましたか', low: '大きくかかった', high: 'ほとんどかからなかった' },
+  { key: 'autonomy', label: '自分で決める', ask: '自分で決められましたか', low: '決められた通りにやった', high: 'ほぼ自分で決めた' },
+  { key: 'skill', label: '得意を活かす', ask: '得意なことを活かせましたか', low: '活かせなかった', high: '存分に活かせた' },
+  { key: 'result', label: 'うまくいった', ask: 'うまくいきましたか', low: 'うまくいかなかった', high: 'うまくいった' },
+  { key: 'overall', label: 'やってよかった', ask: 'やってよかったですか', low: '二度とやりたくない', high: 'またやりたい' },
+]
+
+/* 使い始めの10問（真平 12/27 19:52「この形式で」「わかりやすい言葉で」）。1画面に1問、すべてタップ。
+   全問に NEUTRAL を置く。答えは保存して、後で★の記録と並べて本人が見比べる。診断や採点は出さない。
+   言葉は確認中。ここを書き換えるだけで直せる。key は保存に使うので変えない（答えは選択肢の番号で保存する）。 */
+export const NEUTRAL = 'どちらとも言えない'
+export const QUESTIONS: { key: string; ask?: string; options: string[] }[] = [
+  { key: 'q1', options: ['大変でも、得意なことを活かせる方がいい', '得意でなくても、楽な方がいい'] },
+  { key: 'q2', options: ['結果が見えにくくても、自分で決めたい', '決めてもらっても、結果が出る方がいい'] },
+  { key: 'q3', options: ['小さくても、早く形になる方がいい', '時間がかかっても、大きなことがしたい'] },
+  { key: 'q4', options: ['お金をかけてでも、しっかりやりたい', 'お金をかけず、小さく始めたい'] },
+  { key: 'q5', options: ['気が重くても、うまくいく方がいい', 'そこそこでも、気楽な方がいい'] },
+  { key: 'q6', ask: '続かないのは', options: ['体がきつい時', '気持ちが重い時'] },
+  { key: 'q7', ask: '力が出るのは', options: ['自分で選んだこと', '人に任されたこと'] },
+  { key: 'q8', ask: 'やりやすいのは', options: ['一人で', '少人数で', '大勢で'] },
+  { key: 'q9', ask: 'うまくいかなかったけれど、やってよかったことが', options: ['ある', 'ない'] },
+  { key: 'q10', ask: '「またやりたい」と思うのは', options: ['得意を活かせた時', '自分で決められた時', 'うまくいった時', 'いい人と一緒だった時'] },
 ]
 /* 指標の2ページ目：★にしない「種類」。飛ばせて、後からでも付けられる（真平 12/27、言葉はまだ変わりうる）。
    「中身」「使った力」「大事にしていたこと」は、試すとほぼ全部に当てはまり抽象的になるため作らない（真平 12/27）。

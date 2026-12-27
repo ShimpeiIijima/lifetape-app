@@ -64,6 +64,8 @@ export const delKV = (key: string) => db.kv.delete(key)
 
 const DEFAULT_SETTINGS: Settings = { started: false, birth: null }
 /** 読み込み中は undefined を返す */
+/** 使い始めの10問の答え。問いの key ごとに、選んだ選択肢の番号（-1 は「どちらとも言えない」） */
+export const useIntro = () => useLiveQuery(() => getKV<Record<string, number>>('intro', {}), [])
 export function useSettings() {
   return useLiveQuery(() => getKV<Settings>('settings', DEFAULT_SETTINGS), [])
 }

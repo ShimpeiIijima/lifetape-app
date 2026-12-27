@@ -15,7 +15,7 @@ export function ScaleInput({ value, onChange }: { value: Record<string, number>;
       {SCALES.map(sc => (
         <div key={sc.key} className="card px-4 py-3" role="group" aria-label={sc.label}>
           <div className="flex items-baseline justify-between gap-3">
-            <b>{sc.label}</b>
+            <b>{sc.ask}</b>
             <button type="button" className="na" aria-pressed={value[sc.key] === 0} onClick={() => set(sc.key, 0)}>当てはまらない</button>
           </div>
           <div className="stars mt-1 flex gap-1">

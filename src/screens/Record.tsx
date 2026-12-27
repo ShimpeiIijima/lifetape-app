@@ -132,7 +132,7 @@ function Form({ init }: { init: Draft }) {
           )
         })}
       </div>
-      <div className="field">１ページ目　この経験をふり返ると<small>★をタップ。★が多いほど、よかった・楽だった向きです。分からないものは空のままで構いません。</small></div>
+      <div className="field">１ページ目　この経験をふり返ると<small>★をタップ。★が多いほど「はい」です。分からないものは空のままで構いません。</small></div>
       <ScaleInput value={f.scales ?? {}} onChange={scales => set({ scales })} />
       <KindInput value={f.aspects ?? {}} onChange={aspects => set({ aspects })} />
       {f.entry === 'exp' ? songPart : null}

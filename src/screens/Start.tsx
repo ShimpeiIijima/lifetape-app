@@ -13,7 +13,7 @@ export default function Start() {
     const b = +birth
     if (birth && !(b >= 1920 && b <= 2020)) return toast('生まれた年は西暦４けたで入れてください')
     await setKV('settings', { started: true, birth: b || null })
-    go({ name: 'home' }, { replace: true })
+    go({ name: 'intro' }, { replace: true })
   }
   return (
     <>

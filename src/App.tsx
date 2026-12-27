@@ -14,11 +14,14 @@ import { Choose, Compare } from './screens/Compare'
 import { Axes, AxisPage } from './screens/Axes'
 import Share from './screens/Share'
 import Settings from './screens/Settings'
+import { Answers, Intro } from './screens/Intro'
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'start': return <Start />
     case 'home': return <Home />
+    case 'intro': return <Intro />
+    case 'answers': return <Answers />
     case 'cue': return CUE === 'music' ? <CueMusic /> : <Home />
     case 'music': return CUE === 'music' ? <Music /> : <Home />
     case 'record': return <Record />
@@ -45,7 +48,7 @@ const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].i
 
 function Shell() {
   const { route, idx, dir, go, picked, setPicked } = useNav()
-  const bare = route.name === 'start' || route.name === 'record'
+  const bare = route.name === 'start' || route.name === 'record' || route.name === 'intro'
   const showPick = picked.length > 0 && ['review', 'disc', 'choose'].includes(route.name)
   return (
     <div className="app">
