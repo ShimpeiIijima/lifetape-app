@@ -17,7 +17,7 @@ export interface Item {
   /** 1曲目の写し。1曲だけ持っていた頃の形で、古い控えや古い版でも読めるように残している */
   song: Song
   feelings?: string[]
-  /** 指標ごとの値。1〜5、0 は「当てはまらない」、無ければ未回答 */
+  /** 指標ごとの値。1〜5、0 は「未回答」を押した印（平均には入れない）、無ければ何も押していない */
   scales?: Record<string, number>
   /** 2ページ目の「種類」。指標の key ごとに、選んだ選択肢の言葉 */
   aspects?: Record<string, string[]>

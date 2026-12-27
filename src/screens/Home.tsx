@@ -1,5 +1,5 @@
-/* カセットへの置き換え（真平 12/27 21:53 カード「B ぜんぶカセット」、値は design/mockups/41-cassette-all/SPEC.md）：きょうの音楽、最近足した経験、年代の棚はカセットで並べ、写真は経験を開くまで出さない。
-   ホーム：上に「きょうの音楽」の横長カード（design/mockups/39-today-music/SPEC.md、真平 12/27 20:48）、下に棚が3つ（きょう／最近足した経験／年代のアルバム）。見た目の値は design/mockups/38-home/SPEC.md（真平 12/27 20:35 承認）。
+/* カセットへの置き換え（真平 12/27 21:53 カード「B ぜんぶカセット」、値は design/mockups/41-cassette-all/SPEC.md）：きょうの音楽、最近追加した経験、年代の棚はカセットで並べ、写真は経験を開くまで出さない。
+   ホーム：上に「きょうの音楽」の横長カード（design/mockups/39-today-music/SPEC.md、真平 12/27 20:48）、下に棚が3つ（きょう／最近追加した経験／年代のアルバム）。見た目の値は design/mockups/38-home/SPEC.md（真平 12/27 20:35 承認）。
    説明文や常設の写真置き場は置かない。写真は画面のどこに置いても新しい経験が始まり、強調はドラッグ中だけ。 */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
@@ -93,7 +93,7 @@ export default function Home() {
 
   const add = dr.draft
     ? <TCard key="add" kind="add" onClick={() => go({ name: 'record' })} top={<span className="plus">＋</span>} cap="書きかけ" name="続きを書く" note="書きかけの記録があります" />
-    : <TCard key="add" kind="add" onClick={() => newRecord(go, 'exp')} top={<span className="plus">＋</span>} cap="新しく" name={busy ? '読み込んでいます…' : '経験を足す'} note="写真を置く・選ぶ・貼り付ける" />
+    : <TCard key="add" kind="add" onClick={() => newRecord(go, 'exp')} top={<span className="plus">＋</span>} cap="新しく" name={busy ? '読み込んでいます…' : '経験を追加'} note="写真を置く・選ぶ・貼り付ける" />
   const ten = left ? <TCard key="ten" kind="ten" onClick={() => go({ name: 'intro' })} top={<span className="big">10</span>} cap={left < QUESTIONS.length ? 'あと ' + left + ' 問' : 'タップで答える'} name="最初の10問" note={left < QUESTIONS.length ? '続きから答える' : 'いまの自分を確かめる'} /> : null
   const first = [add, ten].filter(Boolean)
   /* 空いた分だけ、経験のある年代のテープを新しく足した順に並べる */
@@ -115,8 +115,8 @@ export default function Home() {
       {/* 次の一歩：いまの状態に合わせて1行とボタン1つ。棚の形は変えない */}
       {dr.draft || due ? null : (() => {
         const n = items.length, a = axes?.length ?? 0
-        const [text, label, act] = n === 0 ? ['まず、経験を１つ足してみましょう。', '経験を足す', () => newRecord(go, 'exp')] as const
-          : n === 1 ? ['もう１つ足すと、２つを並べて比べられます。', '経験を足す', () => newRecord(go, 'exp')] as const
+        const [text, label, act] = n === 0 ? ['まず、経験を１つ追加してみましょう。', '経験を追加', () => newRecord(go, 'exp')] as const
+          : n === 1 ? ['もう１つ追加すると、２つを並べて比べられます。', '経験を追加', () => newRecord(go, 'exp')] as const
           : a === 0 ? ['経験が ' + n + ' 件になりました。並べて、同じところと違うところを見られます。', '並べて比べる', () => go({ name: 'choose' })] as const
           : ['自分の基準が ' + a + ' 件あります。読み返したり、ほかの経験も並べたりできます。', '自分の基準を読む', () => go({ name: 'axes' })] as const
         return <div className="nextstep" role="note"><p>{text}</p><button type="button" className="pillbtn" onClick={act}>{label}</button></div>
@@ -142,7 +142,7 @@ export default function Home() {
       </div>
       {recent.length ? (
         <>
-          <div className="shelfhead"><h2><button type="button" onClick={() => go({ name: 'review' })}>最近足した経験 <span aria-hidden="true">›</span></button></h2></div>
+          <div className="shelfhead"><h2><button type="button" onClick={() => go({ name: 'review' })}>最近追加した経験 <span aria-hidden="true">›</span></button></h2></div>
           <div className="sqshelf recent">
             {recent.slice(0, 4).map(x => (
               <button key={x.id} type="button" className="sq" onClick={() => go({ name: 'detail', id: x.id })}>

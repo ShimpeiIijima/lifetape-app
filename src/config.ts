@@ -25,7 +25,7 @@ export const FEELINGS: { key: string; label: string }[] = [
 ]
 export const feelingOf = (key: string) => FEELINGS.find(f => f.key === key)
 /* 経験を評価する指標。どれも★5つのタップで、★が多いほどポジティブな向きにそろえてある（真平 12/27）。
-   「当てはまらない」も選べ、空でも保存できる。点数の合計や診断は出さない。key は保存に使うので変えない。
+   「未回答」も選べ、空でも保存できる。点数の合計や診断は出さない。key は保存に使うので変えない。
    項目と両端の言葉（low=★1、high=★5）は、ここを書き換えるだけで全画面に反映される。
    「人との関わり」は形を確認中。決まったらここに1行足す。 */
 export const SCALES: { key: string; label: string; ask: string; low: string; high: string }[] = [
@@ -76,7 +76,7 @@ export const ASPECTS: { key: string; label: string; options: string[]; multi?: b
   { key: 'people', label: '人', options: ['一人で', '少人数で', '大勢で'] },
   /* free: 本人が自分の言葉で札を足す。書いた札は残り、次の経験からは候補に出てタップで選べる。アプリからは言葉を薦めない（真平 12/27 19:49） */
   { key: 'worked', label: '効いたこと', options: [], free: true, multi: true, max: 3, hint: 'この経験で効いた力ややり方を、自分の言葉で短く。３つまで。一度書いた言葉は、次からタップで選べます。' },
-  /* 「こたえたこと」：効いたことと対になる札。同じく自分の言葉で足す（真平 12/27、利用開始前の直しの計画で承認） */
+  /* 「こたえたこと」：効いたことと対になる札。同じく自分の言葉で追加（真平 12/27、利用開始前の直しの計画で承認） */
   { key: 'hurt', label: 'こたえたこと', options: [], free: true, multi: true, max: 3, hint: 'この経験でこたえたことを、自分の言葉で短く。３つまで。一度書いた言葉は、次からタップで選べます。' },
 ]
 

@@ -21,7 +21,7 @@ export function Choose() {
   if (items.length < 2) return (
     <>{top}<Sub>経験が２つになると、並べて読めます。</Sub>
       {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'music' })}>音楽から思い出す</Btn> : null}
-      <Btn kind="line" onClick={() => newRecord(go, 'exp')}>経験を足す</Btn></>
+      <Btn kind="line" onClick={() => newRecord(go, 'exp')}>経験を追加</Btn></>
   )
   const groups = facetsOf(items)
   const cur = groups.flatMap(g => g.list).find(f => f.id === facet)
@@ -146,7 +146,7 @@ export function Compare({ ids }: { ids: number[] }) {
             </Fragment>
           ))}
           <span className="lab" />
-          {xs.map(x => <div key={x.id} className="cell"><Btn kind="quiet" aria-label={titleOf(x) + 'を書き足す'} onClick={() => editRecord(go, x.id, 'good')}>書き足す</Btn></div>)}
+          {xs.map(x => <div key={x.id} className="cell"><Btn kind="quiet" aria-label={titleOf(x) + 'に追記する'} onClick={() => editRecord(go, x.id, 'good')}>追記する</Btn></div>)}
         </div>
       </div>
       <label className="field">並べて気づいたことを、自分の言葉で
