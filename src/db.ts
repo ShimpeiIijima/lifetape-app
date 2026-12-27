@@ -30,7 +30,10 @@ export interface Item {
 export interface Photo { id: number; itemId: number; blob: Blob; w: number; h: number; created: string }
 export const DRAFT = -1
 export interface AxisVersion { body: string; date: string; kind: string }
-export interface Axis { id: number; ids: number[]; versions: AxisVersion[]; next: string }
+export type Side = 'keep' | 'care'
+/** side: 言葉の置き場所。'care' は「気をつけたいこと」。無いもの（前の版で残した言葉）は「大事にしたいこと」として読む */
+export interface Axis { id: number; ids: number[]; versions: AxisVersion[]; next: string; side?: Side }
+export const sideOf = (a: { side?: Side }): Side => (a.side === 'care' ? 'care' : 'keep')
 export interface Draft {
   id: number | null
   entry: 'cue' | 'exp'
