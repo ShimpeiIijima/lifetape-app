@@ -389,7 +389,6 @@ b, strong { font-weight: 600; }
 .tcard.ten .big { position: absolute; left: 14px; top: 2px; font-size: 6.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
 .playbtn { position: absolute; right: 14px; bottom: 88px; width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / .28); cursor: pointer; transition: scale .2s; }
 .playbtn:hover { scale: 1.06; }
-.homeplayer { margin-top: 8px; max-width: 760px; }
 .sqshelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
 .sq { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; cursor: pointer; min-width: 0; }
 .sq .pic { position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--field); }
@@ -512,4 +511,37 @@ b, strong { font-weight: 600; }
 @media (prefers-color-scheme: dark) {
   .rec { --line: #38383a; --rest: #3a3a3c; --face: #2c2c2e; --empty: #48484a; --soft: #a1a1a6; }
   .rec h1, .recdone .yr { color: color-mix(in oklab, var(--tone) 62%, #fff); }
+}
+
+/* ---- きょうの音楽（design/mockups/39-today-music/SPEC.md）。写真を全面に敷き、左をすりガラスに。
+   スマホ幅と写真なしの時は見本になく、ここで補った（写真なしは年代色の面）。 ---- */
+.today { margin-top: 14px; }
+.today .wide { position: relative; height: 300px; border-radius: 14px; overflow: hidden; background: var(--tone); isolation: isolate; }
+.today .bg { position: absolute; inset: 0; z-index: -1; }
+.today .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.today .bg picture { display: contents; }
+.today .pane { position: absolute; inset: 0 auto 0 0; width: min(420px, 100%); display: flex; flex-direction: column; padding: 26px 28px 26px; color: #fff; background: rgb(22 22 24 / .46); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
+.today .cap { font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / .82); }
+.today .pane b { margin-top: 8px; font-size: 2.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.today .artist { margin-top: 6px; font-size: 1.0625rem; color: rgb(255 255 255 / .88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today .btns { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+.today .btns button { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 24px; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: scale .2s; }
+.today .btns button:active { scale: .97; }
+.today .listen { background: #fff; color: #1d1d1f; }
+.today .listen svg { color: var(--tone); }
+.today .other { background: rgb(255 255 255 / .18); color: #fff; }
+.today .tagline { position: absolute; right: 16px; bottom: 16px; max-width: calc(100% - 468px); padding: 8px 14px; border-radius: 10px; font-size: 0.8125rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgb(22 22 24 / .46); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
+.today .opened { margin-top: 16px; }
+.autoplayer .frame { height: 152px; border-radius: 14px; overflow: hidden; background: var(--field); }
+.autoplayer iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; }
+.today .shelfhead .n { font-weight: 400; color: var(--muted); }
+.addsq .pic { display: grid; place-items: center; background: var(--field); }
+.addsq .plus { font-size: 3.5rem; font-weight: 300; line-height: 1; color: var(--muted); }
+@media (max-width: 899px) {
+  .today .wide { height: 320px; }
+  .today .pane { inset: auto 0 0 0; width: auto; padding: 18px 18px 18px; }
+  .today .pane b { font-size: 1.75rem; margin-top: 4px; }
+  .today .btns { margin-top: 14px; }
+  .today .btns button { height: 44px; padding: 0 16px; font-size: 0.9375rem; }
+  .today .tagline { left: 12px; right: auto; top: 12px; bottom: auto; max-width: calc(100% - 24px); }
 }
