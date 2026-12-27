@@ -640,6 +640,49 @@ b, strong { font-weight: 600; }
 .memobox .menu button:hover { background: var(--face, var(--field)); }
 .memobox .sw { display: block; width: 22px; height: 22px; margin: auto; border-radius: 50%; }
 .rec[data-step="4"] .rows { border-top: 1px solid var(--line); }
+/* ---- 経験の入力を1ページに（Record.tsx の .rec.one）。PCは2列、狭い幅は1列。上の帯に「保存する」を置いたままにする ---- */
+.rec.one header { position: sticky; top: 0; z-index: 5; height: 64px; background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.rec.one header .count { font-size: 1.0625rem; }
+.rec.one .go.small { justify-self: end; height: 44px; padding: 0 24px; border-radius: 22px; font-size: 1.0625rem; }
+.rec.one .body { align-items: flex-start; padding: 8px 40px 48px; }
+.rec.one .col { max-width: 1240px; }
+.rec.one h1 { margin-top: 10px; font-size: clamp(28px, 3vw, 40px); }
+.rec.one .lead { margin-top: 6px; font-size: 1.0625rem; color: var(--soft); }
+.rec.one .cols { display: grid; gap: 0 56px; margin-top: 22px; }
+.rec.one .rows { margin-top: 0; align-self: start; }
+.rec.one .rows h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 16px 4px 12px; font-size: 1.1875rem; font-weight: 600; border-bottom: 1px solid var(--line); }
+.rec.one .rows h2 small { font-size: 0.9375rem; font-weight: 400; color: var(--soft); }
+.rec.one .row { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 16px 4px; align-items: start; }
+.rec.one .row:focus { outline: none; }
+.rec.one .name { font-size: 1.0625rem; padding-top: 9px; }
+.rec.one .row:first-child .name { padding-top: 4px; }
+.rec.one .tag { min-height: 44px; line-height: 44px; font-size: 1.0625rem; padding: 0 16px; }
+.rec.one .tag.yearchip { min-height: 40px; line-height: 40px; font-size: 1rem; padding: 0 13px; }
+.rec.one input.title { font-size: clamp(22px, 2vw, 26px); }
+.rec.one .pthumb, .rec.one .addp { height: 84px; }
+.rec.one .starrow { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; min-height: 54px; padding: 2px 4px; }
+.rec.one .starrow b { font-size: 1.0625rem; }
+.rec.one .st { width: 40px; height: 44px; }
+.rec.one .st svg { width: 30px; height: 30px; }
+.rec.one .na { font-size: 0.9375rem; padding: 0 10px; }
+.rec.one .stars:focus { outline: none; }
+.rec.one .memofold { margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.rec.one .memofold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 60px; padding: 16px 4px; cursor: pointer; list-style: none; }
+.rec.one .memofold > summary::-webkit-details-marker { display: none; }
+.rec.one .memofold > summary::after { content: "＋"; margin-left: auto; font-size: 1.375rem; font-weight: 300; color: var(--muted); }
+.rec.one .memofold[open] > summary::after { content: "−"; }
+.rec.one .memofold[open] { padding-bottom: 12px; }
+.rec.one .words { padding: 0 4px; border-bottom: 0; }
+.rec.one footer { margin-top: 24px; }
+@media (min-width: 1100px) { .rec.one .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .rec.one .body { padding: 4px 18px 40px; }
+  .rec.one .row { grid-template-columns: 1fr; gap: 6px; }
+  .rec.one .name { padding-top: 0; font-size: 0.9375rem; }
+  .rec.one .starrow { grid-template-columns: 1fr auto; padding: 8px 4px; }
+  .rec.one .starrow b { grid-column: 1 / -1; }
+  .rec.one .go.small { padding: 0 18px; }
+}
 .memocard .memotext { margin-top: 6px; }
 @media (max-width: 700px) { .memotext.edit { padding: 14px 6px; font-size: 1.0625rem; } .memobox .tools { padding: 6px 0; } .memobox .tool { width: 40px; } .memobox .tools > i { margin: 0 3px; } }
 @media (prefers-color-scheme: dark) { .memotext font[color="#1d1d1f"] { color: inherit; } .memobox .menu { background: #2c2c2e; } }
