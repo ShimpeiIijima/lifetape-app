@@ -641,7 +641,7 @@ b, strong { font-weight: 600; }
 .memobox .sw { display: block; width: 22px; height: 22px; margin: auto; border-radius: 50%; }
 .rec[data-step="4"] .rows { border-top: 1px solid var(--line); }
 /* ---- 経験の入力を1ページに（Record.tsx の .rec.one）。PCは2列、狭い幅は1列。上の帯に「保存する」を置いたままにする ---- */
-.rec.one header { position: sticky; top: 0; z-index: 5; height: 64px; background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.rec.one header { position: sticky; top: 0; z-index: 5; height: 64px; background: var(--bg); border-bottom: 1px solid var(--rest); }
 .rec.one header .count { font-size: 1.0625rem; }
 .rec.one .go.small { justify-self: end; height: 44px; padding: 0 24px; border-radius: 22px; font-size: 1.0625rem; }
 .rec.one .body { align-items: flex-start; padding: 8px 40px 48px; }
@@ -652,7 +652,7 @@ b, strong { font-weight: 600; }
 .rec.one .rows { margin-top: 0; align-self: start; }
 .rec.one .rows h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 16px 4px 12px; font-size: 1.1875rem; font-weight: 600; border-bottom: 1px solid var(--line); }
 .rec.one .rows h2 small { font-size: 0.9375rem; font-weight: 400; color: var(--soft); }
-.rec.one .row { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 16px 4px; align-items: start; }
+.rec.one .row { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 16px 4px; align-items: start; }
 .rec.one .row:focus { outline: none; }
 .rec.one .name { font-size: 1.0625rem; padding-top: 9px; }
 .rec.one .row:first-child .name { padding-top: 4px; }
@@ -660,12 +660,25 @@ b, strong { font-weight: 600; }
 .rec.one .tag.yearchip { min-height: 40px; line-height: 40px; font-size: 1rem; padding: 0 13px; }
 .rec.one input.title { font-size: clamp(22px, 2vw, 26px); }
 .rec.one .pthumb, .rec.one .addp { height: 84px; }
-.rec.one .starrow { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; min-height: 54px; padding: 2px 4px; }
+.rec.one .starrow { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; min-height: 60px; padding: 4px 4px; }
 .rec.one .starrow b { font-size: 1.0625rem; }
 .rec.one .st { width: 40px; height: 44px; }
 .rec.one .st svg { width: 30px; height: 30px; }
 .rec.one .na { font-size: 0.9375rem; padding: 0 10px; }
 .rec.one .stars:focus { outline: none; }
+/* 年は5列に並べ、年の下に年齢を小さく添える（10年が2段に収まる）。年代は4列に並べる */
+.rec.one .tags.years { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.rec.one .tag.yearchip { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 50px; padding: 4px 0; line-height: 1.2; border-radius: 14px; }
+.rec.one .tags[aria-label="年代"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rec.one .tags[aria-label="年代"] .tag { justify-content: center; min-height: 42px; line-height: 42px; padding: 0; font-size: 1rem; }
+.rec.one .agebox { margin-bottom: 12px; font-size: 1.0625rem; }
+.rec.one .agebox input { width: 72px; height: 44px; font-size: 1.25rem; }
+.rec.one .hint { font-size: 0.9375rem; }
+.rec.one .starrow .q { display: grid; gap: 1px; min-width: 0; }
+.rec.one .starrow .q small { font-size: 0.8125rem; color: var(--soft); line-height: 1.35; }
+.rec.one .must { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 600; color: var(--tone); }
+/* 必須の「いつごろ」がまだの間は、保存のボタンを薄くする（押すと「いつごろ」へ案内する） */
+.rec.one .go[data-wait] { opacity: .4; }
 .rec.one .memofold { margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .rec.one .memofold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 60px; padding: 16px 4px; cursor: pointer; list-style: none; }
 .rec.one .memofold > summary::-webkit-details-marker { display: none; }
@@ -680,7 +693,7 @@ b, strong { font-weight: 600; }
   .rec.one .row { grid-template-columns: 1fr; gap: 6px; }
   .rec.one .name { padding-top: 0; font-size: 0.9375rem; }
   .rec.one .starrow { grid-template-columns: 1fr auto; padding: 8px 4px; }
-  .rec.one .starrow b { grid-column: 1 / -1; }
+  .rec.one .starrow .q { grid-column: 1 / -1; }
   .rec.one .go.small { padding: 0 18px; }
 }
 .memocard .memotext { margin-top: 6px; }

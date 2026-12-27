@@ -8,13 +8,13 @@ import { ASPECTS, CUE, FEELINGS, FIELDS, SCALES, WORDS, decadeOf, toneOf } from 
 import { songOf } from '../cue/apple'
 import { SongSearch } from '../cue/SongSearch'
 import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
-import { ageText, editRecord } from '../lib'
+import { editRecord } from '../lib'
 import { MemoInput, sanitizeMemo } from '../Memo'
 import { addPhotos, usePhotoUrls } from '../photos'
 import { useNav } from '../nav'
 
 const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" /></svg>
-const Row = ({ name, children, id }: { name: string; children: ReactNode; id?: string }) => <div className="row" id={id} tabIndex={id ? -1 : undefined}><span className="name">{name}</span><div className="val">{children}</div></div>
+const Row = ({ name, children, id, must }: { name: string; children: ReactNode; id?: string; must?: boolean }) => <div className="row" id={id} tabIndex={id ? -1 : undefined}><span className="name">{name}{must ? <small className="must">必須</small> : null}</span><div className="val">{children}</div></div>
 
 export default function Record() {
   const dr = useDraft()
@@ -46,6 +46,8 @@ function Form({ init }: { init: Draft }) {
   const [saved, setSaved] = useState<number | null>(null)
   const [hover, setHover] = useState<[string, number] | null>(null)
   const [busy, setBusy] = useState(false)
+  /* メモの折りたたみ。すでに書いてある時と、書き足すために開いた時は、開いて始める */
+  const [fold, setFold] = useState(!!(init.memo || init.good || init.hard || init.focus === 'good' || init.focus === 'hard'))
   const live = useRef(f), done = useRef(false), file = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<Draft>) => setF(p => ({ ...p, ...patch }))
   const urls = usePhotoUrls(f.photoIds)
@@ -159,20 +161,18 @@ function Form({ init }: { init: Draft }) {
     </Row>
   )
 
-  const hasWords = !!(f.memo || f.good || f.hard)
-  const SaveBtn = ({ cls }: { cls: string }) => <button type="button" className={cls} onClick={() => save()}>保存する</button>
 
   return (
     <div className="rec one" style={style}>
       <header>
         <button type="button" className="nav" onClick={cancel} aria-label={f.id ? '直さずに戻る' : '書きかけを消して閉じる'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <span className="count">{f.id ? '記録を直す' : '経験を足す'}</span>
-        <SaveBtn cls="go small" />
+        <button type="button" className="go small" data-wait={f.year ? undefined : ''} onClick={() => save()}>保存する</button>
       </header>
       <div className="body">
         <div className="col">
           <h1>どんな経験でしたか。</h1>
-          <p className="lead">入れるのは、分かる所だけで構いません。「いつごろ」を選べば保存できます。</p>
+          <p className="lead">必須は「いつごろ」だけです。ほかは分かる所だけで構いません。あとからでも足せます。</p>
           <div className="cols">
             <section className="rows" aria-label="経験のこと">
         <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
@@ -191,12 +191,12 @@ function Form({ init }: { init: Draft }) {
             <input ref={file} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) addFiles(fs) }} />
           </div>
         </Row>
-        <Row name="いつごろ" id="when">
+        <Row name="いつごろ" id="when" must>
           {birth ? (
             <label className="agebox">
               <input id="age" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="30" aria-label="何歳のころ" value={age} onChange={e => typeAge(e.target.value)} />
               <span>歳のころ</span>
-              <span className="hint">だいたいで構いません。下の年から選んでも入ります。</span>
+              <span className="hint">だいたいで構いません。年から選んでも入ります。</span>
             </label>
           ) : null}
           <div className="tags" role="group" aria-label="年代">
@@ -204,7 +204,7 @@ function Form({ init }: { init: Draft }) {
           </div>
           {dec !== null ? (
             <div className="tags years" role="group" aria-label="年">
-              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{ageText(birth, y) ? <small>{ageText(birth, y)}</small> : null}</button>)}
+              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{birth && y >= birth ? <small>{y - birth}歳</small> : null}</button>)}
             </div>
           ) : null}
         </Row>
@@ -228,7 +228,7 @@ function Form({ init }: { init: Draft }) {
           const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
           return (
             <div key={sc.key} className="starrow" role="group" aria-label={sc.label}>
-              <b>{sc.ask}</b>
+              <span className="q"><b>{sc.ask}</b><small>{sc.low} 〜 {sc.high}</small></span>
               <span className="five" onMouseLeave={() => setHover(null)}>
                 {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} title={n === 1 ? sc.low : n === 5 ? sc.high : undefined} aria-label={sc.label + ' ★' + n} onMouseEnter={() => setHover([sc.key, n])} onClick={() => { setHover(null); put(n) }}><Star /></button>)}
               </span>
@@ -265,7 +265,7 @@ function Form({ init }: { init: Draft }) {
             </section>
           </div>
           {/* 書く人だけが開く。すでに書いてある時は開いておく */}
-          <details className="memofold" open={hasWords || !!init.focus || undefined}>
+          <details className="memofold" open={fold} onToggle={e => setFold((e.currentTarget as HTMLDetailsElement).open)}>
             <summary><span className="name">メモを書く</span><span className="hint">思い出したことを、自由に（任意。後からでも足せます）</span></summary>
         <MemoInput value={f.memo ?? ''} onChange={memo => set({ memo })} />
         {/* 「よかった所／しんどかった所」に分けて書く欄。★との関係が決まるまで、任意の欄としてここに残す */}
@@ -277,7 +277,7 @@ function Form({ init }: { init: Draft }) {
           </details>
           <footer>
             <span className="auto">ここまでの内容は、自動で残ります。<button type="button" onClick={cancel}>{f.id ? '直さずに戻る' : '書きかけを消す'}</button></span>
-            <span className="fbtns"><SaveBtn cls="go" /></span>
+            <span className="fbtns"><button type="button" className="go" data-wait={f.year ? undefined : ''} onClick={() => save()}>保存する</button></span>
           </footer>
         </div>
       </div>

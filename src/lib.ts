@@ -37,12 +37,12 @@ export async function newRecordWithPhotos(go: Go, files: File[]) {
   await setKV('draft', { ...emptyDraft('exp'), photoIds })
   go({ name: 'record' })
 }
-export async function editRecord(go: Go, id: number, focus?: Draft['focus'], step?: number) {
+export async function editRecord(go: Go, id: number, focus?: Draft['focus']) {
   const x = await db.items.get(id)
   if (!x) return
   await db.photos.where('itemId').equals(DRAFT).delete()
   const photoIds = (await db.photos.where('itemId').equals(id).primaryKeys()) as number[]
-  await setKV('draft', { ...draftOf(x, photoIds, focus), step: step ?? (focus ? 4 : 0) })
+  await setKV('draft', draftOf(x, photoIds, focus))
   go({ name: 'record' })
 }
 export const dropDraft = async () => { await db.photos.where('itemId').equals(DRAFT).delete(); await delKV('draft') }
