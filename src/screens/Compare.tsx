@@ -72,7 +72,7 @@ export function Compare({ ids }: { ids: number[] }) {
     return (
       <div className="min-w-0">
         {ps.length ? <div className="grid grid-cols-2 gap-1.5">{ps.slice(0, 4).map(ph => <Thumb key={ph.id} photo={ph} className="aspect-square w-full rounded-lg" />)}</div> : null}
-        <Feels x={x} className="mt-1.5 block text-[1.25rem]" />
+        <Feels x={x} className="t-cap mt-1.5 block !font-bold" />
       </div>
     )
   }

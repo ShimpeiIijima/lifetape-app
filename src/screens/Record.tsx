@@ -126,7 +126,7 @@ function Form({ init }: { init: Draft }) {
           return (
             <button key={fe.key} type="button" className="feel" aria-pressed={on} aria-label={fe.label}
               onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>
-              <span aria-hidden="true">{fe.emoji}</span><span>{fe.label}</span>
+              {fe.label}
             </button>
           )
         })}

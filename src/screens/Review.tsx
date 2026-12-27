@@ -83,7 +83,7 @@ export function Disc({ dec }: { dec: number }) {
           <Chips items={['すべて', ...FIELDS]} value={filter + 1} onChange={i => setFilter(i - 1)} label="分野で絞り込む" />
           {used.length ? (
             <div className="-mt-1 mb-3 flex flex-wrap gap-2" role="group" aria-label="気持ちで絞り込む">
-              {used.map(f => <button key={f.key} type="button" className="chip" aria-pressed={feel === f.key} onClick={() => setFeel(feel === f.key ? '' : f.key)}>{f.emoji} {f.label}</button>)}
+              {used.map(f => <button key={f.key} type="button" className="chip" aria-pressed={feel === f.key} onClick={() => setFeel(feel === f.key ? '' : f.key)}>{f.label}</button>)}
             </div>
           ) : null}
           {list.length ? null : <Sub>この条件に合う経験は、このアルバムにはまだありません。</Sub>}
@@ -135,7 +135,7 @@ export function Detail({ id }: { id: number }) {
         <p className="t-sub mt-1">{metaOf(x, st.birth)}</p>
         {x.feelings?.length ? (
           <div className="mt-3 flex flex-wrap gap-2" aria-label="その時の気持ち">
-            {x.feelings.map(k => feelingOf(k)).filter(Boolean).map(f => <span key={f!.key} className="glass !rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold">{f!.emoji} {f!.label}</span>)}
+            {x.feelings.map(k => feelingOf(k)).filter(Boolean).map(f => <span key={f!.key} className="glass !rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold">{f!.label}</span>)}
           </div>
         ) : null}
       </div>

@@ -7,7 +7,7 @@ import { Thumb } from './photos'
 import { Jacket, Tap } from './ui'
 
 export const Feels = ({ x, className = '' }: { x: Item; className?: string }) =>
-  x.feelings?.length ? <span className={'feels ' + className} aria-label={'気持ち：' + x.feelings.map(k => feelingOf(k)?.label).join('、')}>{x.feelings.map(k => feelingOf(k)?.emoji).join(' ')}</span> : null
+  x.feelings?.length ? <span className={'feels ' + className} aria-label={'気持ち：' + x.feelings.map(k => feelingOf(k)?.label).join('、')}>{x.feelings.map(k => feelingOf(k)?.label).filter(Boolean).join('・')}</span> : null
 
 export function ExpCard({ x, photo, onClick, corner, pressed, label }: { x: Item; photo?: Photo; onClick: () => void; corner?: ReactNode; pressed?: boolean; label?: string }) {
   const dec = decadeOf(x.year)
@@ -19,7 +19,7 @@ export function ExpCard({ x, photo, onClick, corner, pressed, label }: { x: Item
           <span className="year">{x.year}</span>
         </span>
         <b className="mt-2 block leading-snug">{titleOf(x)}</b>
-        <span className="t-cap block">{x.field !== null && x.field !== undefined ? FIELDS[x.field] + ' ' : ''}<Feels x={x} className="text-[0.9375rem]" /></span>
+        <span className="t-cap block">{x.field !== null && x.field !== undefined ? FIELDS[x.field] + ' ' : ''}<Feels x={x} /></span>
       </Tap>
       {corner}
     </div>
