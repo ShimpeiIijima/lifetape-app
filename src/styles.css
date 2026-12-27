@@ -316,7 +316,7 @@ b, strong { font-weight: 600; }
 .home { max-width: 1180px !important; }
 .detail { max-width: 820px !important; }
 .detail-player { margin-top: 52px; }
-.detail { --deck: 440px; }
+.detail { --deck: 380px; }
 .detail-player .playerbtn { max-width: var(--deck); margin: 0 auto 26px; }
 .detail-faces { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .detail-info { margin-top: 26px; }
