@@ -7,7 +7,7 @@ import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
 import { Radar } from '../Radar'
-import { BackBtn, Btn, Head, Sub, Title } from '../ui'
+import { Btn, Head, Sub, Title } from '../ui'
 
 const textOf = (q: (typeof QUESTIONS)[number], n: number | undefined) => (n === undefined ? '' : n < 0 ? NEUTRAL : q.options[n] ?? '')
 
@@ -51,14 +51,14 @@ export function Answers() {
   const { go } = useNav()
   const saved = useIntro(), items = useItems()
   if (!saved || !items) return null
+  const answered = QUESTIONS.some(q => saved[q.key] !== undefined)
   const rated = items.filter(x => SCALES.some(sc => (x.scales?.[sc.key] ?? 0) > 0))
   return (
     <div className="answers">
-      <BackBtn onClick={() => go({ name: 'home' })} label="ホームへ" />
-      <div className="pt-16 min-[900px]:pt-12" />
-      <Title>思っている自分と、経験</Title>
+      <Title>分析</Title>
+      <Head>思っている自分と、経験</Head>
       <Sub>最初の10問から見立てた自分と、経験に付けた★の平均を重ねています。見立ては好みを点に読み替えた目安です。差をどう読むかは、ご自身で決めてください。</Sub>
-      <Radar answers={saved} items={items} />
+      {answered ? <Radar answers={saved} items={items} /> : <><Sub>最初の10問に答えると、ここにグラフが出ます。</Sub><Btn onClick={() => go({ name: 'intro' })}>最初の10問に答える</Btn></>}
       {rated.length < 3 ? <Sub>{rated.length ? '経験がまだ ' + rated.length + ' 件なので、平均は１件ごとに大きく動きます。' : '経験に★を付けると、ここに重なります。'}</Sub> : null}
       <Head>最初の10問の答え</Head>
       <div className="card mt-4 px-5 py-2">
@@ -69,7 +69,7 @@ export function Answers() {
           </div>
         ))}
       </div>
-      <Btn kind="line" onClick={() => go({ name: 'intro' })}>答え直す</Btn>
+      <Btn kind="line" onClick={() => go({ name: 'intro' })}>{answered ? '答え直す' : '最初の10問に答える'}</Btn>
       <Head>経験に付けた★</Head>
       {rated.length ? (
         <div className="startable card mt-3">

@@ -20,7 +20,7 @@ export default function Home() {
       <p className="counts mt-8">経験 <b>{items.length}</b> 件　{WORDS.axis} <b>{axes.length}</b> 件</p>
       {answered < QUESTIONS.length
         ? <Row title="最初の10問" sub={answered ? 'あと ' + (QUESTIONS.length - answered) + ' 問。続きから答えられます' : 'タップで答える10問。自分の好みを先に書き留めておきます'} onClick={() => go({ name: 'intro' })} />
-        : <Row title="思っている自分と、経験" sub="最初の10問の答えと、経験に付けた★を重ねて見る" onClick={() => go({ name: 'answers' })} />}
+        : null}
     </div>
   )
 }
