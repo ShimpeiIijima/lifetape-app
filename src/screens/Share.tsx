@@ -57,9 +57,10 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
       if (withText) {
         let yy = y + 210
         for (const [k, col] of [['good', '#1f6b5c'], ['hard', '#a23a22']] as const) {
+          if (!x[k]) continue /* 書いていない欄は載せない */
           c.fillStyle = col; c.font = '700 26px ' + F; c.fillText(WORDS[k], left + 8, yy)
-          c.font = 27 * z + 'px ' + F; c.fillStyle = x[k] ? '#16150f' : '#8a857b'
-          yy = wrap(c, x[k] || '（まだ書いていません）', left + 8, yy + 44, colW - 16, 40 * z, bodyMax) + 26
+          c.font = 27 * z + 'px ' + F; c.fillStyle = '#16150f'
+          yy = wrap(c, x[k], left + 8, yy + 44, colW - 16, 40 * z, bodyMax) + 26
         }
       }
     })
