@@ -21,9 +21,9 @@ const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.op
 try {
   await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
   await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.intro'); await settle(); await shot('01b-intro')
-  await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
+  await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('.home'); await shot('02-home-empty')
   // 音楽から
-  await tap('音楽から思い出す'); await p.waitForSelector('.track')
+  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await tap('音楽から思い出す'); await p.waitForSelector('.track')
   assert.equal(await p.locator('.chip[aria-pressed=true]').innerText().then(t => t.includes('1985')), true)
   await p.locator('.track').nth(2).tap(); await shot('03-music')
   await tap('この音楽で思い出したことを書く'); await p.waitForSelector('#year')
@@ -55,14 +55,14 @@ try {
   assert.deepEqual(ph, [2, 2], 'photos not tied to the saved item: ' + ph)
   await p.waitForSelector('.gallery'); await p.waitForTimeout(1500); await shot('05b-detail-photos')
   // 見返す
-  await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await p.waitForSelector('.alb'); await shot('06-shelf')
+  await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await p.waitForSelector('.alb'); await shot('06-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await shot('07-disc')
-  await settle(); await p.locator('.pick').first().tap(); await p.waitForSelector('.pickbar')
   await p.locator('.alb', { hasText: '1980年代' }).tap(); await p.waitForSelector('.item'); await settle()
-  await p.locator('.pick').first().tap(); await shot('08-picked')
+  assert.equal(await p.locator('.pickbar').count(), 0)
+  await tap('２つを比べる'); await p.waitForSelector('.choice'); await p.locator('.choice .open').nth(0).tap(); await p.locator('.choice .open').nth(1).tap(); await p.waitForSelector('.pickbar'); await shot('08-picked')
   await tap('並べて比べる'); await p.waitForSelector('#common'); await p.waitForSelector('.scalecompare'); await shot('09-compare')
   await p.fill('#common', '自分で決めて、仲間や常連さんと一緒に作っている時に力が出る。'); await p.waitForTimeout(700)
-  await tap('基準の言葉として残す'); await p.waitForSelector('.words'); await shot('10-axis')
+  await tap('自分の基準として残す'); await p.waitForSelector('.words'); await shot('10-axis')
   await p.fill('#next', '一人で抱えず、手伝ってくれる人を先に見つける'); await tap('「次にやるなら」を残す')
   await p.locator('#revise summary').tap(); await p.fill('#body', '自分で決めて、人と一緒に作っている時に力が出る。'); await tap('前の言葉も残して直す')
   await p.waitForSelector('text=言葉の変化')
@@ -73,7 +73,7 @@ try {
   const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.photos.length, 2); assert(data.photos[0].blob.startsWith('data:image/')); assert.equal(data.axes[0].versions.length, 2)
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('14-home')
   // 再読み込みしても残る／オフラインでも開く
-  await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('text=次の一歩'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
+  await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('.home'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
   // 最初の10問：途中から再開して、答えを記録と並べて見る
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('最初の10問'); await p.waitForSelector('text=3 / 10'); await settle()
   for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(700) }
@@ -84,12 +84,12 @@ try {
   await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.musicgroup'); assert.equal(await p.getByRole('tab').count(), 1); await shot('15-music-tab')
   // PCの幅
   await p.setViewportSize({ width: 1280, height: 800 })
-  await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await shot('pc-1-shelf')
+  await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('pc-2-disc')
-  await p.locator('.item .open').first().tap(); await p.waitForSelector('.gallery'); await p.waitForTimeout(1600); await shot('pc-3-detail')
+  await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail-deck'); await p.waitForTimeout(2600); await shot('pc-3a-detail-playing'); await p.waitForFunction(() => !document.querySelector('.detail-deck'), null, { timeout: 6000 }); await p.waitForTimeout(600); await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('#year'); await shot('pc-4-record')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home')
-  await tap('最初の10問の答え'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('前の問いへ').catch(() => {}); await tap('あとで続ける')
+  await tap('最初の10問の答え'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   console.log('ok: all checks passed')
 } catch (e) {

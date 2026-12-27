@@ -26,7 +26,7 @@ export function SongRow({ song }: { song: Song }) {
     <>
       <span className="min-w-0 flex-1">
         <span className="t-cap block">この頃の音楽</span>
-        <span className="block font-bold leading-snug">{song.title}</span>
+        <span className="block font-semibold leading-snug">{song.title}</span>
         <span className="t-cap block">{song.artist}</span>
       </span>
       {song.sid ? <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-btn text-btnfg">▶</span> : null}

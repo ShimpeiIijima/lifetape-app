@@ -3,7 +3,7 @@ import { CUE, WORDS, decadeOf } from '../config'
 import { db, getKV, lastOf, pairKey, setKV, today, useAxes, useItems, useSettings, type Item } from '../db'
 import { editRecord, newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
-import { BackBtn, Btn, Eyebrow, Head, Jacket, Sub, Tap, Title } from '../ui'
+import { BackBtn, Btn, Head, Jacket, Sub, Tap, Title } from '../ui'
 import { Thumb, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindCompare, ScaleCompare } from '../Scales'
@@ -13,11 +13,11 @@ export function Choose() {
   const { go, back, picked, setPicked, toast } = useNav()
   const items = useItems(), st = useSettings(), photos = usePhotoIndex()
   if (!items || !st) return null
-  const top = (<><BackBtn onClick={back} label="戻る" /><div className="pt-14" /><Title>２つを並べてみる</Title></>)
+  const top = (<><BackBtn onClick={back} label="戻る" /><div className="pt-14" /><Title>２つを比べる</Title></>)
   if (items.length < 2) return (
     <>{top}<Sub>経験が２つになると、並べて読めます。</Sub>
-      {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'cue' })}>♪ 音楽から思い出す</Btn> : null}
-      <Btn kind="line" onClick={() => newRecord(go, 'exp')}>✎ 経験から書く</Btn></>
+      {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'cue' })}>音楽から思い出す</Btn> : null}
+      <Btn kind="line" onClick={() => newRecord(go, 'exp')}>経験を足す</Btn></>
   )
   const toggle = (id: number) => {
     if (picked.includes(id)) setPicked(picked.filter(i => i !== id))
@@ -73,7 +73,7 @@ export function Compare({ ids }: { ids: number[] }) {
     return (
       <div className="min-w-0">
         {ps.length ? <div className="grid grid-cols-2 gap-1.5">{ps.slice(0, 4).map(ph => <Thumb key={ph.id} photo={ph} className="aspect-square w-full rounded-lg" />)}</div> : null}
-        <Feels x={x} className="t-cap mt-1.5 block !font-bold" />
+        <Feels x={x} className="t-cap mt-1.5 block !font-semibold" />
       </div>
     )
   }
@@ -81,15 +81,14 @@ export function Compare({ ids }: { ids: number[] }) {
   return (
     <>
       <BackBtn onClick={back} label="戻る" /><div className="pt-14" />
-      <Eyebrow>MIX　/　比べる</Eyebrow>
-      <Title>２つを並べてみる</Title>
+      <Title>２つを比べる</Title>
       <div className="pair grid grid-cols-2 gap-x-3 gap-y-2.5">
         {top(a)}{top(b)}
         {pics(a)}{pics(b)}
         <ScaleCompare a={a} b={b} />
         <KindCompare a={a} b={b} />
-        <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-good">{WORDS.good}</div>{cell(a, 'good')}{cell(b, 'good')}
-        <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-hard">{WORDS.hard}</div>{cell(a, 'hard')}{cell(b, 'hard')}
+        <div className="col-span-2 mt-2 text-[0.8125rem] font-semibold text-good">{WORDS.good}</div>{cell(a, 'good')}{cell(b, 'good')}
+        <div className="col-span-2 mt-2 text-[0.8125rem] font-semibold text-hard">{WORDS.hard}</div>{cell(a, 'hard')}{cell(b, 'hard')}
         <Btn kind="quiet" onClick={() => editRecord(go, a.id, 'good')}>左を書き足す</Btn>
         <Btn kind="quiet" onClick={() => editRecord(go, b.id, 'good')}>右を書き足す</Btn>
       </div>
@@ -102,7 +101,7 @@ export function Compare({ ids }: { ids: number[] }) {
       {made.length ? (
         <>
           <Head>この２つから残した言葉</Head>
-          {made.map(x => <Tap key={x.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-bold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: x.id })}>{lastOf(x).body}</Tap>)}
+          {made.map(x => <Tap key={x.id} className="card mt-2.5 block w-full px-5 py-4 text-left font-serif text-[1.125rem] font-semibold leading-relaxed cursor-pointer" onClick={() => go({ name: 'axis', id: x.id })}>{lastOf(x).body}</Tap>)}
         </>
       ) : null}
       <Btn kind="quiet" onClick={() => go({ name: 'share', kind: 'pair', ids })}>人に話してみる</Btn>

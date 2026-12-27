@@ -39,9 +39,9 @@ function Screen({ route }: { route: Route }) {
 
 const TABS: { name: 'home' | 'review' | 'music' | 'axes' | 'settings'; label: string; icon: string }[] = [
   { name: 'home', label: 'ホーム', icon: 'M3 11 12 3 21 11V21H15V14H9V21H3Z' },
-  { name: 'review', label: '見返す', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5Z' },
+  { name: 'review', label: '経験', icon: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z' },
   ...(CUE === 'music' ? [{ name: 'music' as const, label: '音楽', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z' }] : []),
-  { name: 'axes', label: '基準', icon: 'M12 6Q7 3 2 4V20Q7 19 12 22Q17 19 22 20V4Q17 3 12 6V22' },
+  { name: 'axes', label: '自分の基準', icon: 'M12 6Q7 3 2 4V20Q7 19 12 22Q17 19 22 20V4Q17 3 12 6V22' },
   { name: 'settings', label: '設定', icon: 'M4 7H20M4 12H20M4 17H20M8 5V9M15 10V14M10 15V19' },
 ]
 const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].includes(r.name) ? 'review' : ['axes', 'axis', 'share'].includes(r.name) ? 'axes' : r.name === 'settings' ? 'settings' : ['music', 'cue'].includes(r.name) ? 'music' : 'home')
@@ -49,7 +49,7 @@ const tabOf = (r: Route) => (['review', 'disc', 'detail', 'choose', 'compare'].i
 function Shell() {
   const { route, idx, dir, go, picked, setPicked } = useNav()
   const bare = route.name === 'start' || route.name === 'record' || route.name === 'intro'
-  const showPick = picked.length > 0 && ['review', 'disc', 'choose'].includes(route.name)
+  const showPick = picked.length > 0 && route.name === 'choose'
   return (
     <div className="app">
       <LayoutGroup>
@@ -73,17 +73,17 @@ function Shell() {
       {bare ? null : (
         <nav className="tabbar glass" aria-label="メイン">
           <div className="brand" aria-hidden="true">LIFETAPE</div>
+          <button type="button" className="addbtn" onClick={() => newRecord(go, 'exp')}>＋ 経験を足す</button>
           {TABS.map(t => {
             const on = tabOf(route) === t.name
             return (
-              <Tap key={t.name} onClick={() => go({ name: t.name })} aria-current={on ? 'page' : undefined}>
+              <Tap key={t.name} className={t.name === 'settings' ? 'apart' : undefined} onClick={() => go({ name: t.name })} aria-current={on ? 'page' : undefined}>
                 {on ? <motion.span layoutId="tabpill" className="pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
                 <svg className="relative" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
                 <span className="relative">{t.label}</span>
               </Tap>
             )
           })}
-          <button type="button" className="addbtn" onClick={() => newRecord(go, 'exp')}>＋ 経験を足す</button>
         </nav>
       )}
     </div>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CUE, VERSION, WORDS } from '../config'
+import { CUE, WORDS } from '../config'
 import { exportAll, importAll, setKV, useAxes, useItems, useSettings, wipeAll } from '../db'
 import { useNav } from '../nav'
-import { Btn, Eyebrow, Head, Sub, Title } from '../ui'
+import { Btn, Head, Sub, Title } from '../ui'
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
@@ -49,7 +49,6 @@ export default function Settings() {
   }
   return (
     <>
-      <Eyebrow>SETTINGS　/　{VERSION}</Eyebrow>
       <Title>設定</Title>
       <label className="field">生まれた年（任意）
         <input id="birth" className="input" type="number" inputMode="numeric" min={1920} max={2020} value={birth ?? st.birth ?? ''} onChange={e => setBirth(e.target.value)} />

@@ -85,7 +85,7 @@ export function PhotoPicker({ ids, onChange }: { ids: number[]; onChange: (ids: 
             </AnimatePresence>
           </div>
         ) : null}
-        <button type="button" className="addphoto mt-2 flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-xl font-bold" onClick={() => input.current?.click()}>
+        <button type="button" className="addphoto mt-2 flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-xl font-semibold" onClick={() => input.current?.click()}>
           <span>{busy ? '読み込んでいます…' : '＋ 写真・スクショを足す'}</span>
           <span className="t-cap font-normal">選ぶ ・ ここに置く ・ 貼り付ける（⌘V / Ctrl+V）</span>
         </button>

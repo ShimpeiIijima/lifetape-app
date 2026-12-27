@@ -4,7 +4,7 @@ import { WORDS, decadeOf, toneOf } from '../config'
 import { lastOf, useAxes, useItems, useSettings, type Item } from '../db'
 import { ageText, titleOf } from '../lib'
 import { useNav, type Route } from '../nav'
-import { BackBtn, Btn, Eyebrow, Sub, Title } from '../ui'
+import { BackBtn, Btn, Sub, Title } from '../ui'
 
 function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number, max: number) {
   const lines: string[] = []
@@ -81,7 +81,6 @@ export default function Share({ route }: { route: Extract<Route, { name: 'share'
   return (
     <>
       <BackBtn onClick={back} label="戻る" /><div className="pt-14" />
-      <Eyebrow>TALK　/　人に話してみる</Eyebrow>
       <Title>話す相手に見せる１枚</Title>
       <Sub>この画像を見せながら、あの頃のことを話してみてください。話した後に、言葉を直せます。</Sub>
       <canvas ref={ref} id="sheet" width={1080} height={1350} aria-label="相手に見せる画像" className="mt-4 block w-full rounded-2xl shadow-[0_18px_40px_-18px_rgb(0_0_0/.5)]" />

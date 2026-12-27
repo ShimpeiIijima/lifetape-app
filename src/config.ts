@@ -4,7 +4,7 @@ export const VERSION = '試作 tape3 2026-12-27'
 export const WORDS = {
   good: 'よかった所',
   hard: 'しんどかった所',
-  axis: '基準の言葉',
+  axis: '自分の基準',
 }
 export const FIELDS = ['仕事', 'プライベート', '家族', 'その他']
 /* その時の気持ち。タップで選ぶ（複数可）。決まった選択肢として保存するので、あとで絞り込みや整理に使える。

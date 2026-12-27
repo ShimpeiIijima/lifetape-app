@@ -9,7 +9,7 @@ import { useItems, type Item } from '../db'
 import { usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid } from '../ExpCard'
 import { useNav } from '../nav'
-import { Btn, Eyebrow, Sub, Title } from '../ui'
+import { Btn, Sub, Title } from '../ui'
 
 export default function Music() {
   const { go } = useNav()
@@ -22,12 +22,11 @@ export default function Music() {
   const xs = cur ? groups.get(cur)! : []
   return (
     <>
-      <Eyebrow>MUSIC　/　思い出すきっかけ</Eyebrow>
       <Title>音楽</Title>
       {!keys.length ? (
         <>
           <Sub>経験に付けた音楽が、曲名のタブになってここに並びます。曲を選ぶと、その曲に結びつけた経験と写真が出ます。</Sub>
-          <Btn onClick={() => go({ name: 'cue' })}>♪ 音楽から思い出す</Btn>
+          <Btn onClick={() => go({ name: 'cue' })}>音楽から思い出す</Btn>
         </>
       ) : (
         <>
@@ -35,16 +34,16 @@ export default function Music() {
             {keys.map(k => (
               <button key={k} type="button" role="tab" aria-selected={k === cur} className="songtab" onClick={() => setSel(k)}>
                 {k === cur ? <motion.span layoutId="songtab" className="on" transition={{ type: 'spring', stiffness: 500, damping: 38 }} /> : null}
-                <span className="relative">♪ {groups.get(k)![0].song.title}</span>
+                <span className="relative">{groups.get(k)![0].song.title}</span>
               </button>
             ))}
           </div>
           <motion.section key={cur} className="musicgroup" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="musicdeck"><Deck dec={decadeOf(xs[0].year)} position={0.15} drop /></div>
+            <div className="musicdeck"><Deck dec={decadeOf(xs[0].year)} position={0.15} drop spinFor={3600} /></div>
             <SongRow song={xs[0].song} />
             <ExpGrid>{xs.map(x => <ExpCard key={x.id} x={x} photo={photos?.get(x.id)?.[0]} onClick={() => go({ name: 'detail', id: x.id })} />)}</ExpGrid>
           </motion.section>
-          <Btn kind="line" className="mt-8" onClick={() => go({ name: 'cue' })}>♪ ほかの音楽から思い出す</Btn>
+          <Btn kind="line" className="mt-8" onClick={() => go({ name: 'cue' })}>ほかの音楽から思い出す</Btn>
         </>
       )}
     </>

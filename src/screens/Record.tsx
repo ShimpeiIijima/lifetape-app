@@ -6,7 +6,7 @@ import { KindInput, ScaleInput } from '../Scales'
 import { trackId } from '../cue/music'
 import { ageText } from '../lib'
 import { useNav } from '../nav'
-import { Btn, Chips, Eyebrow, Sub, Title } from '../ui'
+import { Btn, Chips, Sub, Title } from '../ui'
 
 export default function Record() {
   const dr = useDraft()
@@ -84,7 +84,7 @@ function Form({ init }: { init: Draft }) {
   const songPart = !music ? null : fixed ? (
     <div className="field">この頃の音楽
       <div className="card mt-2 flex items-center gap-3 px-4 py-3 font-normal">
-        <span className="min-w-0 flex-1"><span className="block font-bold">♪ {f.song.title}</span><span className="t-cap block">{f.song.artist}</span></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">♪ {f.song.title}</span><span className="t-cap block">{f.song.artist}</span></span>
         <button type="button" className="chip" onClick={() => setManual(true)}>変える</button>
       </div>
     </div>
@@ -106,7 +106,6 @@ function Form({ init }: { init: Draft }) {
   )
   return (
     <>
-      <Eyebrow>{f.id ? 'EDIT' : 'REC'}　/　{f.entry === 'cue' ? '音楽から思い出す' : '経験を足す'}</Eyebrow>
       <Title>{f.id ? '記録を直す' : f.entry === 'cue' ? 'この音楽で思い出したこと' : '経験を足す'}</Title>
       {f.entry === 'cue' ? songPart : null}
       <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} />
@@ -139,7 +138,7 @@ function Form({ init }: { init: Draft }) {
       <div className="field">分野</div>
       <Chips items={FIELDS} value={f.field ?? -1} onChange={i => set({ field: f.field === i ? null : i })} label="分野" />
       <details id="faces" className="card mt-4 px-4 py-1" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
-        <summary className="flex min-h-[54px] items-center justify-between font-bold">
+        <summary className="flex min-h-[54px] items-center justify-between font-semibold">
           <span>{WORDS.good}・{WORDS.hard}を言葉で書く<span className="t-cap block font-normal">任意。後からでも足せます</span></span>
           <span aria-hidden="true" className="text-muted">{f.open ? '−' : '＋'}</span>
         </summary>

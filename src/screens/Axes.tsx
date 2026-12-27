@@ -3,7 +3,7 @@ import { KINDS, WORDS, decadeOf } from '../config'
 import { db, lastOf, today, useAxes, useItems, useSettings, type Item } from '../db'
 import { metaOf, titleOf } from '../lib'
 import { useNav } from '../nav'
-import { BackBtn, Btn, Eyebrow, Head, Jacket, Row, Sub, Tap, Title } from '../ui'
+import { BackBtn, Btn, Head, Jacket, Row, Sub, Tap, Title } from '../ui'
 
 /* ---- 基準の言葉の一覧 ---- */
 export function Axes() {
@@ -12,13 +12,12 @@ export function Axes() {
   if (!axes || !items) return null
   return (
     <>
-      <Eyebrow>LINER NOTES　/　{WORDS.axis}</Eyebrow>
       <Title>自分の基準</Title>
       {axes.length ? axes.slice().reverse().map(a => {
         const src = a.ids.map(id => items.find(x => x.id === id)).filter(Boolean).map(x => x!.year + '年 ' + titleOf(x!)).join('　×　')
         return (
           <Tap key={a.id} className="paper card mt-3 block w-full px-5 py-5 text-left cursor-pointer" onClick={() => go({ name: 'axis', id: a.id })}>
-            <span className="pre block font-serif text-[1.25rem] font-bold leading-relaxed">{lastOf(a).body}</span>
+            <span className="pre block font-serif text-[1.25rem] font-semibold leading-relaxed">{lastOf(a).body}</span>
             {a.next ? <span className="mt-2 block text-[0.9375rem]">次にやるなら：{a.next}</span> : null}
             <span className="t-cap mt-2 block">{src || '元の経験は消されています'}{a.versions.length > 1 ? '　/　' + a.versions.length + ' 版' : ''}</span>
           </Tap>
@@ -55,9 +54,8 @@ export function AxisPage({ id }: { id: number }) {
   return (
     <>
       <BackBtn onClick={() => go({ name: 'axes' })} label={WORDS.axis + 'の一覧へ'} /><div className="pt-14" />
-      <Eyebrow>LINER NOTES　/　{a.versions.length} 版</Eyebrow>
       <div className="card mt-3 px-6 py-7">
-        <p className="words pre font-serif text-[1.5rem] font-bold leading-relaxed">{z.body}</p>
+        <p className="words pre font-serif text-[1.5rem] font-semibold leading-relaxed">{z.body}</p>
         <p className="t-cap mt-3">{z.date}　{z.kind}</p>
       </div>
       <label className="field">次にやるなら（任意）
@@ -69,7 +67,7 @@ export function AxisPage({ id }: { id: number }) {
       {src.length ? src.map(x => <Row key={x.id} lead={<Jacket dec={decadeOf(x.year)} className="w-12 flex-none" sizes="48px" />} title={titleOf(x)} sub={metaOf(x, st.birth)} onClick={() => go({ name: 'detail', id: x.id })} />) : <Sub>元の経験は消されています。</Sub>}
       {src.length === 2 ? <Btn kind="quiet" onClick={() => go({ name: 'compare', ids: a.ids.slice() })}>２つを並べて読み直す</Btn> : null}
       <details id="revise" className="card mt-4 px-4 py-1" open={fromTalk}>
-        <summary className="flex min-h-[54px] items-center justify-between font-bold">言葉を直す<span aria-hidden="true" className="text-muted">＋</span></summary>
+        <summary className="flex min-h-[54px] items-center justify-between font-semibold">言葉を直す<span aria-hidden="true" className="text-muted">＋</span></summary>
         <label className="field !mt-1">きっかけ
           <select id="kind" className="input" value={kind} onChange={e => setKind(e.target.value)}>{KINDS.map(k => <option key={k}>{k}</option>)}</select>
         </label>

@@ -63,7 +63,7 @@ export function ScaleCompare({ a, b }: { a: Item; b: Item }) {
       {SCALES.filter(sc => a.scales?.[sc.key] !== undefined || b.scales?.[sc.key] !== undefined).map(sc => (
         <div key={sc.key} className="grid min-h-[44px] grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-edge last:border-0">
           <span className="justify-self-start"><Dots v={a.scales?.[sc.key]} /></span>
-          <span className="t-cap text-center !font-bold">{sc.label}</span>
+          <span className="t-cap text-center !font-semibold">{sc.label}</span>
           <span className="justify-self-end"><Dots v={b.scales?.[sc.key]} /></span>
         </div>
       ))}
@@ -137,7 +137,7 @@ export function KindCompare({ a, b }: { a: Item; b: Item }) {
     <div className="card mt-3 px-5 py-2">
       {rows.map(k => (
         <div key={k.key} className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-3 py-2">
-          <span>{a.aspects?.[k.key]?.join('・') ?? '—'}</span><span className="t-cap !font-bold">{k.label}</span><span className="text-right">{b.aspects?.[k.key]?.join('・') ?? '—'}</span>
+          <span>{a.aspects?.[k.key]?.join('・') ?? '—'}</span><span className="t-cap !font-semibold">{k.label}</span><span className="text-right">{b.aspects?.[k.key]?.join('・') ?? '—'}</span>
         </div>
       ))}
     </div>

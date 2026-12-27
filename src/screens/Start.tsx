@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { CUE, VERSION, WORDS } from '../config'
+import { CUE, WORDS } from '../config'
 import { setKV } from '../db'
 import { useNav } from '../nav'
-import { Btn, Eyebrow, Jacket, Sub } from '../ui'
+import { Btn, Jacket, Sub } from '../ui'
 import { InstallHint } from './Settings'
 
 export default function Start() {
@@ -17,7 +17,6 @@ export default function Start() {
   }
   return (
     <>
-      <Eyebrow>LIFETAPE　/　{VERSION}</Eyebrow>
       <div className="relative mx-auto mt-6 mb-9 h-[62vw] max-h-[300px] w-[86%]">
         {[1970, 1990, 1980].map((dec, i) => (
           <motion.div key={dec} className="absolute top-0 h-full aspect-square" style={{ left: ['0%', '34%', '14%'][i], zIndex: i }}

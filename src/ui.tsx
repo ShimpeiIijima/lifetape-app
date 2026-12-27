@@ -16,7 +16,6 @@ export function Btn({ kind = 'primary', className = '', ...p }: BtnProps) {
 export function Tap(p: HTMLMotionProps<'button'>) {
   return <motion.button type="button" {...tap} {...p} />
 }
-export const Eyebrow = ({ children }: { children: ReactNode }) => <div className="t-eyebrow">{children}</div>
 export const Title = ({ children }: { children: ReactNode }) => <h1 className="t-title mt-1 mb-3">{children}</h1>
 export const Head = ({ children }: { children: ReactNode }) => <h2 className="t-head mt-8 mb-2">{children}</h2>
 export const Sub = ({ children }: { children: ReactNode }) => <p className="t-sub my-2 pre">{children}</p>
@@ -41,7 +40,7 @@ export function Row({ lead, title, sub, onClick, trail = '›', pressed, label }
       className="card mt-2.5 flex w-full items-center gap-3.5 px-4 py-3 text-left min-h-[68px] cursor-pointer">
       {lead}
       <span className="min-w-0 flex-1">
-        <span className="block font-bold leading-snug">{title}</span>
+        <span className="block font-semibold leading-snug">{title}</span>
         {sub ? <span className="t-cap block mt-0.5">{sub}</span> : null}
       </span>
       <span aria-hidden="true" className="text-muted text-xl">{trail}</span>

@@ -25,8 +25,10 @@ export function Intro() {
   }
   const choose = (n: number) => { if (busy.current) return; busy.current = true; setHot(n); setTimeout(() => { busy.current = false; setHot(null); pick(n) }, 320) }
   const on = (n: number) => (hot ?? saved[q.key]) === n
+  const real = q.options.map((o, n) => [o, n] as [string, number])
+  const opts: [string, number][] = real.length === 2 ? [real[0], [NEUTRAL, -1], real[1]] : [...real, [NEUTRAL, -1]]
   return (
-    <div className="intro">
+    <div className="intro" style={{ '--h': 35 + i * 30 } as React.CSSProperties}>
       <header>
         {i > 0 ? <button type="button" className="nav" onClick={() => setAt(i - 1)} aria-label="前の問いへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button> : <span className="nav" />}
         <div className="bar" role="img" aria-label={(i + 1) + ' / ' + QUESTIONS.length}><i style={{ width: ((i + 1) / QUESTIONS.length) * 100 + '%' }} /></div>
@@ -35,10 +37,10 @@ export function Intro() {
       <motion.section key={q.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
         <p className="count">{i + 1} / {QUESTIONS.length}</p>
         <h1>{q.ask ? q.ask : 'どちらが近いですか。'}</h1>
-        <div className="opts" data-n={q.options.length} role="group" aria-label={q.ask ?? 'どちらが近いですか'}>
-          {q.options.map((o, n) => <button key={o} type="button" className="opt" aria-pressed={on(n)} onClick={() => choose(n)}>{o}</button>)}
+        {/* 「どちらとも言えない」も同じ大きさの選択肢。二択の問いでは真ん中に置く */}
+        <div className="opts" data-n={opts.length} role="group" aria-label={q.ask ?? 'どちらが近いですか'}>
+          {opts.map(([o, n]) => <button key={n} type="button" className={'opt' + (n < 0 ? ' mid' : '')} aria-pressed={on(n)} onClick={() => choose(n)}>{o}</button>)}
         </div>
-        <button type="button" className="neutral" aria-pressed={on(-1)} onClick={() => choose(-1)}>{NEUTRAL}</button>
       </motion.section>
     </div>
   )

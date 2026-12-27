@@ -5,7 +5,7 @@ import { SpotifyPlayer } from '../cue/music'
 import { useSettings } from '../db'
 import { newRecord } from '../lib'
 import { useNav } from '../nav'
-import { BackBtn, Btn, Eyebrow, Head, Sub, Tap, Title } from '../ui'
+import { BackBtn, Btn, Head, Sub, Tap, Title } from '../ui'
 
 const periods = () => {
   const ys = SONGS.map(s => s[0]), out: number[] = []
@@ -27,7 +27,6 @@ export default function CueMusic() {
     <>
       <BackBtn onClick={back} label="戻る" />
       <div className="pt-14" />
-      <Eyebrow>MUSIC　/　音楽から思い出す</Eyebrow>
       <Title>あの頃、流れていた音楽</Title>
       <Sub>年代を選んで、気になるものを聴いてみてください。何か思い出したら、それを書き留めます。</Sub>
       <div className="-mx-[22px] my-3 flex gap-2 overflow-x-auto px-[22px] pb-1 [scrollbar-width:none]" role="group" aria-label="年代">
@@ -42,7 +41,7 @@ export default function CueMusic() {
         <Tap key={s.i} className="card track mt-2.5 flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left cursor-pointer" aria-pressed={playing === s.i} onClick={() => setPlaying(s.i)}>
           <span aria-hidden="true" className="h-10 w-1.5 rounded-full" style={{ background: toneOf(decadeOf(s.year)) }} />
           <span className="min-w-0 flex-1">
-            <span className="block font-bold leading-snug">{s.title}</span>
+            <span className="block font-semibold leading-snug">{s.title}</span>
             <span className="t-cap block">{s.year}年　{s.artist}{s.sid ? '' : '　（音なし）'}</span>
           </span>
           <span aria-hidden="true" className="text-muted">{playing === s.i ? '♪' : '▷'}</span>
