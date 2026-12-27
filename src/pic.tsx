@@ -10,9 +10,9 @@ import arm from './assets/arm.png?w=128&format=webp;png&as=picture'
 
 export const PHOTO = { base, record, arm }
 /* 2010年代の表紙は未着。届くまで2000年代の絵を拡大して代用する。1970年代より前は1970年代の絵を使う。 */
-const COVERS: Record<number, { pic: PictureData; zoom?: string }> = {
+const COVERS: Record<number, { pic: PictureData; zoom?: string; standin?: boolean }> = {
   1970: { pic: c1970 }, 1980: { pic: c1980 }, 1990: { pic: c1990 }, 2000: { pic: c2000 },
-  2010: { pic: c2000, zoom: 'scale(1.45) translate(-8%,-12%)' }, 2020: { pic: c2020 },
+  2010: { pic: c2000, zoom: 'scale(1.45) translate(-8%,-12%)', standin: true }, 2020: { pic: c2020 },
 }
 export const coverOf = (dec: number) => COVERS[Math.min(2020, Math.max(1970, dec))] ?? COVERS[1970]
 

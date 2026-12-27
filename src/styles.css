@@ -27,8 +27,8 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #f1efea; --bg2: #e3e0da; --fg: #16150f; --muted: #6b675f; --card: #ffffffd9; --edge: #1c1a1414;
-  --field: #fff; --btn: #16150f; --btnfg: #fff; --good: #1f6b5c; --hard: #a23a22; --glass: #f6f4efb8; --tone: #e5407a;
+  --bg: #ffffff; --bg2: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73; --card: #ffffff; --edge: #e5e5ea;
+  --field: #f5f5f7; --btn: #1d1d1f; --btnfg: #fff; --good: #1f6b5c; --hard: #a23a22; --glass: #ffffffcc; --tone: #C7306F;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -51,9 +51,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .page {
   position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; -webkit-overflow-scrolling: touch; scroll-padding-bottom: 190px;
   padding: max(env(safe-area-inset-top), 20px) 22px calc(env(safe-area-inset-bottom) + 112px);
-  background:
-    radial-gradient(120% 60% at 50% -10%, color-mix(in oklab, var(--tone) 26%, transparent), transparent 70%),
-    var(--bg);
+  background: var(--bg);
 }
 .page[data-pick] { padding-bottom: calc(env(safe-area-inset-bottom) + 190px); }
 .page[data-bare] { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); }
@@ -205,3 +203,53 @@ details > summary::-webkit-details-marker { display: none; }
 .dots { display: inline-flex; gap: 2px; }
 .dots i { font-style: normal; font-size: 1.0625rem; line-height: 1; color: color-mix(in oklab, var(--fg) 16%, transparent); }
 .dots i[data-on] { color: #e0a01a; }
+
+/* ---- 決まった見た目（真平 12/27 19:44、寸法は design/mockups/36-decade-list-sample/SPEC.md） ---- */
+/* 見返す：上に年代のアルバム。選ぶと下にその年代の経験が並ぶ */
+.decbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
+.decbar .alb { display: block; text-align: left; cursor: pointer; }
+.decbar .cover { position: relative; display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #f0f0f2; transition: box-shadow .2s; }
+.decbar .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.decbar .alb i { display: block; height: 5px; border-radius: 3px; background: var(--tone); margin-top: 10px; }
+.decbar .alb b { display: block; margin-top: 8px; font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
+.decbar .alb .n { display: block; font-size: 0.75rem; color: var(--muted); }
+.decbar .alb[aria-selected=true] .cover { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); }
+.decbar .alb[aria-selected=true] b { font-weight: 700; }
+.dechead { display: flex; align-items: center; gap: 10px; margin: 30px 0 4px; font-size: 1.125rem; font-weight: 700; }
+.dechead i { width: 12px; height: 12px; border-radius: 50%; background: var(--tone); }
+.expcard .frame { aspect-ratio: 4 / 3; border-bottom: 0; box-shadow: none; background: var(--field); }
+.expcard .year { position: static; display: block; margin-top: 10px; padding: 0; background: none; box-shadow: none; color: var(--tone); font-size: 0.8125rem; font-weight: 700; }
+.expcard .ttl { font-size: 1.0625rem; font-weight: 700; }
+.expcard .textcard { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 20px 22px; background: var(--tone); color: #fff; font-weight: 700; font-size: clamp(1.125rem, 2.1vw, 1.75rem); line-height: 1.3; overflow: hidden; }
+.addcard { aspect-ratio: 4 / 3; align-self: start; border: 2px dashed #d2d2d7; border-radius: 16px; color: var(--muted); font-weight: 700; font-size: var(--text-sub); cursor: pointer; }
+.addcard:hover { border-color: var(--fg); color: var(--fg); }
+/* 経験を開いた時：本人の写真のジャケット。左の帯が年代の色 */
+.jacket.mine { border-radius: 6px; box-shadow: 0 10px 26px rgb(0 0 0 / .2); background: var(--tone); }
+.jacket.mine img, .jacket.mine .plain { left: 20%; width: 80%; }
+.jacket.mine .obi { width: 20%; background: var(--tone); color: #fff; box-shadow: none; justify-content: center; }
+.jacket.mine .obi i { display: none; }
+.jacket.mine .obi b { font-family: var(--font-sans); font-size: 40cqw; margin-top: 0; }
+.jacket .plain { position: absolute; inset: 0; background: color-mix(in oklab, var(--tone) 82%, #fff); }
+.yearline { display: block; color: var(--tone); font-size: 0.875rem; font-weight: 700; }
+.tabbar .addbtn { display: none; }
+.chip:disabled { opacity: .4; cursor: default; }
+@media (min-width: 900px) {
+  .page { left: 216px; padding: 30px 48px 72px; }
+  .page > * { max-width: 1120px; }
+  .tabbar { left: 0; top: 0; bottom: 0; width: 216px; padding: 28px 16px 24px; border-radius: 0; background: var(--bg2); border: 0; border-right: 1px solid var(--edge); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tabbar button { min-height: 44px; border-radius: 10px; font-size: 0.9375rem; }
+  .tabbar .pill { border-radius: 10px; background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+  .tabbar button[aria-current=page] { font-weight: 700; color: var(--fg); }
+  .tabbar .addbtn { display: flex; margin-top: auto; min-height: 48px; border-radius: 14px; background: var(--btn); color: var(--btnfg); font-weight: 700; justify-content: center; text-align: center; }
+  .pickbar { left: calc(216px + (100% - 216px) / 2); }
+  .backbtn { left: 48px; }
+  .decbar { grid-template-columns: repeat(max(6, var(--n, 6)), minmax(0, 1fr)); gap: 20px; }
+  .expgrid { gap: 20px !important; }
+}
+@media (min-width: 1100px) {
+  .detail { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 44px; align-items: start; padding-top: 48px; }
+  .detail-deck { position: sticky; top: 0; }
+  .detail-deck .deck { margin: 0; max-width: none; border-radius: 28px; background: #ededeb; -webkit-mask-image: none; mask-image: none; }
+  .detail-head { margin-top: 0 !important; flex-direction: column; align-items: flex-start !important; }
+  .detail-body .t-title { font-size: 2.375rem; line-height: 1.25; }
+}

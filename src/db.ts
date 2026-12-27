@@ -15,6 +15,8 @@ export interface Item {
   feelings?: string[]
   /** 指標ごとの値。1〜5、0 は「当てはまらない」、無ければ未回答 */
   scales?: Record<string, number>
+  /** 2ページ目の「種類」。指標の key ごとに、選んだ選択肢の言葉 */
+  aspects?: Record<string, string[]>
   created: string
   updated?: string
 }
@@ -35,6 +37,7 @@ export interface Draft {
   hard: string
   feelings: string[]
   scales: Record<string, number>
+  aspects?: Record<string, string[]>
   photoIds: number[]
   open: boolean
   focus?: 'good' | 'hard'
@@ -82,7 +85,7 @@ export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): D
 })
 export const draftOf = (x: Item, photoIds: number[], focus?: Draft['focus']): Draft => ({
   id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
-  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, photoIds, open: true, focus,
+  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, aspects: { ...(x.aspects ?? {}) }, photoIds, open: true, focus,
 })
 
 /* ---- 控え（書き出しと読み込み）。写真も含める ---- */

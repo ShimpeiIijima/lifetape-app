@@ -32,6 +32,17 @@ export const SCALES: { key: string; label: string; low: string; high: string }[]
   { key: 'result', label: '成果', low: 'うまくいかなかった', high: 'うまくいった' },
   { key: 'overall', label: '総合（やってよかったか）', low: '二度とやりたくない', high: 'またやりたい' },
 ]
+/* 指標の2ページ目：★にしない「種類」。飛ばせて、後からでも付けられる（真平 12/27、言葉はまだ変わりうる）。
+   「中身」「使った力」「大事にしていたこと」は、試すとほぼ全部に当てはまり抽象的になるため作らない（真平 12/27）。
+   ここを書き換えるだけで、入力・詳細・比べる画面に反映される。multi: true にすると複数選べる。
+   key は保存に使うので後から変えない。選択肢は言葉そのものを保存するので、言い回しを変えると過去の記録には古い言葉が残る。 */
+export const ASPECTS: { key: string; label: string; options: string[]; multi?: boolean; free?: boolean; max?: number; hint?: string }[] = [
+  { key: 'trigger', label: 'きっかけ', options: ['自分で選んだ', '頼まれた、任された', '自分の意思と関係なく起きた'], multi: true },
+  { key: 'people', label: '人', options: ['一人で', '少人数で', '大勢で'] },
+  /* free: 本人が自分の言葉で札を足す。書いた札は残り、次の経験からは候補に出てタップで選べる。アプリからは言葉を薦めない（真平 12/27 19:49） */
+  { key: 'worked', label: '効いたこと', options: [], free: true, multi: true, max: 3, hint: 'この経験で効いた力ややり方を、自分の言葉で短く。３つまで。一度書いた言葉は、次からタップで選べます。' },
+]
+
 export const KINDS = ['見直し', '人に話した後']
 
 /* 思い出すきっかけ。'music' は音楽の一覧と試聴を出す。'none' にすると音楽の画面と入力欄がすべて消える。
@@ -40,12 +51,12 @@ export const CUE: 'music' | 'none' = 'music'
 
 /* 年代ごとの帯の色（表紙の写真に合わせたもの） */
 export const DECADES: Record<number, { tone: string; ink: string }> = {
-  1970: { tone: '#b4532a', ink: '#fff' },
-  1980: { tone: '#e5407a', ink: '#fff' },
-  1990: { tone: '#d92b2b', ink: '#fff' },
-  2000: { tone: '#2d5f73', ink: '#fff' },
-  2010: { tone: '#7d8f7a', ink: '#fff' },
-  2020: { tone: '#c2410c', ink: '#fff' },
+  1970: { tone: '#8B5A2B', ink: '#fff' },
+  1980: { tone: '#C7306F', ink: '#fff' },
+  1990: { tone: '#C9302C', ink: '#fff' },
+  2000: { tone: '#16807F', ink: '#fff' },
+  2010: { tone: '#2E8540', ink: '#fff' },
+  2020: { tone: '#B85800', ink: '#fff' },
 }
 export const decadeOf = (y: number) => Math.floor(y / 10) * 10
 export const toneOf = (dec: number) => (DECADES[Math.min(2020, Math.max(1970, dec))] ?? DECADES[1970]).tone

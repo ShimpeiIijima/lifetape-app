@@ -1,5 +1,7 @@
 /* 経験を評価する指標の部品：入力（★5つのタップ）と、表示（★の並び）。合計や診断は出さない。 */
-import { SCALES } from './config'
+import { ASPECTS, SCALES } from './config'
+import { useState } from 'react'
+import { useItems } from './db'
 import type { Item } from './db'
 
 export function ScaleInput({ value, onChange }: { value: Record<string, number>; onChange: (v: Record<string, number>) => void }) {
@@ -63,6 +65,79 @@ export function ScaleCompare({ a, b }: { a: Item; b: Item }) {
           <span className="justify-self-start"><Dots v={a.scales?.[sc.key]} /></span>
           <span className="t-cap text-center !font-bold">{sc.label}</span>
           <span className="justify-self-end"><Dots v={b.scales?.[sc.key]} /></span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/* ---- 2ページ目：★にしない「種類」。項目は config.ts の ASPECTS ---- */
+export function KindInput({ value, onChange }: { value: Record<string, string[]>; onChange: (v: Record<string, string[]>) => void }) {
+  const items = useItems()
+  const [text, setText] = useState<Record<string, string>>({})
+  if (!ASPECTS.length) return null
+  const put = (key: string, next: string[]) => {
+    const all = { ...value, [key]: next }
+    if (!next.length) delete all[key]
+    onChange(all)
+  }
+  return (
+    <div className="kinds mt-6">
+      <b className="block">２ページ目　どんな経験だったか</b>
+      <small className="t-cap block">★では表せない部分です。飛ばして、後から付けても構いません。</small>
+      {ASPECTS.map(a => {
+        const cur = value[a.key] ?? [], full = !!a.max && cur.length >= a.max
+        /* 自分で足す項目の候補：これまでの経験に付けた札（よく使った順）と、いま付けている札 */
+        const count = new Map<string, number>()
+        if (a.free) for (const x of items ?? []) for (const o of x.aspects?.[a.key] ?? []) count.set(o, (count.get(o) ?? 0) + 1)
+        const options = a.free ? [...new Set([...cur, ...[...count.keys()].sort((p, q) => count.get(q)! - count.get(p)!)])] : a.options
+        const toggle = (o: string) => put(a.key, cur.includes(o) ? cur.filter(c => c !== o) : a.multi ? (full ? cur : [...cur, o]) : [o])
+        const add = () => {
+          const t = (text[a.key] ?? '').trim().slice(0, 24)
+          if (!t || full) return
+          if (!cur.includes(t)) put(a.key, [...cur, t])
+          setText({ ...text, [a.key]: '' })
+        }
+        return (
+          <div key={a.key} className="card mt-3 px-4 py-3" role="group" aria-label={a.label}>
+            <b>{a.label}</b>
+            {a.hint ? <small className="t-cap block">{a.hint}</small> : null}
+            {options.length ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {options.map(o => <button key={o} type="button" className="chip" aria-pressed={cur.includes(o)} disabled={full && !cur.includes(o)} onClick={() => toggle(o)}>{o}</button>)}
+              </div>
+            ) : null}
+            {a.free ? (
+              <div className="mt-2 flex gap-2">
+                <input className="input !mt-0 flex-1" id={'tag-' + a.key} aria-label={a.label + 'を自分の言葉で足す'} placeholder={full ? '３つ付いています' : '自分の言葉で短く'} maxLength={24} disabled={full}
+                  value={text[a.key] ?? ''} onChange={e => setText({ ...text, [a.key]: e.target.value })}
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
+                <button type="button" className="chip" disabled={full || !(text[a.key] ?? '').trim()} onClick={add}>足す</button>
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+export function KindView({ x }: { x: Item }) {
+  const rows = ASPECTS.filter(a => x.aspects?.[a.key]?.length)
+  if (!rows.length) return null
+  return (
+    <div className="card mt-3 px-5 py-2">
+      {rows.map(a => <div key={a.key} className="flex items-baseline justify-between gap-4 py-2"><span className="font-semibold">{a.label}</span><span className="text-right">{x.aspects![a.key].join('・')}</span></div>)}
+    </div>
+  )
+}
+export function KindCompare({ a, b }: { a: Item; b: Item }) {
+  const rows = ASPECTS.filter(k => a.aspects?.[k.key]?.length || b.aspects?.[k.key]?.length)
+  if (!rows.length) return null
+  return (
+    <div className="card mt-3 px-5 py-2">
+      {rows.map(k => (
+        <div key={k.key} className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-3 py-2">
+          <span>{a.aspects?.[k.key]?.join('・') ?? '—'}</span><span className="t-cap !font-bold">{k.label}</span><span className="text-right">{b.aspects?.[k.key]?.join('・') ?? '—'}</span>
         </div>
       ))}
     </div>

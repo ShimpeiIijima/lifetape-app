@@ -1,3 +1,4 @@
+import { newRecord } from './lib'
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react'
 import { CUE } from './config'
 import { useSettings } from './db'
@@ -79,6 +80,7 @@ function Shell() {
               </Tap>
             )
           })}
+          <button type="button" className="addbtn" onClick={() => newRecord(go, 'exp')}>＋ 経験を足す</button>
         </nav>
       )}
     </div>

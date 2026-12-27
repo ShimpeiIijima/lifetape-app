@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CUE, FEELINGS, FIELDS, WORDS } from '../config'
 import { db, delKV, DRAFT, setKV, today, useDraft, useSettings, type Draft } from '../db'
 import { PhotoPicker } from '../photos'
-import { ScaleInput } from '../Scales'
+import { KindInput, ScaleInput } from '../Scales'
 import { trackId } from '../cue/music'
 import { ageText } from '../lib'
 import { useNav } from '../nav'
@@ -54,7 +54,7 @@ function Form({ init }: { init: Draft }) {
     if (music && f.entry === 'cue' && !f.song.title.trim()) return need('stitle', '音楽の題名を入れてください')
     if (f.link && !sid) return need('slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください')
     const data = {
-      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales,
+      year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {},
       song: { title: f.song.title.trim(), artist: f.song.artist.trim(), sid: sid || '' },
     }
     try {
@@ -132,8 +132,9 @@ function Form({ init }: { init: Draft }) {
           )
         })}
       </div>
-      <div className="field">この経験をふり返ると<small>★をタップ。★が多いほど、よかった・楽だった向きです。分からないものは空のままで構いません。</small></div>
+      <div className="field">１ページ目　この経験をふり返ると<small>★をタップ。★が多いほど、よかった・楽だった向きです。分からないものは空のままで構いません。</small></div>
       <ScaleInput value={f.scales ?? {}} onChange={scales => set({ scales })} />
+      <KindInput value={f.aspects ?? {}} onChange={aspects => set({ aspects })} />
       {f.entry === 'exp' ? songPart : null}
       <div className="field">分野</div>
       <Chips items={FIELDS} value={f.field ?? -1} onChange={i => set({ field: f.field === i ? null : i })} label="分野" />

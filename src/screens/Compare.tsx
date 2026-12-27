@@ -6,7 +6,7 @@ import { useNav } from '../nav'
 import { BackBtn, Btn, Eyebrow, Head, Jacket, Sub, Tap, Title } from '../ui'
 import { Thumb, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
-import { ScaleCompare } from '../Scales'
+import { KindCompare, ScaleCompare } from '../Scales'
 
 /* ---- 比べる２つを、全部の年代の経験から選ぶ ---- */
 export function Choose() {
@@ -87,6 +87,7 @@ export function Compare({ ids }: { ids: number[] }) {
         {top(a)}{top(b)}
         {pics(a)}{pics(b)}
         <ScaleCompare a={a} b={b} />
+        <KindCompare a={a} b={b} />
         <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-good">{WORDS.good}</div>{cell(a, 'good')}{cell(b, 'good')}
         <div className="col-span-2 mt-2 text-[0.8125rem] font-bold text-hard">{WORDS.hard}</div>{cell(a, 'hard')}{cell(b, 'hard')}
         <Btn kind="quiet" onClick={() => editRecord(go, a.id, 'good')}>左を書き足す</Btn>

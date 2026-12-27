@@ -2,12 +2,15 @@
    音は出さず、動きは音楽と同期しない（Spotifyの決まりに合わせている）。 */
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { toneOf } from './config'
+import type { Photo } from './db'
+import { Thumb } from './photos'
 import { coverOf, PHOTO, Pic } from './pic'
 
 const ARM_REST = 0, ARM_OUT = 17, ARM_IN = 33
 
-/** dec: 載せる年代。position: 針の位置（0=外周〜1=内周、null=盤だけ載せて針は上げたまま）。drop: 盤が降りてくる動きを見せる */
-export function Deck({ dec, position, drop }: { dec: number | null; position: number | null; drop?: boolean }) {
+/** photo: 盤のラベルにする本人の写真（null なら年代の色、渡さなければ年代の表紙）。dec: 載せる年代。position: 針の位置（0=外周〜1=内周、null=盤だけ載せて針は上げたまま）。drop: 盤が降りてくる動きを見せる */
+export function Deck({ dec, position, drop, photo }: { dec: number | null; position: number | null; drop?: boolean; photo?: Photo | null }) {
   const calm = useReducedMotion()
   const [down, setDown] = useState(false)
   const playing = dec !== null && position !== null
@@ -30,7 +33,7 @@ export function Deck({ dec, position, drop }: { dec: number | null; position: nu
             transition={{ type: 'spring', stiffness: 120, damping: 17, delay: 0.25 }}>
             <div className="spin">
               <Pic data={PHOTO.record} sizes="(min-width: 480px) 320px, 67vw" eager />
-              <div className="label"><Pic data={cv.pic} sizes="120px" eager /></div>
+              <div className="label" style={{ background: toneOf(dec!) }}>{photo ? <Thumb photo={photo} /> : photo === null ? null : <Pic data={cv.pic} sizes="120px" eager />}</div>
             </div>
           </motion.div>
         ) : null}
