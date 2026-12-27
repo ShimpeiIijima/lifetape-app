@@ -6,6 +6,7 @@ export type Route =
   | { name: 'disc'; dec: number }
   | { name: 'detail'; id: number }
   | { name: 'axis'; id: number; talk?: boolean }
+  | { name: 'axisnew'; id: number }
   | { name: 'compare'; ids: number[] }
   | { name: 'share'; kind: 'axis'; id: number }
   | { name: 'share'; kind: 'pair'; ids: number[] }

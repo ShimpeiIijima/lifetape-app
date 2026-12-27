@@ -93,6 +93,10 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .seg { display: flex; padding: 4px; border-radius: 15px; background: color-mix(in oklab, var(--fg) 9%, transparent); position: relative; }
 .seg button { position: relative; flex: 1; min-height: 44px; border-radius: 11px; font-weight: 600; font-size: var(--text-sub); color: var(--muted); cursor: pointer; }
 .seg button[aria-selected=true] { color: var(--fg); }
+.seg button[aria-checked=true] { color: var(--fg); background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
+.sidemark { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.sidemark[data-side=care] { color: var(--hard); }
+.sidemark[data-side=keep] { color: var(--good); }
 .seg .thumb { position: absolute; inset: 0; border-radius: 11px; background: var(--field); box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
 
 /* ---- ジャケット（年代のアルバム） ---- */

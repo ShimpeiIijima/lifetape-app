@@ -89,7 +89,13 @@ try {
   await p.locator('#revise summary').tap(); await p.fill('#body', '自分で決めて、人と一緒に作っている時に力が出る。'); await tap('前の言葉も残して直す')
   await p.waitForSelector('text=言葉の変化')
   await tap('人に話してみる'); await p.waitForSelector('#sheet'); await shot('11-share')
+  // 気をつけたいこと：1つの経験から残す。置き場所は本人が押して選び、後から移せる
+  await p.getByRole('navigation').getByRole('button', { name: '経験' }).tap(); await p.locator('.item .open').first().tap(); await tap('この経験から、自分の基準を残す'); await p.waitForSelector('#word')
+  await p.fill('#word', '一人で抱えこむと続かない。'); await p.getByRole('radio', { name: '気をつけたいこと' }).tap(); await shot('11b-axisnew'); await tap('自分の基準として残す'); await p.waitForSelector('.words')
+  assert.equal(await p.getByRole('radio', { name: '気をつけたいこと' }).getAttribute('aria-checked'), 'true'); await shot('11c-axis-care')
+  await p.getByRole('radio', { name: '大事にしたいこと' }).tap(); await p.waitForTimeout(200); await p.getByRole('radio', { name: '気をつけたいこと' }).tap(); await p.waitForTimeout(200)
   await p.getByRole('navigation').getByRole('button', { name: '基準' }).tap(); await p.waitForSelector('.paper'); await shot('12-axes')
+  assert.equal(await p.locator('section[data-side=keep] .paper').count(), 1); assert.equal(await p.locator('section[data-side=care] .paper').count(), 1)
   await p.getByRole('navigation').getByRole('button', { name: '設定' }).tap(); await p.waitForSelector('text=控え'); await shot('13-settings')
   const [dl] = await Promise.all([p.waitForEvent('download'), tap('記録の控えを書き出す')])
   const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.photos.length, 2); assert(data.photos[0].blob.startsWith('data:image/')); assert.equal(data.axes[0].versions.length, 2)
