@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
 import { canPlay } from '../cue/music'
 import { SongShelf } from '../SongShelf'
-import { dateLabel, setKV, today, useDraft, useIntro, useItems, useSettings, type Item, type Song } from '../db'
+import { dateLabel, setKV, today, useAxes, useDraft, useIntro, useItems, useSettings, type Item, type Song } from '../db'
 import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, songGroups, titleOf } from '../lib'
 import { usePhotoIndex } from '../photos'
 import { Tape } from '../Cassette'
@@ -59,7 +59,7 @@ function Today({ song, songs, holder, open, setOpen, another, photos }: { song: 
 
 export default function Home() {
   const { go } = useNav()
-  const items = useItems(), dr = useDraft(), intro = useIntro(), st = useSettings(), photos = usePhotoIndex()
+  const items = useItems(), dr = useDraft(), intro = useIntro(), st = useSettings(), photos = usePhotoIndex(), axes = useAxes()
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false), [busy, setBusy] = useState(false), [play, setPlay] = useState(false)
   const [chosen, setChosen] = useState<string | null>(() => readToday())
@@ -93,7 +93,7 @@ export default function Home() {
 
   const add = dr.draft
     ? <TCard key="add" kind="add" onClick={() => go({ name: 'record' })} top={<span className="plus">＋</span>} cap="書きかけ" name="続きを書く" note="書きかけの記録があります" />
-    : <TCard key="add" kind="add" onClick={() => (matchMedia('(min-width: 900px)').matches ? input.current?.click() : newRecord(go, 'exp'))} top={<span className="plus">＋</span>} cap="新しく" name={busy ? '読み込んでいます…' : '経験を足す'} note="写真を置く・選ぶ・貼り付ける" />
+    : <TCard key="add" kind="add" onClick={() => newRecord(go, 'exp')} top={<span className="plus">＋</span>} cap="新しく" name={busy ? '読み込んでいます…' : '経験を足す'} note="写真を置く・選ぶ・貼り付ける" />
   const ten = left ? <TCard key="ten" kind="ten" onClick={() => go({ name: 'intro' })} top={<span className="big">10</span>} cap={left < QUESTIONS.length ? 'あと ' + left + ' 問' : 'タップで答える'} name="最初の10問" note={left < QUESTIONS.length ? '続きから答える' : 'いまの自分を確かめる'} /> : null
   const first = [add, ten].filter(Boolean)
   /* 空いた分だけ、経験のある年代のテープを新しく足した順に並べる */
@@ -112,6 +112,15 @@ export default function Home() {
           </span>
         </section>
       ) : null}
+      {/* 次の一歩：いまの状態に合わせて1行とボタン1つ。棚の形は変えない */}
+      {dr.draft || due ? null : (() => {
+        const n = items.length, a = axes?.length ?? 0
+        const [text, label, act] = n === 0 ? ['まず、経験を１つ足してみましょう。', '経験を足す', () => newRecord(go, 'exp')] as const
+          : n === 1 ? ['もう１つ足すと、２つを並べて比べられます。', '経験を足す', () => newRecord(go, 'exp')] as const
+          : a === 0 ? ['経験が ' + n + ' 件になりました。並べて、同じところと違うところを見られます。', '並べて比べる', () => go({ name: 'choose' })] as const
+          : ['自分の基準が ' + a + ' 件あります。読み返したり、ほかの経験も並べたりできます。', '自分の基準を読む', () => go({ name: 'axes' })] as const
+        return <div className="nextstep" role="note"><p>{text}</p><button type="button" className="pillbtn" onClick={act}>{label}</button></div>
+      })()}
       {pick ? <Today song={pick.song} songs={pick.xs} holder={pick.xs[0]} open={play} setOpen={setPlay} another={songs.length > 1 ? another : undefined} photos={photos} /> : null}
       {/* 曲をまだ1つも添えていない時は、同じ形のカードが「音楽から思い出す」の入口になる（真平 12/27 20:50） */}
       {!pick && CUE === 'music' ? (

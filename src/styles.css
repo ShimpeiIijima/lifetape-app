@@ -215,7 +215,10 @@ details > summary::-webkit-details-marker { display: none; }
 .decbar .alb b { display: block; margin-top: 8px; font-size: 0.9375rem; font-weight: 400; line-height: 1.3; }
 .decbar .alb .n { display: block; font-size: 0.75rem; color: var(--muted); }
 .decbar .castile { aspect-ratio: 4 / 3; transition: background .2s; }
-.decbar .castile .tape { width: 82%; opacity: .4; transition: opacity .2s; }
+.decbar .castile .tape { width: 82%; transition: opacity .2s; }
+/* 薄くするのは、まだ経験のない年代だけ。経験のある年代は押せると分かる濃さのまま。選んだ年代は枠で示す */
+.decbar .alb[data-empty] .castile .tape { opacity: .4; }
+.decbar .alb[aria-selected=true] .castile { box-shadow: inset 0 0 0 2px var(--fg); }
 .decbar .alb[aria-selected=true] .castile { background: #e8e8ed; }
 .decbar .alb[aria-selected=true] .castile .tape, .decbar .alb:hover .castile .tape { opacity: 1; }
 @media (prefers-color-scheme: dark) { .decbar .alb[aria-selected=true] .castile { background: #3a3a3c; } }
@@ -241,10 +244,14 @@ details > summary::-webkit-details-marker { display: none; }
 @media (min-width: 900px) {
   .page { left: 216px; padding: 30px 48px 72px; }
   .page > * { max-width: 1120px; }
+  /* 主なボタンは、どの画面でも同じ幅にそろえる（上の指定に負けて、ページ直下のボタンだけ横いっぱいになっていた） */
+  .page > .btn { max-width: 440px; }
   .tabbar { left: 0; top: 0; bottom: 0; width: 216px; padding: 28px 16px 24px; border-radius: 0; background: var(--bg2); border: 0; border-right: 1px solid var(--edge); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .tabbar button { min-height: 44px; border-radius: 10px; font-size: 0.9375rem; }
   .tabbar .pill { border-radius: 10px; background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
   .tabbar button[aria-current=page] { font-weight: 600; color: var(--fg); }
+  /* 窓が低い時（小さめのノートPCで拡大した時など）も、下の「設定」まで送れるようにする */
+  .tabbar { overflow-y: auto; overscroll-behavior: contain; }
   .tabbar .addbtn { display: flex; margin: 0 0 14px; min-height: 48px; border-radius: 14px; background: var(--btn); color: var(--btnfg); font-weight: 600; justify-content: center; text-align: center; }
   .pickbar { left: calc(216px + (100% - 216px) / 2); }
   .backbtn { left: 48px; }
@@ -362,6 +369,10 @@ b, strong { font-weight: 600; }
 .radar .exp { fill: color-mix(in oklab, #16807F 22%, transparent); stroke: #16807F; stroke-width: 2.5; stroke-linejoin: round; }
 .radar .expdot { fill: #16807F; }
 .radar .self { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; stroke-linejoin: round; }
+.radar .open { fill: none; }
+.radar .self.lone { fill: var(--fg); stroke: none; }
+.radar .exp.lone { fill: #16807F; stroke: none; }
+.radar .readnote { margin-bottom: 12px; font-size: 1.0625rem; line-height: 1.6; }
 .radar text { font-size: 12px; font-weight: 600; fill: var(--fg); }
 .radar .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 8px; font-size: 0.8125rem; color: var(--muted); }
 .radar .legend li { display: flex; align-items: center; gap: 8px; }
@@ -853,6 +864,24 @@ b, strong { font-weight: 600; }
 .songpicker .tags:empty + .songfind, .songpicker .tags:empty + .songform { margin-top: 0; }
 .songpicker .songform .tag.plain[disabled] { opacity: .45; cursor: default; }
 
+/* 暗い外観：年代の色（とくに黒い1980年代）が地の色に溶けないように、文字と点は明るい側へ寄せ、色の面には細い縁を付ける */
+@media (prefers-color-scheme: dark) {
+  .expcard .year { color: color-mix(in oklab, var(--tone) 45%, #fff); }
+  .dechead i { background: color-mix(in oklab, var(--tone) 55%, #fff); }
+  .expcard .textcard, .sq .textcard { background: color-mix(in oklab, var(--tone), #8a8a90 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+}
+/* 比較で選ぶ時：選ぶ前から、選べる印（空の丸）を出す */
+.choice .corner.empty { min-width: 36px; padding: 0; background: rgb(255 255 255 / .55); border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .28); }
+/* 設定のいちばん下：すべて消すボタンは、控えのボタンから離して置く */
+.dangerzone { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--edge); }
+
+.dangerzone .btn { width: auto; margin-left: 0; margin-right: 0; }
+/* ホームのいちばん上：いまの状態に合わせた、次の一歩の1行 */
+.nextstep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 4px 0 22px; }
+.nextstep p { font-size: 1.0625rem; line-height: 1.6; }
+.nextstep .pillbtn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--btn); color: var(--btnfg); font-size: 0.9375rem; }
+/* 10問を答え終えた後の1画面（10問と同じ型） */
+.intro .opt.go .arrow { flex: none; font-size: 1.5rem; line-height: 1; color: var(--muted); }
 /* ---- もう一度10問に答える：ホームのお知らせ、分析の「答えの変化」 ---- */
 .remind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 4px 0 20px; padding: 18px 22px; border-radius: 20px; background: var(--field); }
 .remind .txt { flex: 1 1 320px; min-width: 0; }
