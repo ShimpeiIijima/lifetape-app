@@ -78,6 +78,7 @@ try {
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('最初の10問'); await p.waitForSelector('text=3 / 10'); await settle()
   for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(700) }
   await p.waitForSelector('.answers'); await shot('14b-answers')
+  assert.deepEqual(JSON.parse(await p.locator('.radar').getAttribute('data-self')), { body_ease: 5, mind_ease: 4, speed: 4, cost_ease: 4, autonomy: 5, skill: 2, result: 2, overall: 4 })
   const intro = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('intro'); q.onsuccess = () => res(q.result.value) } }))
   assert.deepEqual(intro, { q1: 1, q2: -1, q3: 0, q4: 1, q5: 1, q6: 0, q7: 0, q8: 1, q9: 0, q10: 1 })
   // 音楽のタブ
@@ -89,7 +90,7 @@ try {
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail-deck'); await p.waitForTimeout(2600); await shot('pc-3a-detail-playing'); await p.waitForFunction(() => !document.querySelector('.detail-deck'), null, { timeout: 6000 }); await p.waitForTimeout(600); await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('#year'); await shot('pc-4-record')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home')
-  await tap('最初の10問の答え'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
+  await tap('思っている自分と、経験'); await p.waitForSelector('.radar'); await shot('pc-5b-radar'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('得意でなくても、楽な方がいい'); await p.waitForTimeout(700); await tap('どちらとも言えない'); await p.waitForTimeout(700); for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと']) { await tap(o); await p.waitForTimeout(700) }; await shot('pc-7-intro8'); await tap('あとで続ける')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   console.log('ok: all checks passed')
 } catch (e) {

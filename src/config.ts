@@ -77,3 +77,20 @@ export const DECADES: Record<number, { tone: string; ink: string }> = {
 }
 export const decadeOf = (y: number) => Math.floor(y / 10) * 10
 export const toneOf = (dec: number) => (DECADES[Math.min(2020, Math.max(1970, dec))] ?? DECADES[1970]).tone
+
+/* 10問の答えを、★と同じ8項目の「見立て」に読み替える表（真平 12/27 20:08「今の10問から換算する」）。
+   どの項目も 3 から始め、選んだ選択肢の数だけ上げ下げして 1〜5 に収める。「どちらとも言えない」は動かさない。
+   10問は「どちらを選びたいか」という好みを聞いているので、見立ては目安。ここを書き換えれば換算が変わる。
+   並びは QUESTIONS の options と同じ順。8問目（人数）は★の項目に当たるものがないので使わない。 */
+export const INTRO_BASE = 3
+export const INTRO_EFFECTS: Record<string, Record<string, number>[]> = {
+  q1: [{ skill: 1, body_ease: -1 }, { body_ease: 1, skill: -1 }],
+  q2: [{ autonomy: 1, result: -1 }, { result: 1, autonomy: -1 }],
+  q3: [{ speed: 1 }, { speed: -1 }],
+  q4: [{ cost_ease: -1 }, { cost_ease: 1 }],
+  q5: [{ result: 1, mind_ease: -1 }, { mind_ease: 1, result: -1 }],
+  q6: [{ body_ease: 1 }, { mind_ease: 1 }],
+  q7: [{ autonomy: 1 }, { autonomy: -1 }],
+  q9: [{ overall: 1 }, { overall: -1 }],
+  q10: [{ skill: 1 }, { autonomy: 1 }, { result: 1 }, {}],
+}

@@ -329,3 +329,21 @@ b, strong { font-weight: 600; }
   .tabbar .apart::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; border-top: 1px solid var(--edge); }
   .tabbar .brand { padding-bottom: 14px; }
 }
+
+/* 見立てと経験を重ねるグラフ。色だけに頼らず、見立ては破線、経験は塗りで見分ける */
+.radar { display: grid; gap: 20px; align-items: center; margin-top: 16px; padding: 20px; border-radius: 20px; background: var(--field); }
+.radar svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; overflow: visible; }
+.radar .ring { fill: none; stroke: color-mix(in oklab, var(--fg) 13%, transparent); stroke-width: 1; }
+.radar .exp { fill: color-mix(in oklab, #16807F 22%, transparent); stroke: #16807F; stroke-width: 2.5; stroke-linejoin: round; }
+.radar .expdot { fill: #16807F; }
+.radar .self { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; stroke-linejoin: round; }
+.radar text { font-size: 12px; font-weight: 600; fill: var(--fg); }
+.radar .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 8px; font-size: 0.8125rem; color: var(--muted); }
+.radar .legend li { display: flex; align-items: center; gap: 8px; }
+.radar .legend i { width: 26px; height: 0; border-top: 2px dashed var(--fg); }
+.radar .legend i.exp { height: 12px; border: 2px solid #16807F; border-radius: 3px; background: color-mix(in oklab, #16807F 22%, transparent); }
+.radar table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.radar th, .radar td { padding: 8px 6px; border-top: 1px solid var(--edge); text-align: right; }
+.radar tbody th { text-align: left; font-weight: 600; }
+.radar thead th { border-top: 0; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+@media (min-width: 900px) { .radar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 28px; } }

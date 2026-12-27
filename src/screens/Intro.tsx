@@ -6,6 +6,7 @@ import { setKV, useIntro, useItems } from '../db'
 import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
+import { Radar } from '../Radar'
 import { BackBtn, Btn, Head, Sub, Title } from '../ui'
 
 const textOf = (q: (typeof QUESTIONS)[number], n: number | undefined) => (n === undefined ? '' : n < 0 ? NEUTRAL : q.options[n] ?? '')
@@ -55,8 +56,11 @@ export function Answers() {
     <div className="answers">
       <BackBtn onClick={() => go({ name: 'home' })} label="ホームへ" />
       <div className="pt-16 min-[900px]:pt-12" />
-      <Title>最初の10問の答え</Title>
-      <Sub>最初に選んだ好みと、経験に付けた★を並べています。合っているか、食い違っているかは、ご自身で読んでください。</Sub>
+      <Title>思っている自分と、経験</Title>
+      <Sub>最初の10問から見立てた自分と、経験に付けた★の平均を重ねています。見立ては好みを点に読み替えた目安です。差をどう読むかは、ご自身で決めてください。</Sub>
+      <Radar answers={saved} items={items} />
+      {rated.length < 3 ? <Sub>{rated.length ? '経験がまだ ' + rated.length + ' 件なので、平均は１件ごとに大きく動きます。' : '経験に★を付けると、ここに重なります。'}</Sub> : null}
+      <Head>最初の10問の答え</Head>
       <div className="card mt-4 px-5 py-2">
         {QUESTIONS.map((q, i) => (
           <div key={q.key} className="flex items-baseline gap-3 py-2.5">
