@@ -24,28 +24,34 @@ export function Intro() {
     if (i + 1 < QUESTIONS.length) setAt(i + 1)
     else go({ name: 'answers' }, { replace: true })
   }
-  const choose = (n: number) => { if (busy.current) return; busy.current = true; setHot(n); setTimeout(() => { busy.current = false; setHot(null); pick(n) }, 320) }
+  const choose = (n: number) => { if (busy.current) return; busy.current = true; setHot(n); setTimeout(() => { busy.current = false; setHot(null); pick(n) }, 400) }
   const on = (n: number) => (hot ?? saved[q.key]) === n
-  const real = q.options.map((o, n) => [o, n] as [string, number])
-  const opts: [string, number][] = real.length === 2 ? [real[0], [NEUTRAL, -1], real[1]] : [...real, [NEUTRAL, -1]]
+  const [h1, h2] = HUES[i % HUES.length]
+  const ring = <span className="ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
   return (
-    <div className="intro" style={{ '--h': 35 + i * 30 } as React.CSSProperties}>
+    <div className="intro" style={{ '--h1': h1, '--h2': h2 } as React.CSSProperties}>
       <header>
         {i > 0 ? <button type="button" className="nav" onClick={() => setAt(i - 1)} aria-label="前の問いへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button> : <span className="nav" />}
-        <div className="bar" role="img" aria-label={(i + 1) + ' / ' + QUESTIONS.length}><i style={{ width: ((i + 1) / QUESTIONS.length) * 100 + '%' }} /></div>
+        <div className="dots" role="img" aria-label={(i + 1) + ' / ' + QUESTIONS.length}>{QUESTIONS.map((x, n) => <i key={x.key} className={n <= i ? 'on' : undefined} />)}</div>
         <button type="button" className="later" onClick={() => go({ name: 'home' }, { replace: true })}>あとで続ける</button>
       </header>
-      <motion.section key={q.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-        <p className="count">{i + 1} / {QUESTIONS.length}</p>
-        <h1>{q.ask ? q.ask : 'どちらが近いですか。'}</h1>
-        {/* 「どちらとも言えない」も同じ大きさの選択肢。二択の問いでは真ん中に置く */}
-        <div className="opts" data-n={opts.length} role="group" aria-label={q.ask ?? 'どちらが近いですか'}>
-          {opts.map(([o, n]) => <button key={n} type="button" className={'opt' + (n < 0 ? ' mid' : '')} aria-pressed={on(n)} onClick={() => choose(n)}>{o}</button>)}
-        </div>
-      </motion.section>
+      <div className="body">
+        <motion.section key={q.key} className="col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
+          <p className="count">{i + 1} / {QUESTIONS.length}</p>
+          <h1>{q.ask ? q.ask : 'どちらが近いですか。'}</h1>
+          {/* 「どちらとも言えない」も同じ行の形で、最後に置く */}
+          <div className="opts" data-n={q.options.length} role="group" aria-label={q.ask ?? 'どちらが近いですか'}>
+            {q.options.map((o, n) => <button key={o} type="button" className="opt" aria-pressed={on(n)} onClick={() => choose(n)}><span>{o}</span>{ring}</button>)}
+            <button type="button" className="opt mid" aria-pressed={on(-1)} onClick={() => choose(-1)}><span>{NEUTRAL}</span>{ring}</button>
+          </div>
+        </motion.section>
+      </div>
     </div>
   )
 }
+
+/* 問いごとの色相の組（見出し・進み具合が h1、選んだ印が h2）。隣り合う色相だけを組にし、濁る黄〜黄緑は使わない */
+const HUES = [[232, 192], [20, 350], [160, 200], [282, 318], [250, 215], [355, 25], [185, 150], [300, 262], [205, 245], [305, 272]]
 
 export function Answers() {
   const { go } = useNav()
