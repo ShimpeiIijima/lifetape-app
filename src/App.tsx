@@ -1,4 +1,5 @@
 import { newRecord } from './lib'
+import { useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react'
 import { CUE } from './config'
 import { useSettings } from './db'
@@ -14,6 +15,8 @@ import { Axes, AxisPage } from './screens/Axes'
 import Share from './screens/Share'
 import Settings from './screens/Settings'
 import { Answers, Intro } from './screens/Intro'
+import { Splash } from './Splash'
+import { InkFilters } from './Cassette'
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -92,12 +95,17 @@ function Shell() {
 
 export default function App() {
   const settings = useSettings()
-  if (!settings) return <div className="app" />
+  /* 開いた時の動きの長さは、開いた時点で「はじめる」を済ませていたかで決める（途中で変えない） */
+  const [first, setFirst] = useState<boolean | null>(null)
+  if (settings && first === null) setFirst(!settings.started)
+  if (!settings || first === null) return <div className="app" />
   return (
     <MotionConfig reducedMotion="user">
       <NavProvider initial={{ name: settings.started ? 'home' : 'start' }}>
         <Shell />
       </NavProvider>
+      <InkFilters />
+      <Splash first={first} />
     </MotionConfig>
   )
 }

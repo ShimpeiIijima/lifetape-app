@@ -1,6 +1,6 @@
 import { MemoView } from '../Memo'
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useState } from 'react'
+import { motion } from 'motion/react'
 import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf, toneOf } from '../config'
 import { db, lastOf, useAxes, useItems, useSettings } from '../db'
 import { Gallery, usePhotoIndex } from '../photos'
@@ -8,8 +8,7 @@ import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindView, ScaleView } from '../Scales'
 export { Feels }
 import { SongRow } from '../cue/music'
-import { Cassette, Tape } from '../Cassette'
-import { coverOf, Pic } from '../pic'
+import { Player, Tape } from '../Cassette'
 import { editRecord, inDecade, metaOf, newRecord, shelfDecades, titleOf } from '../lib'
 import { useNav } from '../nav'
 import { BackBtn, Btn, Chips, Head, Sub, Tap, Title } from '../ui'
@@ -45,8 +44,7 @@ function Shelf({ dec }: { dec: number }) {
           return (
             <button key={d} type="button" role="tab" aria-selected={d === dec} className="alb" style={{ '--tone': toneOf(d) } as React.CSSProperties}
               onClick={() => { setFilter(-1); setFeel(''); go({ name: 'disc', dec: d }, { replace: true }) }}>
-              <span className="cover">{coverOf(d).standin || d < 1970 ? null : <Pic data={coverOf(d).pic} sizes="(min-width: 900px) 160px, 30vw" eager />}</span>
-              <i />
+              <span className="castile"><Tape dec={d} /></span>
               <b>{d}年代</b><span className="n">{n ? n + ' 件' : 'まだありません'}</span>
             </button>
           )
@@ -87,24 +85,11 @@ function Shelf({ dec }: { dec: number }) {
   )
 }
 
-const opened = new Set<number>()
-/* ---- １つの経験 ---- */
+/* ---- １つの経験：左に再生する装置（中のカセットに紙テープのメモ）、その下に曲と写真。右にタイトルと★ ---- */
 export function Detail({ id }: { id: number }) {
-  const { go, setPicked, dir } = useNav()
+  const { go, setPicked } = useNav()
   const items = useItems(), axes = useAxes(), st = useSettings()
-  const calm = useReducedMotion()
-  /* 大きいカセットを見せるのは、初めて開いた時だけ。戻って来た時、一度開いた経験、動きを減らす設定では最初から小さく止める */
-  const [big, setBig] = useState(() => dir === 1 && !calm && !opened.has(id))
-  useEffect(() => {
-    opened.add(id)
-    if (!big) return
-    const end = () => setBig(false)
-    const t = setTimeout(end, 4300)
-    /* 動きを待たせない：途中でクリック、スクロール、キー操作があればすぐ小さくする */
-    const ev = ['pointerdown', 'wheel', 'keydown', 'touchmove'] as const
-    const arm = setTimeout(() => ev.forEach(e => addEventListener(e, end, { passive: true })), 300)
-    return () => { clearTimeout(t); clearTimeout(arm); ev.forEach(e => removeEventListener(e, end)) }
-  }, [big, id])
+  const [again, setAgain] = useState(0)
   if (!items || !axes || !st) return null
   const x = items.find(i => i.id === id)
   if (!x) return (<><Title>この経験は見つかりません</Title><Btn kind="line" onClick={() => go({ name: 'review' })}>見返すへ</Btn></>)
@@ -125,16 +110,15 @@ export function Detail({ id }: { id: number }) {
   return (
     <div className="detail" style={{ '--tone': toneOf(dec) } as React.CSSProperties}>
       <BackBtn onClick={() => go({ name: 'disc', dec })} label="一覧へ" />
-      {/* カセットは開いた時に一度だけ。約4秒で小さく止まり、題の横の小さいカセットを押すとまた回る */}
-      <AnimatePresence initial={false}>
-        {big ? (
-          <motion.div key="deck" className="detail-deck" exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-            <Cassette dec={dec} />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <div className="detail-cols">
+        <div className="detail-left">
+          {/* 開いた時に、再生キーが下がってリールが数秒回る。装置を押すと、もう一度回る */}
+          <button type="button" className="playerbtn" onClick={() => setAgain(n => n + 1)} aria-label="カセットをもう一度回す"><Player dec={dec} memo={titleOf(x)} again={again} /></button>
+          {CUE === 'music' ? <SongRow song={x.song} /> : null}
+          <Gallery itemId={id} />
+        </div>
+        <div className="detail-right">
       <div className="detail-head">
-        <button type="button" className="minitape" onClick={() => setBig(true)} aria-label="カセットをもう一度回す" disabled={big} data-hide={big ? '' : undefined}><Tape dec={dec} /></button>
         <div className="min-w-0">
           <span className="yearline">{dec}年代 ・ {x.year}年<span className="sr-only">　{no + 1} 曲目</span></span>
           <h1 className="t-title mt-0.5">{titleOf(x)}</h1>
@@ -150,8 +134,6 @@ export function Detail({ id }: { id: number }) {
       <KindView x={x} />
       {x.memo ? <div className="glass memocard mt-3 p-5"><b className="t-cap !font-semibold">メモ</b><MemoView html={x.memo} /></div> : null}
       <div className="grid gap-3 min-[900px]:grid-cols-2">{face('good')}{face('hard')}</div>
-      <Gallery itemId={id} />
-      {CUE === 'music' ? <SongRow song={x.song} /> : null}
       <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>これと比べる</Btn>
       <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>
       {related.length ? (
@@ -163,6 +145,8 @@ export function Detail({ id }: { id: number }) {
         </>
       ) : null}
       <Btn kind="danger" className="mt-6" onClick={remove}>この経験を消す</Btn>
+        </div>
+      </div>
     </div>
   )
 }

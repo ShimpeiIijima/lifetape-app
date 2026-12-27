@@ -74,13 +74,15 @@ export const KINDS = ['見直し', '人に話した後']
 export const CUE: 'music' | 'none' = 'music'
 
 /* 年代ごとの帯の色（表紙の写真に合わせたもの） */
+/* 年代の色はカセットの本体の色にそろえる（ベージュ・黒・青緑・銀・コーラル・白）。
+   文字の地色や文字色にも使うので、白地・白文字で読める濃さに寄せてある（銀と白は灰色寄り）。仮の値で、真平さんの確認はまだ。 */
 export const DECADES: Record<number, { tone: string; ink: string }> = {
-  1970: { tone: '#8B5A2B', ink: '#fff' },
-  1980: { tone: '#C7306F', ink: '#fff' },
-  1990: { tone: '#C9302C', ink: '#fff' },
-  2000: { tone: '#16807F', ink: '#fff' },
-  2010: { tone: '#2E8540', ink: '#fff' },
-  2020: { tone: '#B85800', ink: '#fff' },
+  1970: { tone: '#8C7F5E', ink: '#fff' },
+  1980: { tone: '#1E1F23', ink: '#fff' },
+  1990: { tone: '#0A7B9B', ink: '#fff' },
+  2000: { tone: '#5F6368', ink: '#fff' },
+  2010: { tone: '#C85F4C', ink: '#fff' },
+  2020: { tone: '#8A9099', ink: '#fff' },
 }
 export const decadeOf = (y: number) => Math.floor(y / 10) * 10
 export const toneOf = (dec: number) => (DECADES[Math.min(2020, Math.max(1970, dec))] ?? DECADES[1970]).tone
@@ -104,4 +106,14 @@ export const INTRO_EFFECTS: Record<string, Record<string, number>[]> = {
 
 /* ---- カセット（真平 12/27 21:34「レコードじゃなくて、カセットに」）。写真は src/assets/cassette/（README.md）。
    値は本体の写真に対する割合（%）。ratio=本体の横÷縦、reels=左右のリールの中心、reelSize=リールの輪の直径（横幅に対して）。 ---- */
-export const CASSETTE = { ratio: 1.56, reels: [{ x: 29.15, y: 45.73 }, { x: 70.74, y: 45.72 }], reelSize: 11.6 }
+export const CASSETTE = {
+  ratio: 1.56, reels: [{ x: 29.15, y: 45.73 }, { x: 70.74, y: 45.72 }], reelSize: 11.6,
+  /* 紙テープのメモ（design/mockups/41-cassette-all/SPEC.md、なぐり書きの強さ「2 ふつう」）。
+     left/top/width=カセットに対する位置（%）、tilt=テープの傾き、rot/scale/dy/gap=1文字ごとのばらつきの幅（度、割合、em、em）、
+     line/skew=行全体の傾きと斜体（度）、wobble=線のゆれ（px。小さいカセットは wobbleSmall） */
+  memo: { left: 5, top: 9.5, width: 72, tilt: -2, rot: 5, scale: 0.09, dy: 0.06, gap: 0.05, line: -2.5, skew: -3, wobble: 2.5, wobbleSmall: 1.1 },
+}
+/* 再生する装置の写真の中の位置（design/assets/deck/README.md。装置の幅・高さに対する%）。
+   spindles=軸の画像の左端、cassette=くぼみに収まるカセット（リールの中心が軸の中心に重なる大きさ）。
+   first/again=開いた時の動きの長さ（ミリ秒。はじめて／2回目から） */
+export const DECK = { spindles: [19.98, 42.191], cassette: { left: 7.571, top: 13.796, width: 53.527 }, first: 3600, again: 1700 }
