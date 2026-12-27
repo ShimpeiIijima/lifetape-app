@@ -32,8 +32,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141416; --bg2: #1d1d21; --fg: #f4f2ec; --muted: #a29e95; --card: #2a2a2fd9; --edge: #ffffff1a;
-    --field: #1f1f23; --btn: #f4f2ec; --btnfg: #141416; --good: #6fd0bb; --hard: #f08a6c; --glass: #1c1c20b8;
+    --bg: #1c1c1e; --bg2: #252527; --fg: #f5f5f7; --muted: #a1a1a6; --card: #2c2c2e; --edge: #38383a;
+    --field: #2c2c2e; --btn: #f5f5f7; --btnfg: #1c1c1e; --good: #6fd0bb; --hard: #f08a6c; --glass: #1c1c20b8;
   }
 }
 
@@ -312,7 +312,7 @@ b, strong { font-weight: 600; }
 .pillbtn:hover { background: color-mix(in oklab, var(--fg) 9%, var(--bg)); }
 .counts { font-size: 0.8125rem; color: var(--muted); }
 .counts b { color: var(--fg); font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
-.home { max-width: 760px !important; }
+.home { max-width: 1180px !important; }
 .detail { max-width: 820px !important; }
 .detail-deck { overflow: hidden; }
 .detail-head { display: flex; align-items: center; gap: 20px; padding-top: 64px; margin-bottom: 18px; }
@@ -353,17 +353,60 @@ b, strong { font-weight: 600; }
 .radar thead th { border-top: 0; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
 @media (min-width: 900px) { .radar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 28px; } }
 
-/* ホーム：写真を置くだけで経験を足し始める枠 */
-.homedrop { display: grid; justify-items: center; gap: 6px; margin-top: 16px; padding: 30px 20px 26px; border-radius: 24px; border: 1.5px dashed color-mix(in oklab, var(--fg) 24%, transparent); background: var(--field); text-align: center; color: var(--muted); transition: border-color .2s, background .2s; }
-.homedrop b { color: var(--fg); font-size: 1.0625rem; margin-top: 4px; }
-.homedrop.over { border-color: var(--good); background: color-mix(in oklab, var(--good) 10%, var(--field)); }
-.homedrop .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
-.homedrop .pillbtn { background: var(--bg); font-size: 0.9375rem; min-height: 48px; padding: 0 22px; border-radius: 24px; color: var(--fg); }
-.pillbtn.dark, .homedrop .pillbtn.dark { background: var(--btn); color: var(--btnfg); }
-
 .countbox { margin-top: 12px; padding: 20px; border-radius: 20px; background: var(--field); }
 .countbox .chip:not([aria-pressed=true]) { background: var(--bg); }
 .countbox li { display: grid; grid-template-columns: 124px 1fr 56px; align-items: center; gap: 12px; padding: 7px 0; font-variant-numeric: tabular-nums; }
 .countbox li i { height: 10px; border-radius: 5px; background: color-mix(in oklab, var(--fg) 8%, transparent); overflow: hidden; }
 .countbox li u { display: block; height: 100%; border-radius: 5px; background: #16807F; }
 .countbox li b { text-align: right; }
+
+/* ---- ホーム：棚の形（design/mockups/38-home/SPEC.md） ---- */
+/* 写真なしの文字カード：左下寄せ、4行まで（上が切れないように行数で止める） */
+.textcard > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.shelfhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 36px 0 12px; min-height: 36px; }
+.home .t-title + .shelfhead { margin-top: 14px; }
+.shelfhead h2 { font-size: 1.0625rem; font-weight: 700; }
+.shelfhead h2 button { font: inherit; cursor: pointer; }
+.shelfhead h2 button span { color: var(--muted); }
+.shelfhead .mini { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--field); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.tshelf { display: flex; gap: 20px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 6px; scrollbar-width: none; }
+.tshelf::-webkit-scrollbar { display: none; }
+.tcard { position: relative; flex: none; width: 200px; height: 270px; border-radius: 14px; overflow: hidden; background: var(--field); isolation: isolate; }
+.tcard .hit { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; text-align: left; cursor: pointer; transition: scale .2s; }
+.tcard .hit:active { scale: .985; }
+.tcard .bg { position: absolute; inset: 0; z-index: -1; }
+.tcard .bg img, .tcard .bg .fill, .tcard .bg .nocover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tcard .bg picture { display: contents; }
+.tcard .foot { display: grid; gap: 1px; padding: 14px 16px 16px; }
+.tcard .foot b { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.tcard .cap { font-size: 0.8125rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard .foot .cap:first-child { font-weight: 600; }
+.tcard.glassy .foot { min-height: 112px; align-content: center; color: #fff; background: rgb(22 22 24 / .42); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
+.tcard.glassy .cap { color: rgb(255 255 255 / .82); }
+.tcard.add .plus { position: absolute; left: 16px; right: 16px; top: 16px; bottom: 130px; display: grid; place-items: center; border-radius: 10px; background: var(--bg); font-size: 4.5rem; font-weight: 300; line-height: 1; color: var(--muted); }
+.tcard.ten { background: oklch(.55 .2 232); color: #fff; }
+.tcard.ten .cap { color: rgb(255 255 255 / .85); }
+.tcard.ten .big { position: absolute; left: 14px; top: 2px; font-size: 6.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
+.playbtn { position: absolute; right: 14px; bottom: 88px; width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / .28); cursor: pointer; transition: scale .2s; }
+.playbtn:hover { scale: 1.06; }
+.homeplayer { margin-top: 8px; max-width: 760px; }
+.sqshelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
+.sq { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; cursor: pointer; min-width: 0; }
+.sq .pic { position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--field); }
+.sq .pic img, .sq .nocover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sq .pic picture { display: contents; }
+.sq b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 8px; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+.sq .cap { display: block; font-size: 0.8125rem; color: var(--muted); }
+.sq .pic + .cap { margin-top: 8px; }
+.sq .textcard { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 14px; background: var(--tone); color: #fff; font-size: clamp(0.9375rem, 1.4vw, 1.25rem); font-weight: 700; line-height: 1.3; }
+.nocover { display: grid; place-items: center; color: #fff; font-size: clamp(1.5rem, 3vw, 2.75rem); font-weight: 700; }
+.dropveil { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: inset 0 0 0 4px oklch(.58 .2 232); pointer-events: none; font-size: 1.75rem; }
+@media (min-width: 900px) {
+  .page:has(.home) { padding: 36px 48px 44px; }
+  .home .t-title { font-size: 2.125rem; font-weight: 700; }
+  .tshelf { margin: 0; padding: 0 0 6px; }
+  .tcard { flex: 0 1 248px; min-width: 196px; width: auto; height: 330px; }
+  .tcard.add .plus { bottom: 130px; height: 184px; }
+  .tcard.ten .big { font-size: 8.25rem; }
+  .sqshelf { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 19px; }
+}

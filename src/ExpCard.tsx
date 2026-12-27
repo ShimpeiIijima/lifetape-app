@@ -15,7 +15,7 @@ export function ExpCard({ x, photo, onClick, corner, pressed, label }: { x: Item
     <div className="expcard relative" style={{ '--tone': toneOf(dec) } as React.CSSProperties} data-on={pressed ? '' : undefined}>
       <Tap className="open block w-full text-left cursor-pointer" onClick={onClick} aria-pressed={pressed} aria-label={label}>
         <span className="frame">
-          {photo ? <Thumb photo={photo} className="h-full w-full" /> : <span className="textcard">{titleOf(x)}</span>}
+          {photo ? <Thumb photo={photo} className="h-full w-full" /> : <span className="textcard"><span>{titleOf(x)}</span></span>}
         </span>
         <span className="year">{x.year}</span>
         {photo ? <b className="ttl block leading-snug">{titleOf(x)}</b> : null}

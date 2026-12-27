@@ -38,7 +38,7 @@ try {
   assert.equal(xs[0].song.sid, '5CwhBU7eqQgkOVMnRNuzzT'); assert.equal(xs[0].field, 1)
   await tap('を試聴する'); assert((await p.locator('iframe').getAttribute('src')).startsWith('https://open.spotify.com/embed/track/5CwhBU7eqQgkOVMnRNuzzT'))
   // 経験から
-  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.todaymusic iframe, .todaymusic .songrow, .todaymusic .expcard'); await shot('05c-home-music')
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await p.waitForSelector('.tcard.music'); await p.locator('.playbtn').tap(); assert((await p.locator('.homeplayer iframe').getAttribute('src')).includes('5CwhBU7eqQgkOVMnRNuzzT')); await shot('05c-home-music')
   await p.setInputFiles('#homefile', ['src/assets/cover-1980.jpg']); await p.waitForSelector('#year'); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 1); await p.getByRole('button', { name: 'この写真を外す' }).first().tap(); await p.waitForFunction(() => document.querySelectorAll('.pthumb').length === 0)
   await p.selectOption('#year', '1998'); await p.fill('#title', '独立して店を開いた'); await tap('仕事')
   await p.fill('#slink', 'https://example.com/x'); await tap('保存する'); assert(await p.locator('#slink').isVisible(), 'bad link accepted')
