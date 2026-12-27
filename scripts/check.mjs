@@ -21,7 +21,7 @@ const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.op
 try {
   await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
   await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.intro'); await settle(); await shot('01b-intro')
-  await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await tap('あとで続ける'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
+  await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
   // 音楽から
   await tap('音楽から思い出す'); await p.waitForSelector('.track')
   assert.equal(await p.locator('.chip[aria-pressed=true]').innerText().then(t => t.includes('1985')), true)
@@ -76,7 +76,7 @@ try {
   await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('text=次の一歩'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
   // 最初の10問：途中から再開して、答えを記録と並べて見る
   await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('最初の10問'); await p.waitForSelector('text=3 / 10'); await settle()
-  for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(450) }
+  for (const o of ['小さくても、早く形になる方がいい', 'お金をかけず、小さく始めたい', 'そこそこでも、気楽な方がいい', '体がきつい時', '自分で選んだこと', '少人数で', 'ある', '自分で決められた時']) { await tap(o); await p.waitForTimeout(700) }
   await p.waitForSelector('.answers'); await shot('14b-answers')
   const intro = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('intro'); q.onsuccess = () => res(q.result.value) } }))
   assert.deepEqual(intro, { q1: 1, q2: -1, q3: 0, q4: 1, q5: 1, q6: 0, q7: 0, q8: 1, q9: 0, q10: 1 })
@@ -89,6 +89,7 @@ try {
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.gallery'); await p.waitForTimeout(1600); await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('#year'); await shot('pc-4-record')
   await tap('直さずに戻る'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('pc-5-home')
+  await tap('最初の10問の答え'); await tap('答え直す'); await p.waitForSelector('.intro'); await p.waitForTimeout(700); await shot('pc-6-intro'); await tap('前の問いへ').catch(() => {}); await tap('あとで続ける')
   assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
   console.log('ok: all checks passed')
 } catch (e) {
