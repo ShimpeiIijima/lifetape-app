@@ -20,7 +20,7 @@ const tap = async t => { await settle(); await p.getByRole('button', { name: t }
 const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('items').objectStore('items').getAll(); q.onsuccess = () => res(q.result) } }))
 try {
   await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
-  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.intro'); await settle(); await shot('01b-intro')
+  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('.lead'); await settle(); await p.waitForTimeout(2200); await shot('01a-lead'); for (let k = 0; k < 3; k++) { await p.locator('.lead').tap(); await p.waitForTimeout(500) }; await p.waitForSelector('.opt'); await p.waitForTimeout(700); await shot('01b-intro')
   await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('.home'); await shot('02-home-empty')
   // 音楽から
   await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await tap('音楽から思い出す'); await p.waitForSelector('.track')

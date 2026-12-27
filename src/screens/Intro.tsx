@@ -1,13 +1,45 @@
 /* 使い始めの10問と、その答えを★の記録と並べて見る画面。診断や採点は出さない。読み取りは本人に任せる。 */
-import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
-import { NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { INTRO_LEAD, NEUTRAL, QUESTIONS, SCALES, toneOf, decadeOf } from '../config'
 import { setKV, useIntro, useItems, type Item } from '../db'
 import { titleOf } from '../lib'
 import { useNav } from '../nav'
 import { Dots } from '../Scales'
 import { Radar } from '../Radar'
 import { Btn, Head, Sub, Title } from '../ui'
+
+const flat = (t: string) => t.replace(/\n/g, '')
+const rise = (delay: number, dur = 0.6) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: dur, delay, ease: [0.2, 0.8, 0.2, 1] as const } })
+
+/* 10問の前の案内。3画面を順に出し、最後は左上へ縮んで1問目につなぐ。クリック、Enter、スペースですぐ次へ */
+function Lead({ onDone }: { onDone: () => void }) {
+  const calm = useReducedMotion()
+  const [n, setN] = useState(0)
+  const next = () => setN(v => v + 1)
+  useEffect(() => {
+    if (n >= INTRO_LEAD.length) { const t = setTimeout(onDone, calm ? 0 : 560); return () => clearTimeout(t) }
+    const t = setTimeout(next, calm ? 5000 : 3600)
+    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next() } }
+    addEventListener('keydown', key)
+    return () => { clearTimeout(t); removeEventListener('keydown', key) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n, calm])
+  const last = n === INTRO_LEAD.length - 1, cur = INTRO_LEAD[n]
+  return (
+    <div className="lead" onClick={next} role="button" tabIndex={0} aria-label="次へ">
+      <AnimatePresence mode="wait">
+        {cur ? (
+          <motion.p key={n} className="col" style={{ transformOrigin: '0 0' }}
+            exit={calm ? { opacity: 0 } : last ? { opacity: 0, y: '-20vh', scale: 0.4, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } } : { opacity: 0, y: -28, transition: { duration: 0.4 } }}>
+            <motion.span {...(calm ? {} : rise(0.25, 0.9))}>{cur[0]}</motion.span>
+            <motion.span className="tint" {...(calm ? {} : rise(1.15, 0.9))}>{cur[1]}</motion.span>
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  )
+}
 
 const textOf = (q: (typeof QUESTIONS)[number], n: number | undefined) => (n === undefined ? '' : n < 0 ? NEUTRAL : q.options[n] ?? '')
 
@@ -16,7 +48,11 @@ export function Intro() {
   const saved = useIntro()
   const [at, setAt] = useState<number | null>(null), [hot, setHot] = useState<number | null>(null)
   const busy = useRef(false)
-  if (!saved) return null
+  /* 案内は、まだ1問も答えていない時だけ。途中から再開する時は出さない */
+  const [lead, setLead] = useState<boolean | null>(null)
+  useEffect(() => { if (saved && lead === null) setLead(!QUESTIONS.some(x => saved[x.key] !== undefined)) }, [saved, lead])
+  if (!saved || lead === null) return null
+  if (lead) return <div className="intro" style={{ '--h1': HUES[0][0], '--h2': HUES[0][1] } as React.CSSProperties}><Lead onDone={() => setLead(false)} /></div>
   const first = QUESTIONS.findIndex(q => saved[q.key] === undefined)
   const i = at ?? (first < 0 ? 0 : first), q = QUESTIONS[i]
   const pick = async (n: number) => {
@@ -36,15 +72,15 @@ export function Intro() {
         <button type="button" className="later" onClick={() => go({ name: 'home' }, { replace: true })}>あとで続ける</button>
       </header>
       <div className="body">
-        <motion.section key={q.key} className="col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
-          <p className="count">{i + 1} / {QUESTIONS.length}</p>
-          <h1>{q.ask ? q.ask : 'どちらが近いですか。'}</h1>
+        <section key={q.key} className="col">
+          <motion.p className="count" {...rise(0)}>{i + 1} / {QUESTIONS.length}</motion.p>
+          <motion.h1 {...rise(0)}>{q.ask}</motion.h1>
           {/* 「どちらとも言えない」も同じ行の形で、最後に置く */}
-          <div className="opts" data-n={q.options.length} role="group" aria-label={q.ask ?? 'どちらが近いですか'}>
-            {q.options.map((o, n) => <button key={o} type="button" className="opt" aria-pressed={on(n)} onClick={() => choose(n)}><span>{o}</span>{ring}</button>)}
-            <button type="button" className="opt mid" aria-pressed={on(-1)} onClick={() => choose(-1)}><span>{NEUTRAL}</span>{ring}</button>
+          <div className="opts" data-n={q.options.length} role="group" aria-label={flat(q.ask)}>
+            {q.options.map((o, n) => <motion.button key={o} type="button" className="opt" aria-pressed={on(n)} onClick={() => choose(n)} {...rise(0.12 + 0.07 * n)}><span>{o}</span>{ring}</motion.button>)}
+            <motion.button type="button" className="opt mid" aria-pressed={on(-1)} onClick={() => choose(-1)} {...rise(0.12 + 0.07 * q.options.length)}><span>{NEUTRAL}</span>{ring}</motion.button>
           </div>
-        </motion.section>
+        </section>
       </div>
     </div>
   )
@@ -73,7 +109,7 @@ export function Answers() {
         {QUESTIONS.map((q, i) => (
           <div key={q.key} className="flex items-baseline gap-3 py-2.5">
             <span className="t-cap w-6 flex-none">{i + 1}</span>
-            <span className="min-w-0 flex-1">{q.ask ? <span className="t-cap block">{q.ask}</span> : null}<b className={saved[q.key] === undefined ? 'text-muted !font-normal' : ''}>{textOf(q, saved[q.key]) || 'まだ答えていません'}</b></span>
+            <span className="min-w-0 flex-1"><span className="t-cap block">{flat(q.ask)}</span><b className={saved[q.key] === undefined ? 'text-muted !font-normal' : ''}>{textOf(q, saved[q.key]) || 'まだ答えていません'}</b></span>
           </div>
         ))}
       </div>
