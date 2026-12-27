@@ -112,6 +112,8 @@ export const CASSETTE = {
      left/top/width=カセットに対する位置（%）、tilt=テープの傾き、rot/scale/dy/gap=1文字ごとのばらつきの幅（度、割合、em、em）、
      line/skew=行全体の傾きと斜体（度）、wobble=線のゆれ（px。小さいカセットは wobbleSmall） */
   memo: { left: 5, top: 9.5, width: 72, tilt: -2, rot: 5, scale: 0.09, dy: 0.06, gap: 0.05, line: -2.5, skew: -3, wobble: 2.5, wobbleSmall: 1.1 },
+  /* ラベルに直接書く年代（真平 12/27 23:01）。text=書く言葉（仮。「1980s」などに替える時はここ）、side=左右の余白、top/height=位置（%）、line=行の傾き、size=文字の大きさ（カセットの幅に対する%） */
+  decade: { text: (dec: number) => dec + '年代', side: 20, top: 60.5, height: 11.5, line: -1.5, size: 6.8 },
 }
 /* 再生する装置の写真の中の位置（design/assets/deck/README.md。装置の幅・高さに対する%）。
    spindles=軸の画像の左端、cassette=くぼみに収まるカセット（リールの中心が軸の中心に重なる大きさ）。

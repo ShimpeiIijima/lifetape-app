@@ -659,6 +659,11 @@ b, strong { font-weight: 600; }
 .papertape .ink { position: absolute; inset: 0 7% 0 9%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-family: "Yusei Magic", "Yomogi", cursive; font-size: max(var(--minfs, 11px), min(8.1cqw, calc(60.48cqw / var(--n)))); line-height: 1; color: #17171a; opacity: .9; mix-blend-mode: multiply; filter: url(#ink); }
 .papertape .ink span { display: inline-block; }
 @container (max-width: 299px) { .papertape .ink { --minfs: 9px; filter: url(#ink-s); } }
+/* ラベルに直接書いた年代。大きさはカセットの幅の6.8%（8.5pxより小さくしない）。幅110px未満のごく小さいカセットには書かない */
+.decink { position: absolute; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-family: "Yusei Magic", "Yomogi", cursive; font-size: max(8.5px, 6.8cqw); line-height: 1; color: #17171a; opacity: .88; mix-blend-mode: multiply; filter: url(#ink); }
+.decink span { display: inline-block; }
+@container (max-width: 299px) { .decink { filter: url(#ink-s); } }
+@container (max-width: 109px) { .decink { display: none; } }
 /* 棚に並べるカセット */
 .castile { display: grid; place-items: center; border-radius: 10px; background: var(--field); }
 .castile .tape { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .18)); }

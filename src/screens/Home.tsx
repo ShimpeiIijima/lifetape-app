@@ -111,7 +111,7 @@ export default function Home() {
       {!pick && CUE === 'music' ? (
         <section className="today" aria-label="音楽から思い出す" style={{ '--tone': toneOf(1980) } as React.CSSProperties}>
           <div className="wide">
-            <span className="casside"><Tape dec={1980} /></span>
+            <span className="casside"><Tape dec={1980} plain /></span>
             <div className="pane">
               <span className="cap">音楽から思い出す</span>
               <b>その頃の曲を聴いて、思い出す</b>
