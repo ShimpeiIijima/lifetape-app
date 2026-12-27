@@ -12,6 +12,9 @@ export interface Item {
   good: string
   hard: string
   entry: 'cue' | 'exp'
+  /** 添えた曲（いくつでも）。読む時は songsOf(x) を使う */
+  songs?: Song[]
+  /** 1曲目の写し。1曲だけ持っていた頃の形で、古い控えや古い版でも読めるように残している */
   song: Song
   feelings?: string[]
   /** 指標ごとの値。1〜5、0 は「当てはまらない」、無ければ未回答 */
@@ -33,6 +36,8 @@ export interface Draft {
   entry: 'cue' | 'exp'
   year: number | ''
   title: string
+  /** 添えた曲。読む時は songsOf(d) を使う。song は1曲目の写し（以前の書きかけを開けるように残す） */
+  songs?: Song[]
   song: Song
   link: string
   field: number | null
@@ -60,6 +65,23 @@ export const db = new Dexie('lifetape') as Dexie & {
 }
 db.version(1).stores({ items: '++id, year', axes: '++id', kv: 'key' })
 db.version(2).stores({ photos: '++id, itemId' })
+/* 3: 1つの経験に曲をいくつでも添えられるようにした（真平 12/27 22:58）。1曲だけ持っていた経験は、その曲を songs の1曲目に移す */
+db.version(3).stores({}).upgrade(tx => tx.table('items').toCollection().modify((x: Item) => { Object.assign(x, withSongs(x)) }))
+
+export const NO_SONG: Song = { title: '', artist: '', sid: '' }
+/** 曲の見分け方：番号があれば番号、なければ題名と歌手 */
+export const songKey = (s: Song) => (s.tid ? 't' + s.tid : (s.title + '\n' + s.artist).toLowerCase())
+/** 添えた曲の並び。songs がまだ無い（以前の形の）経験や書きかけは、song の1曲を返す。題名のない曲と同じ曲の重なりは除く */
+export function songsOf(x: { song?: Song; songs?: Song[] } | null | undefined): Song[] {
+  const raw = !x ? [] : Array.isArray(x.songs) ? x.songs : x.song ? [x.song] : []
+  const seen = new Set<string>()
+  return raw.filter(s => { if (!s || !s.title) return false; const k = songKey(s); if (seen.has(k)) return false; seen.add(k); return true })
+}
+/** 保存する形にそろえる：songs と、1曲目の写しの song */
+export function withSongs<T extends { song?: Song; songs?: Song[] }>(x: T): T & { songs: Song[]; song: Song } {
+  const songs = songsOf(x)
+  return { ...x, songs, song: songs[0] ?? NO_SONG }
+}
 
 export const today = () => {
   const d = new Date()
@@ -108,11 +130,11 @@ export const lastOf = (a: Axis) => a.versions[a.versions.length - 1]
 export const pairKey = (ids: number[]) => ids.slice().sort((a, b) => a - b).join('-')
 
 export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): Draft => ({
-  id: null, entry, year: year ?? '', title: '', song: song ?? { title: '', artist: '', sid: '' },
+  id: null, entry, year: year ?? '', title: '', songs: song?.title ? [song] : [], song: song ?? NO_SONG,
   link: '', field: null, good: '', hard: '', feelings: [], scales: {}, photoIds: [], open: false,
 })
 export const draftOf = (x: Item, photoIds: number[], focus?: Draft['focus']): Draft => ({
-  id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
+  id: x.id, entry: x.entry, year: x.year, title: x.title, songs: songsOf(x).map(s => ({ ...s })), song: { ...(x.song ?? NO_SONG) }, link: '',
   field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, aspects: { ...(x.aspects ?? {}) }, memo: x.memo ?? '', photoIds, open: true, focus,
 })
 
@@ -121,7 +143,7 @@ const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new
 export async function exportAll() {
   const photos = await Promise.all((await db.photos.toArray()).map(async p => ({ ...p, blob: await toDataUrl(p.blob) })))
   return JSON.stringify({
-    app: 'lifetape', v: 2, exported: new Date().toISOString(),
+    app: 'lifetape', v: 3, exported: new Date().toISOString(),
     items: await db.items.toArray(), axes: await db.axes.toArray(), kv: await db.kv.toArray(), photos,
   })
 }
@@ -131,7 +153,8 @@ export async function importAll(text: string) {
   const photos: Photo[] = await Promise.all((Array.isArray(x.photos) ? x.photos : []).map(async (p: Photo & { blob: string }) => ({ ...p, blob: await (await fetch(p.blob)).blob() })))
   await db.transaction('rw', db.items, db.axes, db.kv, db.photos, async () => {
     await Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear(), db.photos.clear()])
-    await db.items.bulkAdd(x.items); await db.axes.bulkAdd(x.axes); await db.photos.bulkAdd(photos)
+    /* 以前の控え（1つの経験に1曲）も読めるように、曲の形をそろえてから入れる */
+    await db.items.bulkAdd(x.items.map((i: Item) => withSongs(i))); await db.axes.bulkAdd(x.axes); await db.photos.bulkAdd(photos)
     if (Array.isArray(x.kv)) await db.kv.bulkAdd(x.kv)
   })
 }

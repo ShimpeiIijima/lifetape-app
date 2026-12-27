@@ -2,12 +2,12 @@ import { MemoView } from '../Memo'
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf, toneOf } from '../config'
-import { db, dropFavItem, lastOf, toggleFavItem, useAxes, useFavs, useItems, useSettings } from '../db'
+import { db, dropFavItem, lastOf, songsOf, toggleFavItem, useAxes, useFavs, useItems, useSettings } from '../db'
 import { Gallery, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindView, ScaleView } from '../Scales'
 export { Feels }
-import { SongRow } from '../cue/music'
+import { SongRows } from '../cue/music'
 import { Player, Tape } from '../Cassette'
 import { editRecord, inDecade, metaOf, newRecord, shelfDecades, titleOf } from '../lib'
 import { useNav } from '../nav'
@@ -114,7 +114,7 @@ export function Detail({ id }: { id: number }) {
         <div className="detail-left">
           {/* 開いた時に、再生キーが下がってリールが数秒回る。装置を押すと、もう一度回る */}
           <button type="button" className="playerbtn" onClick={() => setAgain(n => n + 1)} aria-label="カセットをもう一度回す"><Player dec={dec} memo={titleOf(x)} again={again} /></button>
-          {CUE === 'music' ? <SongRow song={x.song} /> : null}
+          {CUE === 'music' ? <SongRows songs={songsOf(x)} /> : null}
           <Gallery itemId={id} />
         </div>
         <div className="detail-right">

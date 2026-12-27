@@ -1,6 +1,6 @@
 import { addPhotos } from './photos'
 import { FIELDS, decadeOf } from './config'
-import { db, delKV, getKV, setKV, emptyDraft, draftOf, DRAFT, type Draft, type Item, type Song } from './db'
+import { db, delKV, getKV, setKV, emptyDraft, draftOf, songsOf, DRAFT, type Draft, type Item, type Song } from './db'
 import type { Route } from './nav'
 
 export const ageOf = (birth: number | null | undefined, y: number) => (birth && y >= birth ? y - birth : null)
@@ -47,3 +47,17 @@ export async function editRecord(go: Go, id: number, focus?: Draft['focus'], ste
 }
 export const dropDraft = async () => { await db.photos.where('itemId').equals(DRAFT).delete(); await delKV('draft') }
 export const titleOf = (x: Item) => x.title || '無題の記録'
+
+/** 曲ごとに、その曲を添えた経験をまとめる。1つの経験に曲がいくつあっても、それぞれの曲の所に入る。
+    同じ曲かどうかは題名と歌手で見る（手で書いた曲と、探して選んだ曲を同じ行にまとめるため）。新しく添えた順 */
+export interface SongGroup { k: string; song: Song; xs: Item[] }
+export const songLabel = (s: Song) => [s.title, s.artist].filter(Boolean).join(' / ')
+export function songGroups(items: Item[]): SongGroup[] {
+  const m = new Map<string, SongGroup>()
+  for (const x of items) for (const s of songsOf(x)) {
+    const k = songLabel(s), g = m.get(k)
+    if (!g) m.set(k, { k, song: s, xs: [x] })
+    else { if (!g.xs.includes(x)) g.xs.push(x); if (!(g.song.tid && g.song.cid) && s.tid && s.cid) g.song = s }
+  }
+  return [...m.values()].map(g => ({ ...g, xs: [...g.xs].sort((a, b) => b.id - a.id) })).sort((a, b) => b.xs[0].id - a.xs[0].id)
+}

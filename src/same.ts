@@ -1,7 +1,7 @@
 /* 並べて比べる時の「同じところ」と「違うところ」。本人が入力した★と札（分野・気持ち・きっかけ・人・効いたこと・曲）を
    突き合わせて分けるだけで、言葉の案や診断は出さない。どう読むか、共通点をどう書くかは本人。 */
 import { ASPECTS, CUE, FIELDS, feelingOf } from './config'
-import type { Item } from './db'
+import { songsOf, type Item } from './db'
 
 /** 並べられる数の上限（PCの幅で、横に読める数） */
 export const COMPARE_MAX = 4
@@ -13,7 +13,7 @@ export const TAG_ROWS: TagRow[] = [
   { key: 'field', label: '分野', of: x => (x.field !== null && x.field !== undefined && FIELDS[x.field] ? [FIELDS[x.field]] : []) },
   { key: 'feelings', label: '気持ち', of: x => (x.feelings ?? []).map(k => feelingOf(k)?.label).filter(Boolean) as string[] },
   ...ASPECTS.map(a => ({ key: 'a:' + a.key, label: a.label, of: (x: Item) => x.aspects?.[a.key] ?? [] })),
-  ...(CUE === 'music' ? [{ key: 'song', label: '曲', of: (x: Item) => (x.song?.title ? [x.song.title] : []) }] : []),
+  ...(CUE === 'music' ? [{ key: 'song', label: '曲', of: (x: Item) => [...new Set(songsOf(x).map(s => s.title))] }] : []),
 ]
 
 /** 選ぶ画面のしぼり込み：２つ以上の経験に同じ札があるものだけ */

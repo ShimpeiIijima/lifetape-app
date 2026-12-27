@@ -19,22 +19,32 @@ export function MusicPlayer({ song }: { song: Song }) {
     </div>
   )
 }
-/** 経験の詳細に出す「この頃の音楽」の行。押すと試聴の枠に替わる */
-export function SongRow({ song }: { song: Song }) {
-  const [open, setOpen] = useState(false)
-  if (!song.title) return null
-  if (open && canPlay(song)) return <div className="mt-3"><MusicPlayer song={song} /></div>
-  const inner = (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className="t-cap block">この頃の音楽</span>
-        <span className="block font-semibold leading-snug">{song.title}</span>
-        <span className="t-cap block">{song.artist}</span>
-      </span>
-      {canPlay(song) ? <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-btn text-btnfg">▶</span> : null}
-    </>
+/** 経験の詳細に出す「この頃の音楽」。添えた曲を1行ずつ並べ、押した曲だけが試聴の枠に替わる（鳴らすのは一度に1曲） */
+export function SongRows({ songs }: { songs: Song[] }) {
+  const [open, setOpen] = useState<number | null>(null)
+  if (!songs.length) return null
+  return (
+    <div className="songrows glass mt-3 px-4 py-3">
+      <span className="t-cap block">この頃の音楽{songs.length > 1 ? '　' + songs.length + '曲' : ''}</span>
+      {songs.map((song, i) => {
+        const inner = (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold leading-snug">{song.title}</span>
+              <span className="t-cap block">{song.artist}</span>
+            </span>
+            {canPlay(song) ? <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-btn text-btnfg">{open === i ? '×' : '▶'}</span> : null}
+          </>
+        )
+        return (
+          <div key={i} className="songline">
+            {canPlay(song)
+              ? <Tap className="flex w-full items-center gap-3 text-left cursor-pointer" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} aria-label={open === i ? song.title + 'の試聴を閉じる' : song.title + 'を試聴する'}>{inner}</Tap>
+              : <div className="flex items-center gap-3">{inner}</div>}
+            {open === i ? <div className="mt-2"><MusicPlayer song={song} /></div> : null}
+          </div>
+        )
+      })}
+    </div>
   )
-  return canPlay(song)
-    ? <Tap className="glass mt-3 flex w-full items-center gap-3 px-4 py-3 text-left cursor-pointer" onClick={() => setOpen(true)} aria-label={song.title + 'を試聴する'}>{inner}</Tap>
-    : <div className="glass mt-3 flex items-center gap-3 px-4 py-3">{inner}</div>
 }
