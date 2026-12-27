@@ -2,7 +2,7 @@
    説明文や常設の写真置き場は置かない。写真は画面のどこに置いても新しい経験が始まり、強調はドラッグ中だけ。 */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
-import { AutoPlayer, songText } from '../cue/music'
+import { MusicPlayer, canPlay, songText } from '../cue/music'
 import { today, useDraft, useIntro, useItems, useSettings, type Item, type Photo } from '../db'
 import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, titleOf } from '../lib'
 import { Thumb, usePhotoIndex } from '../photos'
@@ -37,7 +37,7 @@ const Tri = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentC
 /** きょうの音楽。押すと別の画面へ移らず、その場で試聴の枠と、その曲を添えた経験が開く */
 function Today({ songs, photo, holder, open, setOpen, another, photos }: { songs: Item[]; photo?: Photo; holder: Item; open: boolean; setOpen: (v: boolean) => void; another?: () => void; photos: ReturnType<typeof usePhotoIndex> }) {
   const { go } = useNav()
-  const song = songs[0].song, tone = toneOf(decadeOf(holder.year))
+  const song = (songs.find(x => canPlay(x.song)) ?? songs[0]).song, tone = toneOf(decadeOf(holder.year))
   return (
     <section className="today" aria-label="きょうの音楽" style={{ '--tone': tone } as React.CSSProperties}>
       <div className="wide">
@@ -47,7 +47,7 @@ function Today({ songs, photo, holder, open, setOpen, another, photos }: { songs
           <b>{song.title}</b>
           {song.artist ? <span className="artist">{song.artist}</span> : null}
           <span className="btns">
-            <button type="button" className="listen" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '閉じる' : <><Tri />{song.sid ? '聴いて思い出す' : 'この曲の経験を見る'}</>}</button>
+            <button type="button" className="listen" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '閉じる' : <><Tri />{canPlay(song) ? '聴いて思い出す' : 'この曲の経験を見る'}</>}</button>
             {another ? <button type="button" className="other" onClick={another}>ほかの曲にする</button> : null}
           </span>
         </div>
@@ -55,7 +55,7 @@ function Today({ songs, photo, holder, open, setOpen, another, photos }: { songs
       </div>
       {open ? (
         <div className="opened">
-          {song.sid ? <AutoPlayer key={song.sid} sid={song.sid} /> : null}
+          {canPlay(song) ? <MusicPlayer key={song.tid} song={song} /> : null}
           <div className="shelfhead"><h2>この曲を添えた経験　<span className="n">{songs.length}件</span></h2></div>
           <div className="sqshelf">
             {songs.map(x => {
@@ -134,7 +134,7 @@ export default function Home() {
             <div className="pane">
               <span className="cap">音楽から思い出す</span>
               <b>その頃の曲を聴いて、思い出す</b>
-              <span className="btns"><button type="button" className="listen" onClick={() => go({ name: 'cue' })}>年代を選ぶ</button></span>
+              <span className="btns"><button type="button" className="listen" onClick={() => go({ name: 'cue' })}>曲を探す</button></span>
             </div>
           </div>
         </section>

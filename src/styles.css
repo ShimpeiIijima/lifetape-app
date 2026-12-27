@@ -455,6 +455,8 @@ b, strong { font-weight: 600; }
 .rec .pthumb button { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgb(0 0 0 / .62); color: #fff; cursor: pointer; }
 .rec .addp { font-size: 2.25rem; font-weight: 300; color: var(--muted); cursor: pointer; }
 .rec .addp:hover { color: var(--fg); }
+.rec .songfind, .rec .songform { margin-top: 12px; }
+.rec .tags:empty + .songfind, .rec .tags:empty + .songform { margin-top: 0; }
 /* ★8つを1ページに並べる */
 .rec .starrow { display: grid; grid-template-columns: minmax(0, 1fr) 12em auto 12em auto; align-items: center; gap: 18px; min-height: clamp(46px, 6.8vh, 68px); padding: 4px 22px; border-bottom: 1px solid var(--line); }
 .rec .starrow b { font-size: clamp(20px, 1.6vw, 22px); font-weight: 600; }
@@ -532,8 +534,7 @@ b, strong { font-weight: 600; }
 .today .other { background: rgb(255 255 255 / .18); color: #fff; }
 .today .tagline { position: absolute; right: 16px; bottom: 16px; max-width: calc(100% - 468px); padding: 8px 14px; border-radius: 10px; font-size: 0.8125rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgb(22 22 24 / .46); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
 .today .opened { margin-top: 16px; }
-.autoplayer .frame { height: 152px; border-radius: 14px; overflow: hidden; background: var(--field); }
-.autoplayer iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; }
+.musicplayer iframe { display: block; width: 100%; height: 175px; border: 0; border-radius: 12px; background: var(--field); }
 .today .shelfhead .n { font-weight: 400; color: var(--muted); }
 .addsq .pic { display: grid; place-items: center; background: var(--field); }
 .addsq .plus { font-size: 3.5rem; font-weight: 300; line-height: 1; color: var(--muted); }
@@ -545,3 +546,22 @@ b, strong { font-weight: 600; }
   .today .btns button { height: 44px; padding: 0 16px; font-size: 0.9375rem; }
   .today .tagline { left: 12px; right: auto; top: 12px; bottom: auto; max-width: calc(100% - 24px); }
 }
+
+/* ---- 曲を探す欄と候補の行（design/mockups/39-today-music/SPEC.md）。入力画面と「音楽から思い出す」で共通 ---- */
+.songfind { display: grid; gap: 8px; }
+.songfind input.line { width: 100%; height: 50px; padding: 0 16px; border-radius: 14px; background: var(--field); border: 0; outline: 0; font-size: 1.1875rem; color: var(--fg); }
+.songfind input.line:focus-visible { outline: 3px solid #0071e3; outline-offset: 2px; }
+.songfind .hint { display: block; font-size: 0.9375rem; color: var(--muted); }
+.songfind .hits { border-top: 1px solid var(--edge, #d2d2d7); }
+.songhit { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 6px 8px; border-bottom: 1px solid var(--edge, #d2d2d7); text-align: left; cursor: pointer; }
+.songhit:hover, .songhit[aria-selected=true] { background: var(--field); }
+.songhit b { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.songhit small, .songhit .y { font-size: 0.8125rem; color: var(--muted); }
+.songhit .y { flex: none; }
+.textlink { margin-left: 10px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cuefind { max-width: 760px !important; }
+.cuefind .songfind { margin-top: 18px; }
+.cuenow { margin-top: 28px; }
+.cuenow h2 { margin-bottom: 12px; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+.cuenow h2 small { font-size: 0.9375rem; font-weight: 400; color: var(--muted); }
+.cuego { display: block; height: 56px; margin-top: 18px; padding: 0 32px; border-radius: 28px; background: var(--btn); color: var(--btnfg); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }

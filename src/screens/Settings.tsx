@@ -57,7 +57,7 @@ export default function Settings() {
       <InstallHint />
       <Head>記録の扱い</Head>
       <Sub>記録（経験 {items.length} 件、{WORDS.axis} {axes.length} 件）は、この端末だけに保存されます。評価や分析のための送信はありません。</Sub>
-      {CUE === 'music' ? <Sub>音楽を試聴する時は、Spotifyのプレーヤーを読み込むためSpotifyに接続します。あなたが書いた内容は送られません。</Sub> : null}
+      {CUE === 'music' ? <Sub>曲を探す時は、探すために打った言葉が Apple に送られます。試聴する時は、Apple Music の枠を読み込むため Apple に接続します。経験に書いた内容や写真は送られません。</Sub> : null}
       <Sub>家族などと共用の端末では、ほかの人が記録を読める場合があります。</Sub>
       {kept !== null ? <Sub>{kept ? '端末が記録を保ち続ける設定になっています。' : '端末の判断で記録が消えることがあります。ホーム画面に追加して開くと、消えにくくなります。'}</Sub> : null}
       <Head>控え</Head>

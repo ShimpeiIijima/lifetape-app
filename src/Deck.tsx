@@ -1,5 +1,5 @@
 /* 写真のレコードプレーヤー。写真の部品（本体・盤・アーム）を重ねて動かす。
-   音は出さず、動きは音楽と同期しない（Spotifyの決まりに合わせている）。 */
+   音は出さず、動きは音楽と同期しない（音楽の枠にほかの音や動きを重ねない決まり）。 */
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { toneOf } from './config'

@@ -2,7 +2,8 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
 
-export interface Song { title: string; artist: string; sid: string }
+/** 曲。tid・cid は Apple Music の曲とアルバムの番号（試聴の枠に使う）、year は発売年。sid は以前の版の名残で、いまは使わない */
+export interface Song { title: string; artist: string; sid: string; tid?: number; cid?: number; year?: number }
 export interface Item {
   id: number
   year: number

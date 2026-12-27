@@ -36,7 +36,7 @@ export default function Start() {
         <input id="birth" className="input" type="number" inputMode="numeric" min={1920} max={2020} placeholder="例：1968" value={birth} onChange={e => setBirth(e.target.value)} />
       </label>
       <Btn onClick={begin} className="mt-6">はじめる</Btn>
-      <Sub>記録はこの端末だけに残り、どこにも送られません。{CUE === 'music' ? '音楽を試聴する時だけ、Spotifyのプレーヤーに接続します。' : ''}</Sub>
+      <Sub>記録はこの端末だけに残り、どこにも送られません。{CUE === 'music' ? '曲を探す時は打った言葉が Apple に送られ、試聴する時は Apple Music の枠を読み込みます。' : ''}</Sub>
     </>
   )
 }

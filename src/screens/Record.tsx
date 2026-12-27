@@ -4,8 +4,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ASPECTS, CUE, FEELINGS, FIELDS, SCALES, WORDS, decadeOf, toneOf } from '../config'
-import { SONGS } from '../cue/songs'
-import { trackId } from '../cue/music'
+import { songOf } from '../cue/apple'
+import { SongSearch } from '../cue/SongSearch'
 import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
 import { ageText, editRecord } from '../lib'
 import { addPhotos, usePhotoUrls } from '../photos'
@@ -31,7 +31,7 @@ function Form({ init }: { init: Draft }) {
   const [f, setF] = useState(init)
   const [step, setStep] = useState(Math.min(3, Math.max(0, init.step ?? 0)))
   const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
-  const [manual, setManual] = useState(!!init.song.title && !SONGS.some(s => s[1] === init.song.title))
+  const [manual, setManual] = useState(false)
   const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
   const [saved, setSaved] = useState<number | null>(null)
   const [hover, setHover] = useState<[string, number] | null>(null)
@@ -72,18 +72,16 @@ function Form({ init }: { init: Draft }) {
   const now = new Date().getFullYear(), from = birth ? decadeOf(birth) : 1940
   const decades: number[] = []; for (let d = from; d <= now; d += 10) decades.push(d)
   const years = dec === null ? [] : Array.from({ length: 10 }, (_, k) => dec + k).filter(y => y <= now && (!birth || y >= birth))
-  const cands = f.year ? SONGS.filter(s => Math.abs(s[0] - (f.year as number)) <= 2).sort((a, b) => Math.abs(a[0] - (f.year as number)) - Math.abs(b[0] - (f.year as number))).slice(0, 3) : []
   const rated = SCALES.filter(sc => f.scales[sc.key] !== undefined).length
 
   const save = async (): Promise<number | null> => {
-    const title = f.title.trim(), sid = f.link ? trackId(f.link) : f.song.sid
+    const title = f.title.trim()
     const need = (at: number, id: string, text: string) => { toast(text); setStep(at); setTimeout(() => document.getElementById(id)?.focus(), 80); return null }
     if (!f.year) return need(0, 'title', '「いつごろ」を選んでください')
-    if (music && f.entry === 'cue' && !f.song.title.trim()) { setManual(true); return need(1, 'stitle', '音楽の題名を入れてください') }
-    if (f.link && !sid) { setManual(true); return need(1, 'slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください') }
+    if (music && f.entry === 'cue' && !f.song.title.trim()) return need(1, manual ? 'stitle' : 'ssearch', '音楽を選んでください')
     const data = {
       year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {},
-      song: { title: f.song.title.trim(), artist: f.song.artist.trim(), sid: sid || '' },
+      song: { ...f.song, title: f.song.title.trim(), artist: f.song.artist.trim(), sid: '' },
     }
     try {
       let id = f.id
@@ -137,24 +135,19 @@ function Form({ init }: { init: Draft }) {
     )
   }
 
+  const none = { title: '', artist: '', sid: '' }
   const songBlock = !music ? null : (
     <Row name="音楽">
+      <div className="tags">
+        {f.song.title ? <button type="button" className="tag" aria-pressed={true} aria-label={f.song.title + 'を外す'} onClick={() => set({ song: none })}>{f.song.title}{f.song.artist ? <small>{f.song.artist}</small> : null}</button> : null}
+      </div>
       {!manual ? (
-        <div className="tags">
-          {f.song.title && !cands.some(s => s[1] === f.song.title) ? <button type="button" className="tag" aria-pressed={true} onClick={() => set({ song: { title: '', artist: '', sid: '' } })}>{f.song.title}</button> : null}
-          {cands.map(s => {
-            const on = f.song.title === s[1]
-            return <button key={s[1]} type="button" className="tag" aria-pressed={on} onClick={() => set({ link: '', song: on ? { title: '', artist: '', sid: '' } : { title: s[1], artist: s[2], sid: s[3] } })}>{s[1]}<small>{s[2]}</small></button>
-          })}
-          <button type="button" className="tag plain" onClick={() => setManual(true)}>ほかの曲を書く</button>
-        </div>
+        <SongSearch picked={f.song.tid} onPick={h => set({ song: songOf(h) })} after={<button type="button" className="textlink" onClick={() => setManual(true)}>見つからない時は、手で書く</button>} />
       ) : (
         <div className="songform">
-          <input id="stitle" className="line" maxLength={80} value={f.song.title} placeholder="曲の題名" aria-label="曲の題名" onChange={e => set({ song: { ...f.song, title: e.target.value } })} />
-          <input id="sartist" className="line" maxLength={80} value={f.song.artist} placeholder="歌手（任意）" aria-label="歌手" onChange={e => set({ song: { ...f.song, artist: e.target.value } })} />
-          <input id="slink" className="line" inputMode="url" placeholder="Spotifyの曲のリンク（任意。貼ると試聴できます）" aria-label="Spotifyの曲のリンク"
-            value={f.link || (f.song.sid ? 'https://open.spotify.com/track/' + f.song.sid : '')} onChange={e => set({ link: e.target.value.trim(), song: { ...f.song, sid: '' } })} />
-          {cands.length ? <button type="button" className="tag plain" onClick={() => setManual(false)}>候補から選ぶ</button> : null}
+          <input id="stitle" className="line" maxLength={80} value={f.song.title} placeholder="曲の題名" aria-label="曲の題名" onChange={e => set({ song: { title: e.target.value, artist: f.song.artist, sid: '' } })} />
+          <input id="sartist" className="line" maxLength={80} value={f.song.artist} placeholder="歌手（任意）" aria-label="歌手" onChange={e => set({ song: { title: f.song.title, artist: e.target.value, sid: '' } })} />
+          <span className="hint">手で書いた曲は、題名だけが残ります（試聴の枠は出ません）。<button type="button" className="textlink" onClick={() => setManual(false)}>探して選ぶ</button></span>
         </div>
       )}
     </Row>
