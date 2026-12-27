@@ -3,7 +3,8 @@ import { CUE, WORDS, decadeOf } from '../config'
 import { db, getKV, lastOf, pairKey, setKV, today, useAxes, useItems, useSettings, type Item } from '../db'
 import { editRecord, newRecord, titleOf } from '../lib'
 import { useNav } from '../nav'
-import { BackBtn, Btn, Head, Jacket, Sub, Tap, Title } from '../ui'
+import { Tape } from '../Cassette'
+import { BackBtn, Btn, Head, Sub, Tap, Title } from '../ui'
 import { Thumb, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
 import { KindCompare, ScaleCompare } from '../Scales'
@@ -64,7 +65,7 @@ export function Compare({ ids }: { ids: number[] }) {
   }
   const top = (x: Item) => (
     <div className="flex items-center gap-2.5">
-      <Jacket dec={decadeOf(x.year)} className="w-10 flex-none" sizes="40px" />
+      <span className="w-14 flex-none"><Tape dec={decadeOf(x.year)} /></span>
       <span className="min-w-0"><b className="block text-[0.9375rem] leading-snug">{titleOf(x)}</b><span className="t-cap">{x.year}年</span></span>
     </div>
   )

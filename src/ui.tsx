@@ -1,10 +1,6 @@
-import type { Photo } from './db'
-import { Thumb } from './photos'
 /* 画面で共通に使う部品 */
 import { motion, type HTMLMotionProps } from 'motion/react'
 import type { ReactNode } from 'react'
-import { toneOf } from './config'
-import { coverOf, Pic } from './pic'
 
 const tap = { whileTap: { scale: 0.97 }, transition: { type: 'spring', stiffness: 500, damping: 30 } } as const
 
@@ -19,19 +15,6 @@ export function Tap(p: HTMLMotionProps<'button'>) {
 export const Title = ({ children }: { children: ReactNode }) => <h1 className="t-title mt-1 mb-3">{children}</h1>
 export const Head = ({ children }: { children: ReactNode }) => <h2 className="t-head mt-8 mb-2">{children}</h2>
 export const Sub = ({ children }: { children: ReactNode }) => <p className="t-sub my-2 pre">{children}</p>
-
-/** 年代のアルバムのジャケット。写真の表紙に、年代の帯を重ねる */
-/** photo を渡すと本人の写真がジャケットになる。null なら年代の色の面。渡さなければ年代の表紙 */
-export function Jacket({ dec, count, layoutId, className = '', sizes = '160px', eager, photo }: { dec: number; count?: number; layoutId?: string; className?: string; sizes?: string; eager?: boolean; photo?: Photo | null }) {
-  const cv = coverOf(dec)
-  return (
-    <motion.span layoutId={layoutId} className={'jacket ' + className} style={{ '--tone': toneOf(dec) } as React.CSSProperties}
-      transition={{ type: 'spring', stiffness: 260, damping: 30 }} aria-hidden="true">
-      {photo ? <Thumb photo={photo} /> : photo === null ? <span className="plain" /> : <Pic data={cv.pic} sizes={sizes} style={cv.zoom ? { transform: cv.zoom } : undefined} eager={eager} />}
-      <span className="obi"><i /><b>{[...String(dec), '年', '代'].map((ch, i) => <span key={i}>{ch}</span>)}</b>{count ? <u>{count}</u> : null}</span>
-    </motion.span>
-  )
-}
 
 /** 行の形のボタン（左に小さなジャケットか記号、右に矢印） */
 export function Row({ lead, title, sub, onClick, trail = '›', pressed, label }: { lead?: ReactNode; title: ReactNode; sub?: ReactNode; onClick: () => void; trail?: ReactNode; pressed?: boolean; label?: string }) {

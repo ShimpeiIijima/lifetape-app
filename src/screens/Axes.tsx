@@ -3,7 +3,8 @@ import { KINDS, WORDS, decadeOf } from '../config'
 import { db, lastOf, today, useAxes, useItems, useSettings, type Item } from '../db'
 import { metaOf, titleOf } from '../lib'
 import { useNav } from '../nav'
-import { BackBtn, Btn, Head, Jacket, Row, Sub, Tap, Title } from '../ui'
+import { Tape } from '../Cassette'
+import { BackBtn, Btn, Head, Row, Sub, Tap, Title } from '../ui'
 
 /* ---- 基準の言葉の一覧 ---- */
 export function Axes() {
@@ -64,7 +65,7 @@ export function AxisPage({ id }: { id: number }) {
       </label>
       <Btn kind="line" onClick={async () => { const v = (next ?? a.next).trim(); await db.axes.update(id, { next: v }); toast(v ? '残しました' : '空のまま残しました') }}>「次にやるなら」を残す</Btn>
       <Head>元になった経験</Head>
-      {src.length ? src.map(x => <Row key={x.id} lead={<Jacket dec={decadeOf(x.year)} className="w-12 flex-none" sizes="48px" />} title={titleOf(x)} sub={metaOf(x, st.birth)} onClick={() => go({ name: 'detail', id: x.id })} />) : <Sub>元の経験は消されています。</Sub>}
+      {src.length ? src.map(x => <Row key={x.id} lead={<span className="w-14 flex-none"><Tape dec={decadeOf(x.year)} /></span>} title={titleOf(x)} sub={metaOf(x, st.birth)} onClick={() => go({ name: 'detail', id: x.id })} />) : <Sub>元の経験は消されています。</Sub>}
       {src.length === 2 ? <Btn kind="quiet" onClick={() => go({ name: 'compare', ids: a.ids.slice() })}>２つを並べて読み直す</Btn> : null}
       <details id="revise" className="card mt-4 px-4 py-1" open={fromTalk}>
         <summary className="flex min-h-[54px] items-center justify-between font-semibold">言葉を直す<span aria-hidden="true" className="text-muted">＋</span></summary>

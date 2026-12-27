@@ -2,7 +2,8 @@ import { motion } from 'motion/react'
 import { CUE, WORDS } from '../config'
 import { getKV, setKV, type Settings } from '../db'
 import { useNav } from '../nav'
-import { Btn, Jacket, Sub } from '../ui'
+import { Tape } from '../Cassette'
+import { Btn, Sub } from '../ui'
 import { InstallHint } from './Settings'
 
 export default function Start() {
@@ -14,12 +15,12 @@ export default function Start() {
   }
   return (
     <>
-      <div className="relative mx-auto mt-6 mb-9 h-[62vw] max-h-[300px] w-[86%]">
+      <div className="starttapes relative mx-auto mt-10 mb-6 h-[46vw] max-h-[230px] w-[86%] max-w-[520px]">
         {[1970, 1990, 1980].map((dec, i) => (
-          <motion.div key={dec} className="absolute top-0 h-full aspect-square" style={{ left: ['0%', '34%', '14%'][i], zIndex: i }}
+          <motion.div key={dec} className="absolute top-0 w-[62%]" style={{ left: ['0%', '38%', '19%'][i], zIndex: i }}
             initial={{ opacity: 0, y: 30, rotate: 0 }} animate={{ opacity: 1, y: [8, 14, 0][i], rotate: [-7, 6, -1][i], scale: [0.86, 0.86, 1][i] }}
             transition={{ type: 'spring', stiffness: 140, damping: 16, delay: 0.1 + i * 0.12 }}>
-            <Jacket dec={dec} sizes="300px" eager className="h-full" />
+            <Tape dec={dec} />
           </motion.div>
         ))}
       </div>
