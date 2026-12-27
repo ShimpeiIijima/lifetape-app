@@ -599,3 +599,28 @@ b, strong { font-weight: 600; }
 .whonote { margin-top: 18px; font-size: 1.0625rem; color: #86868b; }
 @media (max-width: 700px) { .whoform { padding: 20px 4px; gap: 16px; } .whogo { flex: 1; margin-left: 0; } .whonote { font-size: 0.9375rem; } .rec .agebox .hint { margin-left: 0; } }
 @media (prefers-color-scheme: dark) { .whoform { border-color: #38383a; } .whoform input { background: #2c2c2e; } }
+
+/* ---- 自由に書けるメモ（Memo.tsx）。広い入力欄の下に、書式の操作を1列に並べる。見本はなく、入力画面にそろえて補った ---- */
+.memobox { border-bottom: 1px solid var(--line, var(--edge)); }
+.memotext { font-size: 1.0625rem; line-height: 1.75; overflow-wrap: anywhere; }
+.memotext ul { list-style: disc; padding-left: 1.5em; } .memotext ol { list-style: decimal; padding-left: 1.7em; }
+.memotext a { color: #0071e3; text-decoration: underline; text-underline-offset: 3px; }
+.memotext font[size="2"] { font-size: 0.8125rem; } .memotext font[size="3"] { font-size: 1.0625rem; } .memotext font[size="5"] { font-size: 1.5rem; } .memotext font[size="6"] { font-size: 1.875rem; }
+.memotext.edit { min-height: clamp(180px, 34vh, 360px); max-height: 52vh; overflow-y: auto; padding: 20px 22px; outline: 0; font-size: 1.1875rem; cursor: text; }
+.memotext.edit[data-empty]::before { content: attr(data-placeholder); color: #b0b0b6; pointer-events: none; }
+.memotext.edit:focus-visible { box-shadow: inset 0 0 0 3px #0071e3; border-radius: 4px; }
+.memobox .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 8px 14px; border-top: 1px solid var(--rest, var(--edge)); }
+.memobox .tools > i { width: 1px; height: 22px; margin: 0 8px; background: var(--line, var(--edge)); }
+.memobox .tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; font-size: 1.125rem; color: var(--muted); cursor: pointer; }
+.memobox .tool:hover, .memobox .tool[aria-pressed=true] { background: var(--face, var(--field)); color: var(--fg); }
+.memobox .tool b { font-weight: 700; } .memobox .tool em { font-style: italic; font-family: Georgia, serif; } .memobox .tool u { text-underline-offset: 3px; }
+.memobox .tool small { font-size: .62em; } .memobox .tc { border-bottom: 3px solid #c9302c; line-height: 1.1; font-weight: 600; } .memobox .tn { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.memobox .pop { position: relative; }
+.memobox .menu { position: absolute; left: 0; bottom: 50px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 14px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / .18), 0 0 0 1px rgb(0 0 0 / .06); }
+.memobox .menu button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; white-space: nowrap; cursor: pointer; }
+.memobox .menu button:hover { background: var(--face, var(--field)); }
+.memobox .sw { display: block; width: 22px; height: 22px; margin: auto; border-radius: 50%; }
+.rec[data-step="4"] .rows { border-top: 1px solid var(--line); }
+.memocard .memotext { margin-top: 6px; }
+@media (max-width: 700px) { .memotext.edit { padding: 14px 6px; font-size: 1.0625rem; } .memobox .tools { padding: 6px 0; } .memobox .tool { width: 40px; } .memobox .tools > i { margin: 0 3px; } }
+@media (prefers-color-scheme: dark) { .memotext font[color="#1d1d1f"] { color: inherit; } .memobox .menu { background: #2c2c2e; } }
