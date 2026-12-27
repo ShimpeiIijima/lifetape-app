@@ -50,19 +50,11 @@ export function Memo({ text }: { text: string }) {
     </span>
   )
 }
-/** カセットに直接書いた年代。ラベルの窓の下・中央に、紙テープと同じ書体とばらつきで書く（真平 12/27 23:01）。言葉は config.ts の CASSETTE.decade.text */
+/** カセットに書く年代の数字。ラベルの窓の下・中央に「- 1970 -」の形で、年代ごとの書体で書く（真平 12/27 23:53。値は config.ts の CASSETTE.decade） */
 export function DecadeInk({ dec }: { dec: number }) {
-  const text = D.text(dec)
-  const chars = useMemo(() => {
-    const r = rng(seedOf(text) + 1), u = (x: number) => (r() * 2 - 1) * x
-    return [...text].map(ch => ({ ch, dy: u(M.dy), rot: u(M.rot), sc: 1 + u(M.scale) }))
-  }, [text])
+  const f = D.fonts[Math.min(2020, Math.max(1970, dec))]
   return (
-    <span className="decink" style={{ left: D.side + '%', right: D.side + '%', top: D.top + '%', height: D.height + '%' }}>
-      <span style={{ transform: 'rotate(' + D.line + 'deg) skewX(' + M.skew + 'deg)' }}>
-        {chars.map((c, i) => <span key={i} style={{ transform: 'translateY(' + c.dy.toFixed(2) + 'em) rotate(' + c.rot.toFixed(1) + 'deg) scale(' + c.sc.toFixed(2) + ')' }}>{c.ch}</span>)}
-      </span>
-    </span>
+    <span className="decink" style={{ left: D.side + '%', right: D.side + '%', top: D.top + '%', height: D.height + '%', fontFamily: '"' + f.family + '", sans-serif', fontWeight: f.weight, letterSpacing: f.gap + 'em', fontSize: 'max(8.5px, ' + (D.size * f.k).toFixed(2) + 'cqw)' }}>{D.text(dec)}</span>
   )
 }
 /** なぐり書きの線をゆらすフィルタ。アプリに1つだけ置く（大きいカセット用と、小さいカセット用） */
@@ -75,7 +67,7 @@ export const InkFilters = () => (
   </svg>
 )
 
-/** spin: リールを回すか。memo: 紙テープに書く言葉（なければ貼らない）。年代はラベルに手書きで入る（plain で書かない。ごく小さいカセットでは CSS で隠す） */
+/** spin: リールを回すか。memo: 紙テープに書く言葉（なければ貼らない）。年代の数字がラベルに入る（plain で書かない。ごく小さいカセットでは CSS で隠す） */
 export function Tape({ dec, spin, memo, plain }: { dec: number | null; spin?: boolean; memo?: string; plain?: boolean }) {
   const src = shellOf(dec)
   return (

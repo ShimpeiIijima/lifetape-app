@@ -57,7 +57,7 @@ export interface Draft {
 }
 /** asked: 使い始めに生まれ年を聞いたか（答えた・飛ばしたのどちらでも true）。
     remind: もう一度10問に答える日（YYYY-MM-DD）。その日以降に開くと、ホームで知らせる。remindLater: 知らせを「あとで」にした日（その日は出さない） */
-export interface Settings { started: boolean; birth: number | null; asked?: boolean; remind?: string | null; remindLater?: string }
+export interface Settings { started: boolean; birth: number | null; asked?: boolean; hand?: string; remind?: string | null; remindLater?: string }
 /** もう一度答えた10問の1回分。最初の答え（kv の intro）は書き換えず、回ごとに足していく */
 export interface IntroRound { date: string; answers: Record<string, number> }
 interface KV { key: string; value: unknown }
