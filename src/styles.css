@@ -535,7 +535,7 @@ b, strong { font-weight: 600; }
 .today .tagline { position: absolute; right: 16px; bottom: 16px; max-width: calc(100% - 468px); padding: 8px 14px; border-radius: 10px; font-size: 0.8125rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgb(22 22 24 / .46); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); }
 .today .opened { margin-top: 16px; }
 .musicplayer iframe { display: block; width: 100%; height: 175px; border: 0; border-radius: 12px; background: var(--field); }
-.today .shelfhead .n { font-weight: 400; color: var(--muted); }
+.shelfhead .n { font-weight: 400; color: var(--muted); }
 .addsq .pic { display: grid; place-items: center; background: var(--field); }
 .addsq .plus { font-size: 3.5rem; font-weight: 300; line-height: 1; color: var(--muted); }
 @media (max-width: 899px) {
@@ -559,9 +559,26 @@ b, strong { font-weight: 600; }
 .songhit small, .songhit .y { font-size: 0.8125rem; color: var(--muted); }
 .songhit .y { flex: none; }
 .textlink { margin-left: 10px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.cuefind { max-width: 760px !important; }
-.cuefind .songfind { margin-top: 18px; }
 .cuenow { margin-top: 28px; }
 .cuenow h2 { margin-bottom: 12px; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
 .cuenow h2 small { font-size: 0.9375rem; font-weight: 400; color: var(--muted); }
-.cuego { display: block; height: 56px; margin-top: 18px; padding: 0 32px; border-radius: 28px; background: var(--btn); color: var(--btnfg); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+.musicpage { max-width: 1180px !important; }
+.musicpage .songfind { margin-top: 14px; max-width: 760px; }
+.musicpage .songfind input.line { height: 52px; border-radius: 12px; }
+.musicpage .cuenow { margin-bottom: 8px; }
+.songshelf { margin-top: 4px; }
+.songshelf .musicplayer { max-width: 760px; }
+.songlist { border-top: 1px solid var(--edge); }
+.songitem { border-bottom: 1px solid var(--edge); }
+.songitem .songshelf { padding: 4px 0 24px; }
+.songrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; padding: 10px 4px; text-align: left; cursor: pointer; }
+.songrow:hover { background: var(--field); }
+.songrow .names { flex: 1; min-width: 0; }
+.songrow b { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songrow small, .songrow .n { font-size: 0.8125rem; color: var(--muted); }
+.songrow .n { flex: none; }
+.songrow .minis { flex: none; display: flex; gap: 4px; }
+.songrow .mini { position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; }
+.songrow .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nosong { margin-top: 28px; font-size: 1.0625rem; color: var(--muted); }
+@media (min-width: 900px) { .page:has(.musicpage) { padding: 36px 48px 44px; } .musicpage .t-title { font-size: 2.125rem; font-weight: 700; } }

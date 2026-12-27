@@ -29,7 +29,7 @@ try {
   await tap('得意でなくても、楽な方がいい'); await p.waitForSelector('text=2 / 10'); await p.waitForTimeout(500); await tap('どちらとも言えない'); await p.waitForSelector('text=3 / 10'); await p.waitForTimeout(500); await tap('あとで続ける'); await p.waitForSelector('.home'); await shot('02-home-empty')
   // 音楽から
   await p.waitForSelector('.today'); await shot('03b-home-empty'); await tap('曲を探す'); await p.waitForSelector('#ssearch'); await shot('03c-cue'); await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap()
-  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await tap('音楽から思い出す'); await p.waitForSelector('#ssearch')
+  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('#ssearch'); await p.waitForSelector('.nosong')
   await p.fill('#ssearch', 'Get Wi'); await p.locator('.songhit').first().tap(); await p.waitForSelector('.musicplayer iframe'); await shot('03-music')
   await tap('この曲で思い出した経験を足す'); await p.waitForSelector('.rec')
   // 経験の年は、曲の発売年から決めない（真平 12/27 21:03）
@@ -92,10 +92,10 @@ try {
   const intro = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('intro'); q.onsuccess = () => res(q.result.value) } }))
   assert.deepEqual(intro, { q1: 1, q2: -1, q3: 0, q4: 1, q5: 1, q6: 0, q7: 0, q8: 1, q9: 0, q10: 1 })
   // 音楽のタブ
-  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.musicgroup'); assert.equal(await p.getByRole('tab').count(), 2); await shot('15-music-tab')
+  await p.getByRole('navigation').getByRole('button', { name: '音楽' }).tap(); await p.waitForSelector('.songrow'); assert.equal(await p.locator('.songrow').count(), 2); assert((await p.locator('.songrow').first().innerText()).includes('First Love')); await p.locator('.songrow').nth(1).tap(); await p.waitForSelector('.songitem .musicplayer iframe'); assert(await p.locator('text=この曲を添えた経験').isVisible()); await shot('15-music-tab')
   // PCの幅
   await p.setViewportSize({ width: 1280, height: 800 })
-  await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
+  await p.locator('.songrow').first().click(); await p.waitForSelector('.songitem .musicplayer iframe'); await shot('pc-0-music'); await p.getByRole('navigation').getByRole('button', { name: '経験', exact: true }).tap(); await shot('pc-1-shelf')
   await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('pc-2-disc')
   await p.locator('.item .open').first().tap(); await p.waitForSelector('.detail-deck'); await p.waitForTimeout(2600); await shot('pc-3a-detail-playing'); await p.waitForFunction(() => !document.querySelector('.detail-deck'), null, { timeout: 6000 }); await p.waitForTimeout(600); await shot('pc-3-detail')
   await tap('書き足す・直す'); await p.waitForSelector('.rec'); await shot('pc-4-record'); await tap('次へ'); await shot('pc-4b-record'); await tap('次へ'); await p.waitForSelector('.starrow'); await shot('pc-4c-record'); await tap('次へ'); await shot('pc-4d-record')

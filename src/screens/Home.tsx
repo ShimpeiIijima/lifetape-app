@@ -2,7 +2,8 @@
    説明文や常設の写真置き場は置かない。写真は画面のどこに置いても新しい経験が始まり、強調はドラッグ中だけ。 */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CUE, QUESTIONS, decadeOf, toneOf } from '../config'
-import { MusicPlayer, canPlay, songText } from '../cue/music'
+import { canPlay, songText } from '../cue/music'
+import { SongShelf } from '../SongShelf'
 import { today, useDraft, useIntro, useItems, useSettings, type Item, type Photo } from '../db'
 import { inDecade, newRecord, newRecordWithPhotos, shelfDecades, titleOf } from '../lib'
 import { Thumb, usePhotoIndex } from '../photos'
@@ -36,7 +37,6 @@ const Tri = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentC
 
 /** きょうの音楽。押すと別の画面へ移らず、その場で試聴の枠と、その曲を添えた経験が開く */
 function Today({ songs, photo, holder, open, setOpen, another, photos }: { songs: Item[]; photo?: Photo; holder: Item; open: boolean; setOpen: (v: boolean) => void; another?: () => void; photos: ReturnType<typeof usePhotoIndex> }) {
-  const { go } = useNav()
   const song = (songs.find(x => canPlay(x.song)) ?? songs[0]).song, tone = toneOf(decadeOf(holder.year))
   return (
     <section className="today" aria-label="きょうの音楽" style={{ '--tone': tone } as React.CSSProperties}>
@@ -54,22 +54,7 @@ function Today({ songs, photo, holder, open, setOpen, another, photos }: { songs
         <span className="tagline">{holder.year}年　{titleOf(holder)}{songs.length > 1 ? '　ほか' + (songs.length - 1) + '件' : ''}</span>
       </div>
       {open ? (
-        <div className="opened">
-          {canPlay(song) ? <MusicPlayer key={song.tid} song={song} /> : null}
-          <div className="shelfhead"><h2>この曲を添えた経験　<span className="n">{songs.length}件</span></h2></div>
-          <div className="sqshelf">
-            {songs.map(x => {
-              const p = photos?.get(x.id)?.[0]
-              return (
-                <button key={x.id} type="button" className="sq" onClick={() => go({ name: 'detail', id: x.id })} style={{ '--tone': toneOf(decadeOf(x.year)) } as React.CSSProperties}>
-                  <span className="pic">{p ? <Thumb photo={p} /> : <span className="textcard"><span>{titleOf(x)}</span></span>}</span>
-                  {p ? <b>{titleOf(x)}</b> : null}<span className="cap">{x.year}年</span>
-                </button>
-              )
-            })}
-            <button type="button" className="sq addsq" onClick={() => newRecord(go, 'cue', song)}><span className="pic"><span className="plus">＋</span></span><b>この曲で思い出した経験を足す</b></button>
-          </div>
-        </div>
+        <div className="opened"><SongShelf song={song} items={songs} photos={photos} /></div>
       ) : null}
     </section>
   )
@@ -134,7 +119,7 @@ export default function Home() {
             <div className="pane">
               <span className="cap">音楽から思い出す</span>
               <b>その頃の曲を聴いて、思い出す</b>
-              <span className="btns"><button type="button" className="listen" onClick={() => go({ name: 'cue' })}>曲を探す</button></span>
+              <span className="btns"><button type="button" className="listen" onClick={() => go({ name: 'music' })}>曲を探す</button></span>
             </div>
           </div>
         </section>

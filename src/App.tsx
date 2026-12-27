@@ -6,7 +6,6 @@ import { NavProvider, useNav, type Route } from './nav'
 import { Tap } from './ui'
 import Start from './screens/Start'
 import Home from './screens/Home'
-import CueMusic from './screens/CueMusic'
 import Music from './screens/Music'
 import Record from './screens/Record'
 import { Review, Disc, Detail } from './screens/Review'
@@ -22,7 +21,7 @@ function Screen({ route }: { route: Route }) {
     case 'home': return <Home />
     case 'intro': return <Intro />
     case 'answers': return <Answers />
-    case 'cue': return CUE === 'music' ? <CueMusic /> : <Home />
+    case 'cue': return CUE === 'music' ? <Music /> : <Home />
     case 'music': return CUE === 'music' ? <Music /> : <Home />
     case 'record': return <Record />
     case 'review': return <Review />

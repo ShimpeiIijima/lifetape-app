@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { searchSongs, type Hit } from './apple'
 
-export function SongSearch({ onPick, picked, after, keep, autoFocus }: { onPick: (h: Hit) => void; picked?: number; after?: ReactNode; keep?: boolean; autoFocus?: boolean }) {
+export function SongSearch({ onPick, picked, after, keep, placeholder = '曲名や歌手の名前で探す' }: { onPick: (h: Hit) => void; picked?: number; after?: ReactNode; keep?: boolean; placeholder?: string }) {
   const [q, setQ] = useState(''), [hits, setHits] = useState<Hit[] | 'wait' | 'fail' | null>(null)
   useEffect(() => {
     const term = q.trim()
@@ -13,7 +13,7 @@ export function SongSearch({ onPick, picked, after, keep, autoFocus }: { onPick:
   }, [q])
   return (
     <div className="songfind">
-      <input id="ssearch" className="line" type="search" maxLength={80} value={q} placeholder="曲名や歌手の名前で探す" aria-label="曲名や歌手の名前で探す" autoComplete="off" autoFocus={autoFocus} onChange={e => setQ(e.target.value)} />
+      <input id="ssearch" className="line" type="search" maxLength={80} value={q} placeholder={placeholder} aria-label="曲名や歌手の名前で探す" autoComplete="off" onChange={e => setQ(e.target.value)} />
       {hits === 'wait' ? <span className="hint">探しています…</span> : null}
       {hits === 'fail' ? <span className="hint">いまは探せませんでした。つながりを確かめるか、手で書いて足してください。</span> : null}
       {Array.isArray(hits) && !hits.length ? <span className="hint">見つかりませんでした。言葉を変えるか、手で書いて足してください。</span> : null}

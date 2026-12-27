@@ -57,7 +57,7 @@ function Shelf({ dec }: { dec: number }) {
         {!all.length ? (
           <>
             <p className="mt-3">{dec}年代の経験は、まだ入っていません。この頃のことを思い出してみますか。</p>
-            {CUE === 'music' ? <Btn onClick={() => go({ name: 'cue' })}>音楽から思い出す</Btn> : null}
+            {CUE === 'music' ? <Btn onClick={() => go({ name: 'music' })}>音楽から思い出す</Btn> : null}
             <Btn kind={CUE === 'music' ? 'line' : 'primary'} onClick={() => newRecord(go, 'exp')}>この年代の経験を足す</Btn>
           </>
         ) : (

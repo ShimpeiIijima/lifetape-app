@@ -16,7 +16,7 @@ export function Choose() {
   const top = (<><BackBtn onClick={back} label="戻る" /><div className="pt-14" /><Title>２つを比べる</Title></>)
   if (items.length < 2) return (
     <>{top}<Sub>経験が２つになると、並べて読めます。</Sub>
-      {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'cue' })}>音楽から思い出す</Btn> : null}
+      {CUE === 'music' ? <Btn kind="line" onClick={() => go({ name: 'music' })}>音楽から思い出す</Btn> : null}
       <Btn kind="line" onClick={() => newRecord(go, 'exp')}>経験を足す</Btn></>
   )
   const toggle = (id: number) => {
