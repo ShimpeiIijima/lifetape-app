@@ -41,7 +41,7 @@ try {
   await p.fill('#title', 'バンドを組んでコンテストに出た'); await shot('04-record'); await tap('プライベート')
   assert.equal(await p.locator('.tag[aria-pressed=true]', { hasText: 'Get Wild' }).count(), 1)
   // 1ページにまとまっている：★もメモも同じ画面にあり、メモは閉じて始まる
-  assert(await p.locator('.starcell').first().isVisible()); assert(await p.locator('#memo').isVisible())
+  assert(await p.locator('.starline').first().isVisible()); assert(await p.locator('#memo').isVisible())
   await p.fill('#good', '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。')
   await p.waitForTimeout(700); await p.reload(); await tap('続きを書く')
   assert.equal(await p.inputValue('#good'), '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。', 'draft lost on reload')
@@ -71,7 +71,7 @@ try {
   await p.evaluate(() => { const el = document.querySelector('#memo'); const dt = new DataTransfer(); dt.setData('text/html', '<img src=x onerror=alert(1)><script>alert(2)</script>'); dt.setData('text/plain', ' はりつけ'); el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })) })
   await shot('04d-record-memo')
   await p.fill('#good', '自分で決めて動けた。常連さんができた。'); await p.fill('#hard', '休みがなく、体がもたなかった。お金の不安が大きかった。')
-  await tap('保存する'); await p.waitForSelector('.recdone'); await tap('続きを入れる'); await p.waitForSelector('.starcell'); await p.getByRole('button', { name: 'うまくいった ★3' }).tap(); await tap('保存する'); await p.waitForSelector('.recdone'); await tap('この経験を見る'); await p.waitForSelector('text=1 曲目')
+  await tap('保存する'); await p.waitForSelector('.recdone'); await tap('続きを入れる'); await p.waitForSelector('.starline'); await p.getByRole('button', { name: 'うまくいった ★3' }).tap(); await tap('保存する'); await p.waitForSelector('.recdone'); await tap('この経験を見る'); await p.waitForSelector('text=1 曲目')
   xs = await items(); assert.equal(xs.length, 2); assert.deepEqual(xs[1].songs.map(x => x.title), ['First Love', 'Get Wild']); assert.equal(xs[1].song.title, 'First Love'); assert.equal(await p.locator('.songrows .songline').count(), 2); assert.deepEqual(xs[1].feelings, ['joy', 'tough']); assert(xs[1].memo.includes('開店の日のこと') && xs[1].memo.includes('<b>母が来てくれた') && xs[1].memo.includes('はりつけ') && !/img|script|onerror/.test(xs[1].memo), 'memo: ' + xs[1].memo); assert(await p.locator('.memocard b', { hasText: '母が来てくれた' }).count() >= 1); assert.deepEqual(xs[1].aspects, { trigger: ['自分で選んだ'], people: ['少人数で'], worked: ['技術的な理解力'] }); assert.deepEqual(xs[1].scales, { body_ease: 5, autonomy: 4, cost_ease: 0, result: 3 })
   const ph = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => res(q.result.map(x => x.itemId)) } }))
   assert.deepEqual(ph, [2, 2], 'photos not tied to the saved item: ' + ph)

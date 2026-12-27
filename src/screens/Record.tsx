@@ -1,5 +1,6 @@
 /* 経験を足す・直す。1ページにまとめた形（真平 12/27 22:55「複数ページは使い勝手が悪い。1ページに集約」）と、保存のあと。
    上にタイトル。PCの幅では2列：左に 音楽・いつごろ（年齢）・写真、右に 気持ち・分野・きっかけ・人・効いたこと・★8つ（真平 12/27 23:14）。
+   右は広めにとり、選ぶ札は1行に、★は1項目1行に収める（真平 12/27 23:23「右が窮屈」「★が見づらい」）。
    その下に よかった所・しんどかった所 を横に並べ、一番下に何でも書けるメモ。
    必須は「いつごろ」だけ。上と下の「保存する」で、どこまで入れていても保存できる。文字と余白は10問の画面と 38-experience-input/SPEC.md に合わせる。
    項目と言葉は config.ts のまま。入力は触るたびに自動で残る。 */
@@ -48,7 +49,6 @@ function Form({ init }: { init: Draft }) {
   /* 生まれ年が分かる時は年齢だけで入れ、年の一覧は「年から選ぶ」で開く（真平 12/27 23:14「年齢のみでいいかも」） */
   const [picked, setPick] = useState<boolean | null>(null)
   const pick = picked ?? (settings !== undefined && !birth)
-  const [tip, setTip] = useState(SCALES[0].key)
   const live = useRef(f), done = useRef(false)
   const set = (patch: Partial<Draft>) => setF(p => ({ ...p, ...patch }))
   const urls = usePhotoUrls(f.photoIds)
@@ -184,7 +184,7 @@ function Form({ init }: { init: Draft }) {
           <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
         </Row>
             </section>
-            <section className="rows" aria-label="ふりかえり">
+            <section className="rows pick" aria-label="ふりかえり">
         <Row name="気持ち">
           <div className="tags" role="group" aria-label="その時の気持ち">
             {FEELINGS.map(fe => { const on = f.feelings.includes(fe.key); return <button key={fe.key} type="button" className="tag" aria-pressed={on} onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>{fe.label}</button> })}
@@ -220,25 +220,24 @@ function Form({ init }: { init: Draft }) {
             </Row>
           )
         })}
-              {/* ★8つ：短い名前で2列に並べる。問いと両端の言葉は、触れている項目の分だけ下に出す */}
-              <div className="starbox" id="stars" tabIndex={-1} onMouseLeave={() => setHover(null)}>
+              {/* ★8つ：1項目を1行に（名前・★1の言葉・星・★5の言葉・なし）。行を低くして高さを抑える */}
+              <div className="starbox" id="stars" tabIndex={-1}>
                 <h2>★の評価<small>★が多いほど、よかった</small></h2>
-                <div className="stargrid">
-                  {SCALES.map(sc => {
-                    const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
-                    const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
-                    return (
-                      <div key={sc.key} className="starcell" role="group" aria-label={sc.label} onMouseEnter={() => setHover([sc.key, 0])} onFocus={() => setTip(sc.key)}>
-                        <b>{sc.label}</b>
-                        <span className="five">
-                          {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} aria-label={sc.label + ' ★' + n} onMouseEnter={() => { setHover([sc.key, n]); setTip(sc.key) }} onClick={() => { setHover([sc.key, 0]); put(n) }}><Star /></button>)}
-                        </span>
-                        <button type="button" className="na" aria-pressed={v === 0} aria-label="当てはまらない" title="当てはまらない" onClick={() => put(0)}>なし</button>
-                      </div>
-                    )
-                  })}
-                </div>
-                {(() => { const sc = SCALES.find(x => x.key === tip) ?? SCALES[0]; return <p className="startip" aria-live="polite"><b>{sc.ask}</b>★1 {sc.low} 〜 ★5 {sc.high}</p> })()}
+                {SCALES.map(sc => {
+                  const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
+                  const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
+                  return (
+                    <div key={sc.key} className="starline" role="group" aria-label={sc.label} title={sc.ask}>
+                      <b>{sc.label}</b>
+                      <span className="end low">{sc.low}</span>
+                      <span className="five" onMouseLeave={() => setHover(null)}>
+                        {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} aria-label={sc.label + ' ★' + n} onMouseEnter={() => setHover([sc.key, n])} onClick={() => { setHover(null); put(n) }}><Star /></button>)}
+                      </span>
+                      <span className="end">{sc.high}</span>
+                      <button type="button" className="na" aria-pressed={v === 0} aria-label="当てはまらない" title="当てはまらない" onClick={() => put(0)}>なし</button>
+                    </div>
+                  )
+                })}
               </div>
             </section>
           </div>

@@ -697,15 +697,24 @@ b, strong { font-weight: 600; }
 .rec.one .starbox { padding: 14px 4px 12px; border-bottom: 1px solid var(--line); }
 .rec.one .starbox:focus { outline: none; }
 .rec.one .starbox h2 { padding: 0 0 6px; border: 0; font-size: 1.0625rem; color: var(--muted); }
-.rec.one .stargrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-.rec.one .starcell { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 6px 0 2px; }
-.rec.one .starcell b { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
-.rec.one .starcell .five { margin-left: -4px; }
-.rec.one .starcell .st { width: 34px; height: 38px; }
-.rec.one .starcell .st svg { width: 28px; height: 28px; }
-.rec.one .starcell .na { justify-self: start; height: 30px; padding: 0 10px; border-radius: 15px; font-size: 0.8125rem; }
-.rec.one .startip { margin-top: 8px; min-height: 1.5em; font-size: 0.875rem; color: var(--soft); }
-.rec.one .startip b { margin-right: 12px; font-weight: 600; color: var(--muted); }
+.rec.one .starline { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; }
+.rec.one .starline + .starline { border-top: 1px solid var(--rest); }
+.rec.one .starline b { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.rec.one .starline .end { font-size: 0.8125rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec.one .starline .end.low { text-align: right; }
+.rec.one .starline .st { width: 32px; height: 40px; }
+.rec.one .starline .st svg { width: 26px; height: 26px; }
+.rec.one .starline .na { height: 30px; padding: 0 10px; border-radius: 15px; font-size: 0.8125rem; }
+/* 右の列：選ぶ札を小さめにして、どの行も1行に収める */
+.rec.one .rows.pick .row { padding: 11px 4px; align-items: center; }
+.rec.one .rows.pick .name { padding-top: 0; }
+.rec.one .rows.pick .tags { gap: 6px; }
+.rec.one .rows.pick .row { grid-template-columns: 88px minmax(0, 1fr); }
+.rec.one .rows.pick .tag { min-height: 38px; line-height: 38px; padding: 0 12px; font-size: 0.9375rem; }
+@media (min-width: 1100px) and (max-width: 1320px) { .rec.one .rows.pick .tag { padding: 0 10px; font-size: 0.875rem; } .rec.one .rows.pick .tags { gap: 5px; } .rec.one .starline { grid-template-columns: 6.6em minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 6px; } .rec.one .starline .end { font-size: 0.75rem; } }
+.rec.one .rows.pick .tag.plain { padding: 0 6px; }
+.rec.one .rows.pick .val { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rec.one .rows.pick .val > .hint { margin-top: 0; font-size: 0.8125rem; }
 .rec.one .faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
 .rec.one .face { display: block; padding: 14px 16px 16px; border-radius: 18px; }
 .rec.one .face span { display: block; font-size: 1.0625rem; font-weight: 600; }
@@ -719,7 +728,7 @@ b, strong { font-weight: 600; }
 .rec.one .memohead .name { padding-top: 0; }
 .rec.one .memosec .memotext.edit { min-height: 120px; padding: 12px 4px 16px; font-size: 1.0625rem; }
 .rec.one .memosec .memobox .tools { padding: 6px 0; }
-@media (max-width: 700px) { .rec.one .faces, .rec.one .stargrid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .rec.one .faces { grid-template-columns: 1fr; } }
 .rec.one .memofold { margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .rec.one .memofold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 60px; padding: 16px 4px; cursor: pointer; list-style: none; }
 .rec.one .memofold > summary::-webkit-details-marker { display: none; }
@@ -728,7 +737,8 @@ b, strong { font-weight: 600; }
 .rec.one .memofold[open] { padding-bottom: 12px; }
 .rec.one .words { padding: 0 4px; border-bottom: 0; }
 .rec.one footer { margin-top: 24px; }
-@media (min-width: 1100px) { .rec.one .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .rec.one .cols { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 48px; } }
+@media (max-width: 1099px) { .rec.one .starline { grid-template-columns: minmax(0, 1fr) auto auto; } .rec.one .starline .end { display: none; } }
 @media (max-width: 700px) {
   .rec.one .body { padding: 4px 18px 40px; }
   .rec.one .row { grid-template-columns: 1fr; gap: 6px; }
