@@ -41,7 +41,7 @@ export default function Favs() {
                 <span className="flex flex-wrap gap-x-5 gap-y-3">
                   {xs.map(x => <span key={x.id} className="flex min-w-0 items-center gap-2.5"><span className="w-12 flex-none"><Tape dec={decadeOf(x.year)} /></span><span className="min-w-0"><b className="block text-[0.9375rem] leading-snug">{titleOf(x)}</b><span className="t-cap">{x.year}年</span></span></span>)}
                 </span>
-                <span className={'pre mt-3 block ' + (words ? 'font-serif text-[1.0625rem] font-semibold leading-relaxed' : 't-cap')}>{words || '共通点は、まだ書いていません。'}</span>
+                <span className={'pre mt-3 block ' + (words ? 'font-serif text-[1.0625rem] font-semibold leading-relaxed' : 't-cap')}>{words || '並べて気づいたことは、まだ書いていません。'}</span>
                 {gone ? <span className="t-cap mt-2 block">並べていた経験のうち{zen(gone)}つは消されています。{ok ? '残りを並べて開きます。' : '並べるには２つ以上が必要です。'}</span> : null}
               </Tap>
               <div className="mt-2 flex items-center justify-between gap-3"><span className="t-cap">{set.date}</span><button type="button" className="textlink t-cap min-h-[44px]" onClick={async () => { await toggleFavSet(set.ids); toast('お気に入りから外しました') }}>外す</button></div>
@@ -50,7 +50,7 @@ export default function Favs() {
         })
       ) : (
         <>
-          <Sub>並べて比べた画面で「この並びをお気に入りに入れる」を押すと、ここに並びます。書いた共通点も一緒に残ります。</Sub>
+          <Sub>並べて比べた画面で「この並びをお気に入りに入れる」を押すと、ここに並びます。書いた言葉も一緒に残ります。</Sub>
           <Btn kind="line" onClick={() => go({ name: 'choose' })}>経験を並べてみる</Btn>
         </>
       )}

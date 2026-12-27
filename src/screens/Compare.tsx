@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { CUE, SCALES, SIDES, WORDS, decadeOf } from '../config'
 import { db, getKV, lastOf, pairKey, setKV, today, toggleFavSet, useAxes, useFavs, useItems, useSettings, type Item, type Side } from '../db'
 import { editRecord, newRecord, titleOf } from '../lib'
@@ -63,7 +63,7 @@ export function Compare({ ids }: { ids: number[] }) {
   const items = useItems(), axes = useAxes(), photos = usePhotoIndex(), favs = useFavs()
   const k = pairKey(ids)
   const [text, setText] = useState<string | null>(null)
-  const [side, setSide] = useState<Side>('keep')
+  const [side, setSide] = useState<Side>('keep'), [busy, setBusy] = useState(false), lock = useRef(false)
   useEffect(() => { getKV<Record<string, string>>('cdraft', {}).then(c => setText(c[k] || '')) }, [k])
   useEffect(() => {
     if (text === null) return
@@ -77,6 +77,9 @@ export function Compare({ ids }: { ids: number[] }) {
   const keep = async () => {
     const body = text.trim()
     if (!body) return toast('書かずに戻ることもできます')
+    /* 保存中の2度目の押しは受け付けない（二度押しで同じ言葉が2件できていた） */
+    if (lock.current) return
+    lock.current = true; setBusy(true)
     const id = await db.axes.add({ ids: ids.slice(), versions: [{ body, date: today(), kind: 'はじめ' }], next: '', side } as never)
     const c = await getKV<Record<string, string>>('cdraft', {}); delete c[k]; await setKV('cdraft', c)
     setPicked([])
@@ -146,13 +149,13 @@ export function Compare({ ids }: { ids: number[] }) {
           {xs.map(x => <div key={x.id} className="cell"><Btn kind="quiet" aria-label={titleOf(x) + 'を書き足す'} onClick={() => editRecord(go, x.id, 'good')}>書き足す</Btn></div>)}
         </div>
       </div>
-      <label className="field">共通点を、自分の言葉で
-        <small>並べた経験に共通していること、どれでも大事にしていたこと。一言でも、まとまっていなくても構いません。</small>
+      <label className="field">並べて気づいたことを、自分の言葉で
+        <small>同じところからでも、違うところからでも。次も大事にしたいこと、次は気をつけたいこと。一言でも、まとまっていなくても構いません。</small>
         <textarea id="common" className="input" maxLength={1000} value={text} onChange={e => setText(e.target.value)} />
       </label>
       <div className="mt-5"><Seg items={SIDES} value={side} onChange={setSide} label="この言葉の置き場所" /></div>
       <p className="t-cap mt-2">どちらとして残すかを選べます。あとから変えられます。</p>
-      <Btn onClick={keep} className="mt-3">{WORDS.axis}として残す</Btn>
+      <Btn onClick={keep} disabled={busy} className="mt-3">{WORDS.axis}として残す</Btn>
       <Btn kind="line" aria-pressed={fav} onClick={async () => toast((await toggleFavSet(ids)) ? 'この並びを、お気に入りに入れました' : 'お気に入りから外しました')}>{fav ? '♥ お気に入りから外す' : '♡ この並びをお気に入りに入れる'}</Btn>
       <Btn kind="quiet" onClick={() => { setPicked(ids.slice(0, COMPARE_MAX)); go({ name: 'choose' }) }}>並べる経験を選び直す</Btn>
       <Btn kind="quiet" onClick={() => { setPicked([]); go({ name: 'home' }) }}>今は決めない</Btn>

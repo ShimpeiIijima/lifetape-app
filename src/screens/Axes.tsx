@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { KINDS, SIDES, WORDS, decadeOf } from '../config'
 import { db, lastOf, sideOf, today, useAxes, useItems, useSettings, type Axis, type Item, type Side } from '../db'
 import { metaOf, titleOf } from '../lib'
@@ -49,7 +49,7 @@ export function Axes() {
 export function AxisNew({ id }: { id: number }) {
   const { go, back, toast } = useNav()
   const items = useItems(), axes = useAxes()
-  const [text, setText] = useState(''), [side, setSide] = useState<Side>('keep'), [busy, setBusy] = useState(false)
+  const [text, setText] = useState(''), [side, setSide] = useState<Side>('keep'), [busy, setBusy] = useState(false), lock = useRef(false)
   if (!items || !axes) return null
   const x = items.find(i => i.id === id)
   if (!x) return (<><Title>この経験は見つかりません</Title><Btn kind="line" onClick={() => go({ name: 'review' })}>経験の一覧へ</Btn></>)
@@ -57,8 +57,8 @@ export function AxisNew({ id }: { id: number }) {
   const keep = async () => {
     const body = text.trim()
     if (!body) return toast('書かずに戻ることもできます')
-    if (busy) return
-    setBusy(true)
+    if (lock.current) return
+    lock.current = true; setBusy(true)
     const aid = await db.axes.add({ ids: [id], versions: [{ body, date: today(), kind: 'はじめ' }], next: '', side } as never)
     go({ name: 'axis', id: aid as number }, { replace: true })
   }
@@ -79,7 +79,7 @@ export function AxisNew({ id }: { id: number }) {
       </label>
       <div className="mt-5"><Seg items={SIDES} value={side} onChange={setSide} label="この言葉の置き場所" /></div>
       <p className="t-cap mt-2">どちらとして残すかを選べます。あとから変えられます。</p>
-      <Btn onClick={keep} className="mt-3">{WORDS.axis}として残す</Btn>
+      <Btn onClick={keep} disabled={busy} className="mt-3">{WORDS.axis}として残す</Btn>
       <Btn kind="quiet" onClick={back}>今は残さない</Btn>
       {made.length ? (
         <>
