@@ -682,6 +682,40 @@ b, strong { font-weight: 600; }
 .rec.one .must { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 600; color: var(--tone); }
 /* 必須の「いつごろ」がまだの間は、保存のボタンを薄くする（押すと「いつごろ」へ案内する） */
 .rec.one .go[data-wait] { opacity: .4; }
+/* 配置の直し（真平 12/27 23:14）：上にタイトル、★は2列、よかった所・しんどかった所は横並びで色分け、メモは一番下 */
+.rec.one .rows.top { margin-top: 20px; }
+.rec.one .rows.top + .cols { margin-top: 0; }
+.rec.one .rows.top + .cols .rows { border-top: 0; }
+.rec.one .agebox { align-items: center; margin-bottom: 6px; }
+.rec.one .yearnote { font-size: 1.0625rem; font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.rec.one .agebox .textlink { margin-left: auto; font-size: 0.9375rem; font-weight: 400; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.rec.one .agebox + .tags { margin-top: 10px; }
+.rec.one .starbox { padding: 14px 4px 12px; border-bottom: 1px solid var(--line); }
+.rec.one .starbox:focus { outline: none; }
+.rec.one .starbox h2 { padding: 0 0 6px; border: 0; font-size: 1.0625rem; color: var(--muted); }
+.rec.one .stargrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.rec.one .starcell { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 6px 0 2px; }
+.rec.one .starcell b { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.rec.one .starcell .five { margin-left: -4px; }
+.rec.one .starcell .st { width: 34px; height: 38px; }
+.rec.one .starcell .st svg { width: 28px; height: 28px; }
+.rec.one .starcell .na { justify-self: start; height: 30px; padding: 0 10px; border-radius: 15px; font-size: 0.8125rem; }
+.rec.one .startip { margin-top: 8px; min-height: 1.5em; font-size: 0.875rem; color: var(--soft); }
+.rec.one .startip b { margin-right: 12px; font-weight: 600; color: var(--muted); }
+.rec.one .faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.rec.one .face { display: block; padding: 14px 16px 16px; border-radius: 18px; }
+.rec.one .face span { display: block; font-size: 1.0625rem; font-weight: 600; }
+.rec.one .face textarea { display: block; width: 100%; min-height: 132px; margin-top: 8px; padding: 0; background: none; border: 0; outline: 0; font: inherit; font-size: 1.0625rem; line-height: 1.7; color: var(--fg); resize: vertical; }
+.rec.one .face textarea::placeholder { color: color-mix(in oklab, var(--fg) 34%, transparent); }
+.rec.one .face.good { background: color-mix(in oklab, var(--good) 9%, var(--bg)); } .rec.one .face.good span { color: var(--good); }
+.rec.one .face.hard { background: color-mix(in oklab, var(--hard) 8%, var(--bg)); } .rec.one .face.hard span { color: var(--hard); }
+.rec.one .face:focus-within { box-shadow: 0 0 0 3px #0071e3; }
+.rec.one .memosec { margin-top: 24px; border-top: 1px solid var(--line); }
+.rec.one .memohead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 4px 0; }
+.rec.one .memohead .name { padding-top: 0; }
+.rec.one .memosec .memotext.edit { min-height: 120px; padding: 12px 4px 16px; font-size: 1.0625rem; }
+.rec.one .memosec .memobox .tools { padding: 6px 0; }
+@media (max-width: 700px) { .rec.one .faces, .rec.one .stargrid { grid-template-columns: 1fr; } }
 .rec.one .memofold { margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .rec.one .memofold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 60px; padding: 16px 4px; cursor: pointer; list-style: none; }
 .rec.one .memofold > summary::-webkit-details-marker { display: none; }

@@ -1,5 +1,6 @@
 /* 経験を足す・直す。1ページにまとめた形（真平 12/27 22:55「複数ページは使い勝手が悪い。1ページに集約」）と、保存のあと。
-   PCの幅では2列：左に タイトル・いつごろ・写真・気持ち・分野・音楽、右に ★8つ・きっかけ・人・効いたこと。下に、書く人だけが開くメモ。
+   上にタイトル。PCの幅では2列：左に 音楽・いつごろ（年齢）・写真、右に 気持ち・分野・きっかけ・人・効いたこと・★8つ（真平 12/27 23:14）。
+   その下に よかった所・しんどかった所 を横に並べ、一番下に何でも書けるメモ。
    必須は「いつごろ」だけ。上と下の「保存する」で、どこまで入れていても保存できる。文字と余白は10問の画面と 38-experience-input/SPEC.md に合わせる。
    項目と言葉は config.ts のまま。入力は触るたびに自動で残る。 */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -27,7 +28,7 @@ export default function Record() {
 
 function Form({ init }: { init: Draft }) {
   const { go, toast } = useNav()
-  const birth = useSettings()?.birth, items = useItems()
+  const settings = useSettings(), birth = settings?.birth, items = useItems()
   const [f, setF] = useState(init)
   const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
   const [manual, setManual] = useState(false)
@@ -41,11 +42,15 @@ function Form({ init }: { init: Draft }) {
     const y = birth + +v
     if (y <= new Date().getFullYear()) { set({ year: y }); setDec(decadeOf(y)) }
   }
+  /* 設定は少し遅れて届くので、届いた時に年齢の欄を合わせる */
+  useEffect(() => { if (birth && init.year) setAge(a => a || String(+init.year - birth)) }, [birth, init.year])
   const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
   const [saved, setSaved] = useState<number | null>(null)
   const [hover, setHover] = useState<[string, number] | null>(null)
-  /* メモの折りたたみ。すでに書いてある時と、書き足すために開いた時は、開いて始める */
-  const [fold, setFold] = useState(!!(init.memo || init.good || init.hard || init.focus === 'good' || init.focus === 'hard'))
+  /* 生まれ年が分かる時は年齢だけで入れ、年の一覧は「年から選ぶ」で開く（真平 12/27 23:14「年齢のみでいいかも」） */
+  const [picked, setPick] = useState<boolean | null>(null)
+  const pick = picked ?? (settings !== undefined && !birth)
+  const [tip, setTip] = useState(SCALES[0].key)
   const live = useRef(f), done = useRef(false)
   const set = (patch: Partial<Draft>) => setF(p => ({ ...p, ...patch }))
   const urls = usePhotoUrls(f.photoIds)
@@ -161,29 +166,39 @@ function Form({ init }: { init: Draft }) {
         <div className="col">
           <h1>どんな経験でしたか。</h1>
           <p className="lead">必須は「いつごろ」だけです。ほかは分かる所だけで構いません。あとからでも足せます。</p>
+          <div className="rows top">
+        <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
+          </div>
           <div className="cols">
             <section className="rows" aria-label="経験のこと">
-        <Row name="タイトル"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="タイトル" onChange={e => set({ title: e.target.value })} /></Row>
+        {songBlock}
         <Row name="いつごろ" id="when" must>
           {birth ? (
-            <label className="agebox">
+            <div className="agebox">
               <input id="age" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="30" aria-label="何歳のころ" value={age} onChange={e => typeAge(e.target.value)} />
               <span>歳のころ</span>
-              <span className="hint">だいたいで構いません。年から選んでも入ります。</span>
-            </label>
-          ) : null}
-          <div className="tags" role="group" aria-label="年代">
-            {decades.map(d => <button key={d} type="button" className="tag" aria-pressed={dec === d} onClick={() => { setDec(d); if (f.year && decadeOf(f.year) !== d) { set({ year: '' }); setAge('') } }}>{d}年代</button>)}
-          </div>
-          {dec !== null ? (
-            <div className="tags years" role="group" aria-label="年">
-              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{birth && y >= birth ? <small>{y - birth}歳</small> : null}</button>)}
+              {f.year ? <span className="yearnote">{f.year}年</span> : null}
+              <button type="button" className="textlink" aria-expanded={pick} onClick={() => setPick(!pick)}>{pick ? '年の一覧を閉じる' : '年から選ぶ'}</button>
             </div>
           ) : null}
+          {pick ? (
+            <>
+              <div className="tags" role="group" aria-label="年代">
+                {decades.map(d => <button key={d} type="button" className="tag" aria-pressed={dec === d} onClick={() => { setDec(d); if (f.year && decadeOf(f.year) !== d) { set({ year: '' }); setAge('') } }}>{d}年代</button>)}
+              </div>
+              {dec !== null ? (
+                <div className="tags years" role="group" aria-label="年">
+                  {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => { set({ year: f.year === y ? '' : y }); setAge(f.year === y || !birth ? '' : String(y - birth)) }}>{y}{birth && y >= birth ? <small>{y - birth}歳</small> : null}</button>)}
+                </div>
+              ) : null}
+            </>
+          ) : <span className="hint">だいたいで構いません。</span>}
         </Row>
         <Row name="写真">
           <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} query={f.title} />
         </Row>
+            </section>
+            <section className="rows" aria-label="ふりかえり">
         <Row name="気持ち">
           <div className="tags" role="group" aria-label="その時の気持ち">
             {FEELINGS.map(fe => { const on = f.feelings.includes(fe.key); return <button key={fe.key} type="button" className="tag" aria-pressed={on} onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>{fe.label}</button> })}
@@ -194,25 +209,6 @@ function Form({ init }: { init: Draft }) {
             {FIELDS.map((n, i) => <button key={n} type="button" className="tag" aria-pressed={f.field === i} onClick={() => set({ field: f.field === i ? null : i })}>{n}</button>)}
           </div>
         </Row>
-        {songBlock}
-            </section>
-            <section className="rows" aria-label="ふりかえり">
-              <h2>その経験は、どうでしたか。<small>★が多いほど、よかった</small></h2>
-      <div className="stars" id="stars" tabIndex={-1}>
-        {SCALES.map(sc => {
-          const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
-          const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
-          return (
-            <div key={sc.key} className="starrow" role="group" aria-label={sc.label}>
-              <span className="q"><b>{sc.ask}</b><small>{sc.low} 〜 {sc.high}</small></span>
-              <span className="five" onMouseLeave={() => setHover(null)}>
-                {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} title={n === 1 ? sc.low : n === 5 ? sc.high : undefined} aria-label={sc.label + ' ★' + n} onMouseEnter={() => setHover([sc.key, n])} onClick={() => { setHover(null); put(n) }}><Star /></button>)}
-              </span>
-              <button type="button" className="na" aria-pressed={v === 0} onClick={() => put(0)}>当てはまらない</button>
-            </div>
-          )
-        })}
-      </div>
         {ASPECTS.map(a => {
           const all = f.aspects ?? {}, cur = all[a.key] ?? [], full = !!a.max && cur.length >= a.max
           const put = (nx: string[]) => { const o = { ...all, [a.key]: nx }; if (!nx.length) delete o[a.key]; set({ aspects: o }) }
@@ -238,19 +234,37 @@ function Form({ init }: { init: Draft }) {
             </Row>
           )
         })}
+              {/* ★8つ：短い名前で2列に並べる。問いと両端の言葉は、触れている項目の分だけ下に出す */}
+              <div className="starbox" id="stars" tabIndex={-1} onMouseLeave={() => setHover(null)}>
+                <h2>★の評価<small>★が多いほど、よかった</small></h2>
+                <div className="stargrid">
+                  {SCALES.map(sc => {
+                    const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
+                    const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
+                    return (
+                      <div key={sc.key} className="starcell" role="group" aria-label={sc.label} onMouseEnter={() => setHover([sc.key, 0])} onFocus={() => setTip(sc.key)}>
+                        <b>{sc.label}</b>
+                        <span className="five">
+                          {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} aria-label={sc.label + ' ★' + n} onMouseEnter={() => { setHover([sc.key, n]); setTip(sc.key) }} onClick={() => { setHover([sc.key, 0]); put(n) }}><Star /></button>)}
+                        </span>
+                        <button type="button" className="na" aria-pressed={v === 0} aria-label="当てはまらない" title="当てはまらない" onClick={() => put(0)}>なし</button>
+                      </div>
+                    )
+                  })}
+                </div>
+                {(() => { const sc = SCALES.find(x => x.key === tip) ?? SCALES[0]; return <p className="startip" aria-live="polite"><b>{sc.ask}</b>★1 {sc.low} 〜 ★5 {sc.high}</p> })()}
+              </div>
             </section>
           </div>
-          {/* 書く人だけが開く。すでに書いてある時は開いておく */}
-          <details className="memofold" open={fold} onToggle={e => setFold((e.currentTarget as HTMLDetailsElement).open)}>
-            <summary><span className="name">メモを書く</span><span className="hint">思い出したことを、自由に（任意。後からでも足せます）</span></summary>
-        <MemoInput value={f.memo ?? ''} onChange={memo => set({ memo })} />
-        {/* 「よかった所／しんどかった所」に分けて書く欄。★との関係が決まるまで、任意の欄としてここに残す */}
-        <details id="faces" className="words" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
-          <summary><span className="name">分けて書く</span><span className="hint">{WORDS.good}・{WORDS.hard}（任意。後からでも足せます）</span></summary>
-          <label><span className="text-good">{WORDS.good}</span><textarea id="good" maxLength={1000} value={f.good} onChange={e => set({ good: e.target.value })} /></label>
-          <label><span className="text-hard">{WORDS.hard}</span><textarea id="hard" maxLength={1000} value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
-        </details>
-          </details>
+          {/* 書く所：よかった所・しんどかった所を横に並べ、その下に何でも書けるメモ */}
+          <div className="faces" id="faces">
+            <label className="face good"><span>{WORDS.good}</span><textarea id="good" maxLength={1000} placeholder="任意。あとからでも足せます" value={f.good} onChange={e => set({ good: e.target.value })} /></label>
+            <label className="face hard"><span>{WORDS.hard}</span><textarea id="hard" maxLength={1000} placeholder="任意。あとからでも足せます" value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
+          </div>
+          <div className="memosec">
+            <p className="memohead"><span className="name">メモ</span><span className="hint">備考として、何でも自由に（任意）</span></p>
+            <MemoInput value={f.memo ?? ''} onChange={memo => set({ memo })} />
+          </div>
           <footer>
             <span className="auto">ここまでの内容は、自動で残ります。<button type="button" onClick={cancel}>{f.id ? '直さずに戻る' : '書きかけを消す'}</button></span>
             <span className="fbtns"><button type="button" className="go" data-wait={f.year ? undefined : ''} onClick={() => save()}>保存する</button></span>
