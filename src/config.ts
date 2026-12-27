@@ -18,6 +18,19 @@ export const FEELINGS: { key: string; label: string }[] = [
   { key: 'unsettled', label: 'もやもや' },
 ]
 export const feelingOf = (key: string) => FEELINGS.find(f => f.key === key)
+/* 経験を評価する指標。どれも5段階のタップで、「当てはまらない」も選べ、空でも保存できる。
+   良し悪しではなく量を聞くので、点数の合計や診断は出さない。key は保存に使うので変えない。
+   項目と両端の言葉は、ここを書き換えるだけで全画面に反映される（真平が自分の経験で試して見直す予定）。 */
+export const SCALES: { key: string; label: string; low: string; high: string }[] = [
+  { key: 'body', label: '体の負担', low: '楽だった', high: 'とてもきつかった' },
+  { key: 'mind', label: '心の負担', low: '気楽だった', high: 'とても重かった' },
+  { key: 'time', label: '時間', low: 'すぐ形になった', high: '形になるまで長くかかった' },
+  { key: 'cost', label: 'コスト', low: 'ほとんどかからなかった', high: '大きくかかった' },
+  { key: 'autonomy', label: '裁量', low: '決められた通りにやった', high: 'ほぼ自分で決めた' },
+  { key: 'people', label: '人との関わり', low: 'ほぼ一人だった', high: 'いつも人と一緒だった' },
+  { key: 'skill', label: '技能', low: '持っている技能は使わなかった', high: '存分に使えた' },
+  { key: 'overall', label: '総合（やってよかったか）', low: '二度とやりたくない', high: 'またやりたい' },
+]
 export const KINDS = ['見直し', '人に話した後']
 
 /* 思い出すきっかけ。'music' は音楽の一覧と試聴を出す。'none' にすると音楽の画面と入力欄がすべて消える。

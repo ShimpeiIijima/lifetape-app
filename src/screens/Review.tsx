@@ -4,6 +4,7 @@ import { CUE, FEELINGS, FIELDS, WORDS, decadeOf, feelingOf } from '../config'
 import { db, lastOf, useAxes, useItems, useSettings } from '../db'
 import { Gallery, usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid, Feels } from '../ExpCard'
+import { ScaleView } from '../Scales'
 export { Feels }
 import { SongRow } from '../cue/music'
 import { Deck } from '../Deck'
@@ -47,7 +48,7 @@ export function Review() {
 
 /* ---- １枚のアルバム：その年代の経験が曲として並ぶ ---- */
 export function Disc({ dec }: { dec: number }) {
-  const { go, picked, setPicked, toast, dir } = useNav()
+  const { go, picked, setPicked, toast } = useNav()
   const items = useItems(), st = useSettings()
   const [filter, setFilter] = useState(-1), [feel, setFeel] = useState('')
   const photos = usePhotoIndex()
@@ -63,9 +64,8 @@ export function Disc({ dec }: { dec: number }) {
   return (
     <>
       <BackBtn onClick={() => go({ name: 'review' })} label="アルバムの棚へ" />
-      <Deck dec={all.length ? dec : null} position={null} drop={dir === 1} />
-      <div className="relative -mt-9 flex items-end gap-4">
-        <Jacket dec={dec} count={all.length} layoutId={'jk-' + dec} className="w-[84px] flex-none" sizes="84px" eager />
+      <div className="relative flex items-end gap-4 pt-16 min-[900px]:pt-12">
+        <Jacket dec={dec} count={all.length} layoutId={'jk-' + dec} className="w-[132px] flex-none min-[900px]:w-[168px]" sizes="168px" eager />
         <div className="min-w-0 pb-1">
           <h1 className="t-title !text-[1.75rem]">{dec}年代</h1>
           <p className="t-cap">{dec}〜{dec + 9}年 ・ {all.length} 曲{birth && dec + 9 >= birth ? ' ・ ' + Math.max(0, dec - birth) + '〜' + (dec + 9 - birth) + '歳ごろ' : ''}</p>
@@ -106,7 +106,7 @@ export function Disc({ dec }: { dec: number }) {
 
 /* ---- １つの経験 ---- */
 export function Detail({ id }: { id: number }) {
-  const { go, setPicked } = useNav()
+  const { go, setPicked, dir } = useNav()
   const items = useItems(), axes = useAxes(), st = useSettings()
   if (!items || !axes || !st) return null
   const x = items.find(i => i.id === id)
@@ -128,7 +128,7 @@ export function Detail({ id }: { id: number }) {
   return (
     <>
       <BackBtn onClick={() => go({ name: 'disc', dec })} label="収録曲へ" />
-      <Deck dec={dec} position={all.length > 1 ? no / (all.length - 1) : 0} />
+      <Deck dec={dec} position={all.length > 1 ? no / (all.length - 1) : 0} drop={dir === 1} />
       <div className="relative -mt-6">
         <span className="t-cap">{dec}年代　{no + 1} 曲目</span>
         <h1 className="t-title mt-0.5">{titleOf(x)}</h1>
@@ -141,6 +141,7 @@ export function Detail({ id }: { id: number }) {
       </div>
       <Gallery itemId={id} />
       {CUE === 'music' ? <SongRow song={x.song} /> : null}
+      <ScaleView x={x} />
       {face('good')}{face('hard')}
       <Btn className="mt-6" onClick={() => { setPicked([id]); go({ name: 'choose' }) }}>ほかの経験と並べて比べる</Btn>
       <Btn kind="line" onClick={() => editRecord(go, id)}>書き足す・直す</Btn>

@@ -13,6 +13,8 @@ export interface Item {
   entry: 'cue' | 'exp'
   song: Song
   feelings?: string[]
+  /** 指標ごとの値。1〜5、0 は「当てはまらない」、無ければ未回答 */
+  scales?: Record<string, number>
   created: string
   updated?: string
 }
@@ -32,6 +34,7 @@ export interface Draft {
   good: string
   hard: string
   feelings: string[]
+  scales: Record<string, number>
   photoIds: number[]
   open: boolean
   focus?: 'good' | 'hard'
@@ -75,11 +78,11 @@ export const pairKey = (ids: number[]) => ids.slice().sort((a, b) => a - b).join
 
 export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): Draft => ({
   id: null, entry, year: year ?? '', title: '', song: song ?? { title: '', artist: '', sid: '' },
-  link: '', field: null, good: '', hard: '', feelings: [], photoIds: [], open: false,
+  link: '', field: null, good: '', hard: '', feelings: [], scales: {}, photoIds: [], open: false,
 })
 export const draftOf = (x: Item, photoIds: number[], focus?: Draft['focus']): Draft => ({
   id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
-  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], photoIds, open: true, focus,
+  field: x.field, good: x.good, hard: x.hard, feelings: x.feelings ?? [], scales: { ...(x.scales ?? {}) }, photoIds, open: true, focus,
 })
 
 /* ---- 控え（書き出しと読み込み）。写真も含める ---- */

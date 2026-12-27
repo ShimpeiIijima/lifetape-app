@@ -2,7 +2,9 @@
    曲は「思い出すきっかけ」なので、気持ちや分野などの分類とは混ぜず、この画面だけで扱う。 */
 import { useState } from 'react'
 import { motion } from 'motion/react'
+import { decadeOf } from '../config'
 import { SongRow, songText } from '../cue/music'
+import { Deck } from '../Deck'
 import { useItems, type Item } from '../db'
 import { usePhotoIndex } from '../photos'
 import { ExpCard, ExpGrid } from '../ExpCard'
@@ -38,6 +40,7 @@ export default function Music() {
             ))}
           </div>
           <motion.section key={cur} className="musicgroup" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="musicdeck"><Deck dec={decadeOf(xs[0].year)} position={0.15} drop /></div>
             <SongRow song={xs[0].song} />
             <ExpGrid>{xs.map(x => <ExpCard key={x.id} x={x} photo={photos?.get(x.id)?.[0]} onClick={() => go({ name: 'detail', id: x.id })} />)}</ExpGrid>
           </motion.section>

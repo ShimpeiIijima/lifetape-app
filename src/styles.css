@@ -192,3 +192,15 @@ details > summary::-webkit-details-marker { display: none; }
 .expcard[data-on] .frame { outline: 3px solid var(--fg); outline-offset: 2px; }
 .expcard .corner { position: absolute; right: 8px; top: 8px; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 18px; background: rgb(20 20 22 / .72); color: #fff; font-size: 0.8125rem; font-weight: 700; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .expcard .corner[aria-pressed=true] { background: #fff; color: #141416; }
+
+.musicdeck .deck { margin-top: 0; border-radius: 24px; }
+@media (min-width: 900px) { .musicdeck .deck { margin: 0; max-width: 440px; } }
+
+/* ---- 指標（5段階） ---- */
+.scales .step { min-height: 46px; border-radius: 12px; background: color-mix(in oklab, var(--fg) 7%, transparent); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.scales .step[aria-pressed=true] { background: var(--btn); color: var(--btnfg); }
+.scales .na { flex: none; white-space: nowrap; min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: var(--text-cap); color: var(--muted); border: 1px solid var(--edge); cursor: pointer; }
+.scales .na[aria-pressed=true] { background: var(--btn); color: var(--btnfg); border-color: transparent; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; background: color-mix(in oklab, var(--fg) 14%, transparent); }
+.dots i[data-on] { background: var(--fg); }
