@@ -41,6 +41,8 @@ export interface Draft {
   photoIds: number[]
   open: boolean
   focus?: 'good' | 'hard'
+  /** 入力のどのページにいるか（0〜3）。途中から再開するために残す */
+  step?: number
 }
 export interface Settings { started: boolean; birth: number | null }
 interface KV { key: string; value: unknown }

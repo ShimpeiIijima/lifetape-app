@@ -1,12 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import { CUE, FEELINGS, FIELDS, WORDS } from '../config'
-import { db, delKV, DRAFT, setKV, today, useDraft, useSettings, type Draft } from '../db'
-import { PhotoPicker } from '../photos'
-import { KindInput, ScaleInput } from '../Scales'
+/* 経験を足す・直す。4ページ（いつごろ・どんな経験／気持ちと音楽／★8つ／きっかけ・人・効いたこと）と、保存のあと。
+   見た目の値は design/mockups/38-experience-input/SPEC.md（★を1ページに8つ並べる形は 真平 12/27 20:40 のカード）。
+   項目と言葉は config.ts のまま。入力は触るたびに自動で残る。 */
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ASPECTS, CUE, FEELINGS, FIELDS, SCALES, WORDS, decadeOf, toneOf } from '../config'
+import { SONGS } from '../cue/songs'
 import { trackId } from '../cue/music'
-import { ageText } from '../lib'
+import { db, delKV, DRAFT, setKV, today, useDraft, useItems, useSettings, type Draft } from '../db'
+import { ageText, editRecord } from '../lib'
+import { addPhotos, usePhotoUrls } from '../photos'
 import { useNav } from '../nav'
-import { Btn, Chips, Sub, Title } from '../ui'
+
+const HEADS = ['いつごろの、どんな経験ですか。', 'その頃の気持ちと音楽を、選んでください。', 'その経験は、どうでしたか。', '何がきっかけで、何が効きましたか。']
+const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" /></svg>
+const Row = ({ name, children }: { name: string; children: ReactNode }) => <div className="row"><span className="name">{name}</span><div className="val">{children}</div></div>
 
 export default function Record() {
   const dr = useDraft()
@@ -20,17 +27,25 @@ export default function Record() {
 
 function Form({ init }: { init: Draft }) {
   const { go, toast } = useNav()
-  const birth = useSettings()?.birth
+  const birth = useSettings()?.birth, items = useItems()
   const [f, setF] = useState(init)
-  const [manual, setManual] = useState(false)
-  const live = useRef(f), done = useRef(false)
+  const [step, setStep] = useState(Math.min(3, Math.max(0, init.step ?? 0)))
+  const [dec, setDec] = useState<number | null>(init.year ? decadeOf(init.year) : null)
+  const [manual, setManual] = useState(!!init.song.title && !SONGS.some(s => s[1] === init.song.title))
+  const [adding, setAdding] = useState<string | null>(null), [word, setWord] = useState('')
+  const [saved, setSaved] = useState<number | null>(null)
+  const [hover, setHover] = useState<[string, number] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const live = useRef(f), done = useRef(false), file = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<Draft>) => setF(p => ({ ...p, ...patch }))
-  // 書きかけは自動で残す（0.5秒ごと、画面を離れる時にも）
+  const urls = usePhotoUrls(f.photoIds)
+
+  // 入力は自動で残す（0.5秒ごと、画面を離れる時にも）
   useEffect(() => {
-    live.current = f
-    const t = setTimeout(() => { if (!done.current) setKV('draft', f) }, 500)
+    live.current = { ...f, step }
+    const t = setTimeout(() => { if (!done.current) setKV('draft', live.current) }, 500)
     return () => clearTimeout(t)
-  }, [f])
+  }, [f, step])
   useEffect(() => {
     const flush = () => { if (!done.current) setKV('draft', live.current) }
     addEventListener('pagehide', flush)
@@ -41,18 +56,31 @@ function Form({ init }: { init: Draft }) {
     const el = document.getElementById(init.focus)
     el?.focus(); el?.scrollIntoView({ block: 'center' })
   }, [init.focus])
+  const addFiles = async (files: Iterable<File>) => { setBusy(true); try { const got = await addPhotos(files); if (got.length) setF(p => ({ ...p, photoIds: [...p.photoIds, ...got] })) } finally { setBusy(false) } }
+  const addRef = useRef(addFiles); addRef.current = addFiles
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const files = [...(e.clipboardData?.files ?? [])].filter(x => x.type.startsWith('image/'))
+      if (files.length) { e.preventDefault(); addRef.current(files) }
+    }
+    document.addEventListener('paste', paste)
+    return () => document.removeEventListener('paste', paste)
+  }, [])
 
   const music = CUE === 'music'
-  const fixed = f.entry === 'cue' && !!f.song.title && !!init.song.title && !manual
-  const years: number[] = []
-  for (let y = new Date().getFullYear(); y >= (birth || 1940); y--) years.push(y)
+  const tone = f.year ? toneOf(decadeOf(f.year)) : dec ? toneOf(dec) : 'oklch(.55 .2 232)'
+  const now = new Date().getFullYear(), from = birth ? decadeOf(birth) : 1940
+  const decades: number[] = []; for (let d = from; d <= now; d += 10) decades.push(d)
+  const years = dec === null ? [] : Array.from({ length: 10 }, (_, k) => dec + k).filter(y => y <= now && (!birth || y >= birth))
+  const cands = f.year ? SONGS.filter(s => Math.abs(s[0] - (f.year as number)) <= 2).sort((a, b) => Math.abs(a[0] - (f.year as number)) - Math.abs(b[0] - (f.year as number))).slice(0, 3) : []
+  const rated = SCALES.filter(sc => f.scales[sc.key] !== undefined).length
 
-  const save = async () => {
+  const save = async (): Promise<number | null> => {
     const title = f.title.trim(), sid = f.link ? trackId(f.link) : f.song.sid
-    const need = (id: string, text: string) => { toast(text); document.getElementById(id)?.focus() }
-    if (!f.year) return need('year', '「いつごろ」を選んでください')
-    if (music && f.entry === 'cue' && !f.song.title.trim()) return need('stitle', '音楽の題名を入れてください')
-    if (f.link && !sid) return need('slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください')
+    const need = (at: number, id: string, text: string) => { toast(text); setStep(at); setTimeout(() => document.getElementById(id)?.focus(), 80); return null }
+    if (!f.year) return need(0, 'title', '「いつごろ」を選んでください')
+    if (music && f.entry === 'cue' && !f.song.title.trim()) { setManual(true); return need(1, 'stitle', '音楽の題名を入れてください') }
+    if (f.link && !sid) { setManual(true); return need(1, 'slink', 'Spotifyのリンクは、曲（track）のリンクを貼ってください') }
     const data = {
       year: f.year, title, field: f.field, good: f.good.trim(), hard: f.hard.trim(), entry: f.entry, feelings: f.feelings, scales: f.scales, aspects: f.aspects ?? {},
       song: { title: f.song.title.trim(), artist: f.song.artist.trim(), sid: sid || '' },
@@ -67,10 +95,11 @@ function Form({ init }: { init: Draft }) {
       await db.photos.where('id').anyOf(f.photoIds).modify({ itemId: id as number })
       done.current = true
       await delKV('draft')
-      toast('保存しました')
-      go({ name: 'detail', id: id as number }, { replace: true })
+      setSaved(id as number)
+      return id as number
     } catch {
       toast('保存できませんでした。端末の空き容量を確かめてください')
+      return null
     }
   }
   const cancel = async () => {
@@ -80,78 +109,180 @@ function Form({ init }: { init: Draft }) {
     await delKV('draft')
     go(f.id ? { name: 'detail', id: f.id } : { name: 'home' }, { replace: true })
   }
+  const next = () => {
+    if (step === 0 && !f.year) return toast('「いつごろ」を選んでください')
+    if (step < 3) setStep(step + 1); else save()
+  }
+  const style = { '--tone': tone } as React.CSSProperties
 
-  const songPart = !music ? null : fixed ? (
-    <div className="field">この頃の音楽
-      <div className="card mt-2 flex items-center gap-3 px-4 py-3 font-normal">
-        <span className="min-w-0 flex-1"><span className="block font-semibold">♪ {f.song.title}</span><span className="t-cap block">{f.song.artist}</span></span>
-        <button type="button" className="chip" onClick={() => setManual(true)}>変える</button>
+  /* ---- 保存のあと ---- */
+  if (saved !== null) {
+    return (
+      <div className="rec recdone" style={style}>
+        <div className="body"><div className="col">
+          <p className="count">経験を足す</p>
+          <h1>保存しました。</h1>
+          <div className="donecard">
+            {urls[0] ? <img src={urls[0].url} alt="" /> : <span className="noimg" />}
+            <span><span className="yr">{f.year}年</span><b>{f.title.trim() || '無題の記録'}</b></span>
+          </div>
+          {rated < SCALES.length ? <p className="note">★は {rated} / {SCALES.length} まで付いています。残りは、あとからでも足せます。</p> : null}
+          <div className="acts">
+            <button type="button" className="go" onClick={() => go({ name: 'detail', id: saved }, { replace: true })}>この経験を見る</button>
+            {rated < SCALES.length ? <button type="button" className="ghost" onClick={() => editRecord(go, saved, undefined, 2)}>続きを入れる</button> : null}
+            <button type="button" className="ghost" onClick={() => go({ name: 'home' }, { replace: true })}>ホームへ</button>
+          </div>
+        </div></div>
       </div>
-    </div>
-  ) : (
-    <>
-      <label className="field">この頃の音楽{f.entry === 'exp' ? '（任意）' : ''}
-        <small>題名を入れてください。</small>
-        <input id="stitle" className="input" maxLength={80} value={f.song.title} placeholder="その頃に聴いていた音楽の題名" onChange={e => set({ song: { ...f.song, title: e.target.value } })} />
-      </label>
-      <label className="field">歌手（任意）
-        <input id="sartist" className="input" maxLength={80} value={f.song.artist} onChange={e => set({ song: { ...f.song, artist: e.target.value } })} />
-      </label>
-      <label className="field">Spotifyのリンク（任意）
-        <small>曲の「共有 → 曲のリンクをコピー」を貼ると、あとで試聴できます。</small>
-        <input id="slink" className="input" inputMode="url" placeholder="https://open.spotify.com/track/…"
-          value={f.link || (f.song.sid ? 'https://open.spotify.com/track/' + f.song.sid : '')} onChange={e => set({ link: e.target.value.trim(), song: { ...f.song, sid: '' } })} />
-      </label>
-    </>
+    )
+  }
+
+  const songBlock = !music ? null : (
+    <Row name="音楽">
+      {!manual ? (
+        <div className="tags">
+          {f.song.title && !cands.some(s => s[1] === f.song.title) ? <button type="button" className="tag" aria-pressed={true} onClick={() => set({ song: { title: '', artist: '', sid: '' } })}>{f.song.title}</button> : null}
+          {cands.map(s => {
+            const on = f.song.title === s[1]
+            return <button key={s[1]} type="button" className="tag" aria-pressed={on} onClick={() => set({ link: '', song: on ? { title: '', artist: '', sid: '' } : { title: s[1], artist: s[2], sid: s[3] } })}>{s[1]}<small>{s[2]}</small></button>
+          })}
+          <button type="button" className="tag plain" onClick={() => setManual(true)}>ほかの曲を書く</button>
+        </div>
+      ) : (
+        <div className="songform">
+          <input id="stitle" className="line" maxLength={80} value={f.song.title} placeholder="曲の題名" aria-label="曲の題名" onChange={e => set({ song: { ...f.song, title: e.target.value } })} />
+          <input id="sartist" className="line" maxLength={80} value={f.song.artist} placeholder="歌手（任意）" aria-label="歌手" onChange={e => set({ song: { ...f.song, artist: e.target.value } })} />
+          <input id="slink" className="line" inputMode="url" placeholder="Spotifyの曲のリンク（任意。貼ると試聴できます）" aria-label="Spotifyの曲のリンク"
+            value={f.link || (f.song.sid ? 'https://open.spotify.com/track/' + f.song.sid : '')} onChange={e => set({ link: e.target.value.trim(), song: { ...f.song, sid: '' } })} />
+          {cands.length ? <button type="button" className="tag plain" onClick={() => setManual(false)}>候補から選ぶ</button> : null}
+        </div>
+      )}
+    </Row>
   )
-  return (
-    <>
-      <Title>{f.id ? '記録を直す' : f.entry === 'cue' ? 'この音楽で思い出したこと' : '経験を足す'}</Title>
-      {f.entry === 'cue' ? songPart : null}
-      <PhotoPicker ids={f.photoIds} onChange={photoIds => set({ photoIds })} />
-      <label className="field">いつごろ
-        <select id="year" className="input" value={f.year} onChange={e => set({ year: +e.target.value || '' })}>
-          <option value="">選ぶ</option>
-          {years.map(y => <option key={y} value={y}>{y}年{ageText(birth, y) ? '（' + ageText(birth, y) + '）' : ''}</option>)}
-        </select>
-      </label>
-      <label className="field">題目（任意）
-        <small>一言で。空のままでも保存できます。</small>
-        <input id="title" className="input" maxLength={40} value={f.title} onChange={e => set({ title: e.target.value })} />
-      </label>
-      <div className="field">その時の気持ち<small>近いものをいくつでも。選ばなくても構いません。</small></div>
-      <div className="mt-2 grid grid-cols-3 gap-2 min-[900px]:grid-cols-6" role="group" aria-label="その時の気持ち">
-        {FEELINGS.map(fe => {
-          const on = f.feelings.includes(fe.key)
+
+  const pages = [
+    /* 1 */ (
+      <>
+        <Row name="写真">
+          <div className="photos" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles([...e.dataTransfer.files]) }}>
+            <AnimatePresence initial={false}>
+              {urls.map(u => (
+                <motion.div key={u.id} layout initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} className="pthumb">
+                  <img src={u.url} alt="" />
+                  <button type="button" aria-label="この写真を外す" onClick={() => set({ photoIds: f.photoIds.filter(i => i !== u.id) })}>×</button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            <button type="button" className="addp" onClick={() => file.current?.click()} aria-label="写真・スクショを足す">{busy ? '…' : '＋'}</button>
+            <span className="hint">選ぶ・ここに置く・貼り付ける（任意）</span>
+            <input ref={file} id="photofile" type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; if (fs.length) addFiles(fs) }} />
+          </div>
+        </Row>
+        <Row name="いつごろ">
+          <div className="tags" role="group" aria-label="年代">
+            {decades.map(d => <button key={d} type="button" className="tag" aria-pressed={dec === d} onClick={() => { setDec(d); if (f.year && decadeOf(f.year) !== d) set({ year: '' }) }}>{d}年代</button>)}
+          </div>
+          {dec !== null ? (
+            <div className="tags years" role="group" aria-label="年">
+              {years.map(y => <button key={y} type="button" className="tag yearchip" aria-pressed={f.year === y} aria-label={y + '年'} onClick={() => set({ year: f.year === y ? '' : y })}>{y}{ageText(birth, y) ? <small>{ageText(birth, y)}</small> : null}</button>)}
+            </div>
+          ) : null}
+        </Row>
+        <Row name="題目"><input id="title" className="title" maxLength={40} value={f.title} placeholder="一言で（空のままでも保存できます）" aria-label="題目" onChange={e => set({ title: e.target.value })} /></Row>
+      </>
+    ),
+    /* 2 */ (
+      <>
+        <Row name="気持ち">
+          <div className="tags" role="group" aria-label="その時の気持ち">
+            {FEELINGS.map(fe => { const on = f.feelings.includes(fe.key); return <button key={fe.key} type="button" className="tag" aria-pressed={on} onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>{fe.label}</button> })}
+          </div>
+        </Row>
+        <Row name="分野">
+          <div className="tags" role="group" aria-label="分野">
+            {FIELDS.map((n, i) => <button key={n} type="button" className="tag" aria-pressed={f.field === i} onClick={() => set({ field: f.field === i ? null : i })}>{n}</button>)}
+          </div>
+        </Row>
+        {songBlock}
+      </>
+    ),
+    /* 3 */ (
+      <div className="stars">
+        {SCALES.map(sc => {
+          const v = f.scales[sc.key], show = hover && hover[0] === sc.key ? hover[1] : v ?? 0
+          const put = (n: number) => { const s = { ...f.scales }; if (s[sc.key] === n) delete s[sc.key]; else s[sc.key] = n; set({ scales: s }) }
           return (
-            <button key={fe.key} type="button" className="feel" aria-pressed={on} aria-label={fe.label}
-              onClick={() => set({ feelings: on ? f.feelings.filter(k => k !== fe.key) : [...f.feelings, fe.key] })}>
-              {fe.label}
-            </button>
+            <div key={sc.key} className="starrow" role="group" aria-label={sc.label}>
+              <b>{sc.ask}</b>
+              <span className="end low">{sc.low}</span>
+              <span className="five" onMouseLeave={() => setHover(null)}>
+                {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className="st" data-on={show >= n ? '' : undefined} aria-pressed={v === n} aria-label={sc.label + ' ★' + n} onMouseEnter={() => setHover([sc.key, n])} onClick={() => { setHover(null); put(n) }}><Star /></button>)}
+              </span>
+              <span className="end">{sc.high}</span>
+              <button type="button" className="na" aria-pressed={v === 0} onClick={() => put(0)}>当てはまらない</button>
+            </div>
           )
         })}
       </div>
-      <div className="field">１ページ目　この経験をふり返ると<small>★をタップ。★が多いほど「はい」です。分からないものは空のままで構いません。</small></div>
-      <ScaleInput value={f.scales ?? {}} onChange={scales => set({ scales })} />
-      <KindInput value={f.aspects ?? {}} onChange={aspects => set({ aspects })} />
-      {f.entry === 'exp' ? songPart : null}
-      <div className="field">分野</div>
-      <Chips items={FIELDS} value={f.field ?? -1} onChange={i => set({ field: f.field === i ? null : i })} label="分野" />
-      <details id="faces" className="card mt-4 px-4 py-1" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
-        <summary className="flex min-h-[54px] items-center justify-between font-semibold">
-          <span>{WORDS.good}・{WORDS.hard}を言葉で書く<span className="t-cap block font-normal">任意。後からでも足せます</span></span>
-          <span aria-hidden="true" className="text-muted">{f.open ? '−' : '＋'}</span>
-        </summary>
-        <label className="field !mt-2"><span className="text-good">{WORDS.good}</span>
-          <textarea id="good" className="input" maxLength={1000} value={f.good} onChange={e => set({ good: e.target.value })} />
-        </label>
-        <label className="field"><span className="text-hard">{WORDS.hard}</span>
-          <textarea id="hard" className="input" maxLength={1000} value={f.hard} onChange={e => set({ hard: e.target.value })} />
-        </label>
-        <Sub>どちらに書くかは自分で決めてください。片方だけでも構いません。</Sub>
-      </details>
-      <Btn onClick={save} className="mt-6">{f.id ? '直した内容で保存する' : '保存する'}</Btn>
-      <Btn kind="quiet" onClick={cancel}>{f.id ? '直さずに戻る' : '書きかけを消す'}</Btn>
-    </>
+    ),
+    /* 4 */ (
+      <>
+        {ASPECTS.map(a => {
+          const all = f.aspects ?? {}, cur = all[a.key] ?? [], full = !!a.max && cur.length >= a.max
+          const put = (nx: string[]) => { const o = { ...all, [a.key]: nx }; if (!nx.length) delete o[a.key]; set({ aspects: o }) }
+          /* 自分で足す項目の候補：これまでの経験に付けた言葉（よく使った順）と、いま付けている言葉 */
+          const count = new Map<string, number>()
+          if (a.free) for (const x of items ?? []) for (const o of x.aspects?.[a.key] ?? []) count.set(o, (count.get(o) ?? 0) + 1)
+          const options = a.free ? [...new Set([...cur, ...[...count.keys()].sort((p, q) => count.get(q)! - count.get(p)!)])] : a.options
+          const add = () => { const t = word.trim().slice(0, 24); if (t && !full && !cur.includes(t)) put([...cur, t]); setWord(''); setAdding(null) }
+          return (
+            <Row key={a.key} name={a.label}>
+              <div className="tags" role="group" aria-label={a.label}>
+                {options.map(o => <button key={o} type="button" className="tag" aria-pressed={cur.includes(o)} disabled={full && !cur.includes(o)} onClick={() => put(cur.includes(o) ? cur.filter(c => c !== o) : a.multi ? [...cur, o] : [o])}>{o}</button>)}
+                {a.free && adding !== a.key && !full ? <button type="button" className="tag plain" onClick={() => { setAdding(a.key); setWord('') }}>＋ 言葉を足す</button> : null}
+                {a.free && adding === a.key ? (
+                  <span className="addword">
+                    <input id={'tag-' + a.key} className="line" autoFocus maxLength={24} placeholder="自分の言葉で短く" aria-label={a.label + 'を自分の言葉で足す'} value={word} onChange={e => setWord(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
+                    <button type="button" className="tag" disabled={!word.trim()} onClick={add}>足す</button>
+                  </span>
+                ) : null}
+              </div>
+              {a.free ? <span className="hint">３つまで。一度書いた言葉は、次からタップで選べます。</span> : null}
+            </Row>
+          )
+        })}
+        {/* 「よかった所／しんどかった所」を言葉で書く欄。★との関係が決まるまで、任意の欄としてここに残す */}
+        <details id="faces" className="words" open={f.open} onToggle={e => set({ open: (e.target as HTMLDetailsElement).open })}>
+          <summary><span className="name">言葉でも書く</span><span className="hint">{WORDS.good}・{WORDS.hard}（任意。後からでも足せます）</span></summary>
+          <label><span className="text-good">{WORDS.good}</span><textarea id="good" maxLength={1000} value={f.good} onChange={e => set({ good: e.target.value })} /></label>
+          <label><span className="text-hard">{WORDS.hard}</span><textarea id="hard" maxLength={1000} value={f.hard} onChange={e => set({ hard: e.target.value })} /></label>
+        </details>
+      </>
+    ),
+  ]
+
+  return (
+    <div className="rec" style={style} data-step={step}>
+      <header>
+        {step > 0 ? <button type="button" className="nav" onClick={() => setStep(step - 1)} aria-label="前のページへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button> : <span className="nav" />}
+        <div className="dots" role="img" aria-label={(step + 1) + ' / 4'}>{HEADS.map((_, n) => <i key={n} className={n <= step ? 'on' : undefined} />)}</div>
+        <button type="button" className="later" onClick={() => save()}>保存して閉じる</button>
+      </header>
+      <div className="body">
+        <motion.div key={step} className="col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
+          <p className="count">{f.id ? '記録を直す' : '経験を足す'}</p>
+          <h1>{HEADS[step]}</h1>
+          <div className="rows">{pages[step]}</div>
+          <footer>
+            <span className="auto">ここまでの内容は、自動で残ります。<button type="button" onClick={cancel}>{f.id ? '直さずに戻る' : '書きかけを消す'}</button></span>
+            <span className="fbtns">
+              {step === 2 ? <button type="button" className="ghost" onClick={() => setStep(3)}>★はあとでつける</button> : null}
+              <button type="button" className="go" onClick={next}>{step < 3 ? '次へ' : '保存する'}</button>
+            </span>
+          </footer>
+        </motion.div>
+      </div>
+    </div>
   )
 }
