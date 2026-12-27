@@ -1,0 +1,93 @@
+/* 記録はこの端末の IndexedDB だけに保存し、外部へ送らない。 */
+import Dexie, { type EntityTable } from 'dexie'
+import { useLiveQuery } from 'dexie-react-hooks'
+
+export interface Song { title: string; artist: string; sid: string }
+export interface Item {
+  id: number
+  year: number
+  title: string
+  field: number | null
+  good: string
+  hard: string
+  entry: 'cue' | 'exp'
+  song: Song
+  created: string
+  updated?: string
+}
+export interface AxisVersion { body: string; date: string; kind: string }
+export interface Axis { id: number; ids: number[]; versions: AxisVersion[]; next: string }
+export interface Draft {
+  id: number | null
+  entry: 'cue' | 'exp'
+  year: number | ''
+  title: string
+  song: Song
+  link: string
+  field: number | null
+  good: string
+  hard: string
+  open: boolean
+  focus?: 'good' | 'hard'
+}
+export interface Settings { started: boolean; birth: number | null }
+interface KV { key: string; value: unknown }
+
+export const db = new Dexie('lifetape') as Dexie & {
+  items: EntityTable<Item, 'id'>
+  axes: EntityTable<Axis, 'id'>
+  kv: EntityTable<KV, 'key'>
+}
+db.version(1).stores({ items: '++id, year', axes: '++id', kv: 'key' })
+
+export const today = () => {
+  const d = new Date()
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+}
+export const getKV = async <T,>(key: string, fallback: T): Promise<T> => ((await db.kv.get(key))?.value as T) ?? fallback
+export const setKV = (key: string, value: unknown) => db.kv.put({ key, value })
+export const delKV = (key: string) => db.kv.delete(key)
+
+const DEFAULT_SETTINGS: Settings = { started: false, birth: null }
+/** 読み込み中は undefined を返す */
+export function useSettings() {
+  return useLiveQuery(() => getKV<Settings>('settings', DEFAULT_SETTINGS), [])
+}
+export function useItems() {
+  return useLiveQuery(async () => (await db.items.toArray()).sort((a, b) => a.year - b.year || a.id - b.id), [])
+}
+export function useAxes() {
+  return useLiveQuery(() => db.axes.toArray(), [])
+}
+export function useDraft() {
+  return useLiveQuery(async () => ({ draft: await getKV<Draft | null>('draft', null) }), [])
+}
+export const lastOf = (a: Axis) => a.versions[a.versions.length - 1]
+export const pairKey = (ids: number[]) => ids.slice().sort((a, b) => a - b).join('-')
+
+export const emptyDraft = (entry: Draft['entry'], song?: Song, year?: number): Draft => ({
+  id: null, entry, year: year ?? '', title: '', song: song ?? { title: '', artist: '', sid: '' },
+  link: '', field: null, good: '', hard: '', open: false,
+})
+export const draftOf = (x: Item, focus?: Draft['focus']): Draft => ({
+  id: x.id, entry: x.entry, year: x.year, title: x.title, song: { ...x.song }, link: '',
+  field: x.field, good: x.good, hard: x.hard, open: true, focus,
+})
+
+/* ---- 控え（書き出しと読み込み） ---- */
+export async function exportAll() {
+  return JSON.stringify({
+    app: 'lifetape', v: 1, exported: new Date().toISOString(),
+    items: await db.items.toArray(), axes: await db.axes.toArray(), kv: await db.kv.toArray(),
+  })
+}
+export async function importAll(text: string) {
+  const x = JSON.parse(text)
+  if (!x || x.app !== 'lifetape' || !Array.isArray(x.items) || !Array.isArray(x.axes)) throw new Error('shape')
+  await db.transaction('rw', db.items, db.axes, db.kv, async () => {
+    await Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear()])
+    await db.items.bulkAdd(x.items); await db.axes.bulkAdd(x.axes)
+    if (Array.isArray(x.kv)) await db.kv.bulkAdd(x.kv)
+  })
+}
+export const wipeAll = () => db.transaction('rw', db.items, db.axes, db.kv, () => Promise.all([db.items.clear(), db.axes.clear(), db.kv.clear()]))

@@ -1,0 +1,33 @@
+import { FIELDS, decadeOf } from './config'
+import { db, delKV, getKV, setKV, emptyDraft, draftOf, type Draft, type Item, type Song } from './db'
+import type { Route } from './nav'
+
+export const ageOf = (birth: number | null | undefined, y: number) => (birth && y >= birth ? y - birth : null)
+export const ageText = (birth: number | null | undefined, y: number) => (ageOf(birth, y) === null ? '' : ageOf(birth, y) + '歳ごろ')
+export const metaOf = (x: Item, birth?: number | null) =>
+  [x.year + '年', ageText(birth, x.year), x.field !== null && x.field !== undefined ? FIELDS[x.field] : ''].filter(Boolean).join(' ・ ')
+export const inDecade = (items: Item[], dec: number) => items.filter(x => decadeOf(x.year) === dec)
+export const decadesOf = (items: Item[]) => [...new Set(items.map(x => decadeOf(x.year)))].sort((a, b) => a - b)
+/** 棚に並べる年代：生まれた年代（未設定なら1970年代）から2020年代まで。記録のある年代は必ず入れる */
+export function shelfDecades(items: Item[], birth: number | null | undefined) {
+  const ds = decadesOf(items), out: number[] = []
+  const from = Math.max(1900, Math.min(birth ? decadeOf(birth) : 1970, ...ds))
+  for (let d = from; d <= Math.max(2020, ...ds); d += 10) out.push(d)
+  return out
+}
+
+type Go = (r: Route, opt?: { replace?: boolean }) => void
+const hasText = (d: Draft | null) => !!d && !!(d.title || d.good || d.hard)
+export async function newRecord(go: Go, entry: Draft['entry'], song?: Song, year?: number) {
+  const cur = await getKV<Draft | null>('draft', null)
+  if (hasText(cur) && !confirm('書きかけの記録があります。消して新しく書きますか？\n（キャンセルで書きかけの続きを開きます）')) return go({ name: 'record' })
+  await setKV('draft', emptyDraft(entry, song, year))
+  go({ name: 'record' })
+}
+export async function editRecord(go: Go, id: number, focus?: Draft['focus']) {
+  const x = await db.items.get(id)
+  if (!x) return
+  await setKV('draft', draftOf(x, focus))
+  go({ name: 'record' })
+}
+export const dropDraft = () => delKV('draft')

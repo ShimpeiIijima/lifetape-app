@@ -1,0 +1,72 @@
+// 通しの動作確認。使い方： npm run build && npm run check [画面写真の出力先]
+// vite preview を自分で立ち上げ、スマホ幅の Chrome で記録 → 見返す → 比べる → 基準 → 控え までを操作する。
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+
+const out = process.argv[2] || 'shots'
+fs.mkdirSync(out, { recursive: true })
+const server = await preview({ preview: { port: 4179, strictPort: true }, logLevel: 'silent' })
+const url = 'http://localhost:4179/'
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, acceptDownloads: true, colorScheme: process.env.SCHEME || 'light', reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' })
+const p = await ctx.newPage(), errors = []
+p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+p.on('dialog', d => d.accept()); p.setDefaultTimeout(5000)
+const shot = async n => { await settle(); await p.waitForTimeout(450); await p.screenshot({ path: out + '/' + n + '.png' }) }
+const settle = () => p.waitForFunction(() => document.querySelectorAll('main.page').length === 1, null, { timeout: 4000 })
+const tap = async t => { await settle(); await p.getByRole('button', { name: t }).last().tap(); await p.waitForTimeout(60); await settle() }
+const items = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('lifetape'); r.onsuccess = () => { const q = r.result.transaction('items').objectStore('items').getAll(); q.onsuccess = () => res(q.result) } }))
+try {
+  await p.goto(url); await p.waitForSelector('#birth'); await shot('01-start')
+  await p.fill('#birth', '1968'); await tap('はじめる'); await p.waitForSelector('text=次の一歩'); await shot('02-home-empty')
+  // 音楽から
+  await tap('音楽から思い出す'); await p.waitForSelector('.track')
+  assert.equal(await p.locator('.chip[aria-pressed=true]').innerText().then(t => t.includes('1985')), true)
+  await p.locator('.track').nth(2).tap(); await shot('03-music')
+  await tap('この音楽で思い出したことを書く'); await p.waitForSelector('#year')
+  assert.equal(await p.inputValue('#year'), '1987')
+  await tap('保存する'); assert(await p.locator('#title').isVisible(), 'saved without title')
+  await p.fill('#title', 'バンドを組んでコンテストに出た'); await tap('プライベート')
+  await p.locator('summary').tap(); await p.fill('#good', '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。'); await shot('04-record')
+  await p.waitForTimeout(700); await p.reload(); await tap('続きを書く')
+  assert.equal(await p.inputValue('#good'), '仲間と毎晩練習した時間が楽しかった。\n自分で曲を作れた。', 'draft lost on reload')
+  await tap('保存する'); await p.waitForSelector('text=1 曲目'); await p.waitForTimeout(1500); await shot('05-detail')
+  let xs = await items()
+  assert.equal(xs[0].song.sid, '5CwhBU7eqQgkOVMnRNuzzT'); assert.equal(xs[0].field, 1)
+  await tap('を試聴する'); assert((await p.locator('iframe').getAttribute('src')).startsWith('https://open.spotify.com/embed/track/5CwhBU7eqQgkOVMnRNuzzT'))
+  // 経験から
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await tap('経験から書く'); await p.waitForSelector('#year')
+  await p.selectOption('#year', '1998'); await p.fill('#title', '独立して店を開いた'); await tap('仕事')
+  await p.fill('#slink', 'https://example.com/x'); await tap('保存する'); assert(await p.locator('#slink').isVisible(), 'bad link accepted')
+  await p.fill('#slink', ''); await p.locator('summary').tap()
+  await p.fill('#good', '自分で決めて動けた。常連さんができた。'); await p.fill('#hard', '休みがなく、体がもたなかった。お金の不安が大きかった。')
+  await tap('保存する'); await p.waitForSelector('text=1 曲目')
+  xs = await items(); assert.equal(xs.length, 2)
+  // 見返す
+  await p.getByRole('navigation').getByRole('button', { name: '見返す' }).tap(); await p.waitForSelector('.alb'); await shot('06-shelf')
+  await p.locator('.alb', { hasText: '1990年代' }).tap(); await p.waitForSelector('.item'); await p.waitForTimeout(1600); await shot('07-disc')
+  await p.getByRole('tab', { name: 'しんどかった所' }).tap(); await p.waitForSelector('text=休みがなく')
+  await settle(); await p.locator('.pick').first().tap(); await p.waitForSelector('.pickbar')
+  await p.getByRole('button', { name: 'アルバムの棚へ' }).tap(); await p.locator('.alb', { hasText: '1980年代' }).tap(); await p.waitForSelector('.item'); await settle()
+  await p.locator('.pick').first().tap(); await shot('08-picked')
+  await tap('並べて比べる'); await p.waitForSelector('#common'); await shot('09-compare')
+  await p.fill('#common', '自分で決めて、仲間や常連さんと一緒に作っている時に力が出る。'); await p.waitForTimeout(700)
+  await tap('基準の言葉として残す'); await p.waitForSelector('.words'); await shot('10-axis')
+  await p.fill('#next', '一人で抱えず、手伝ってくれる人を先に見つける'); await tap('「次にやるなら」を残す')
+  await p.locator('#revise summary').tap(); await p.fill('#body', '自分で決めて、人と一緒に作っている時に力が出る。'); await tap('前の言葉も残して直す')
+  await p.waitForSelector('text=言葉の変化')
+  await tap('人に話してみる'); await p.waitForSelector('#sheet'); await shot('11-share')
+  await p.getByRole('navigation').getByRole('button', { name: '基準' }).tap(); await p.waitForSelector('.paper'); await shot('12-axes')
+  await p.getByRole('navigation').getByRole('button', { name: '設定' }).tap(); await p.waitForSelector('text=控え'); await shot('13-settings')
+  const [dl] = await Promise.all([p.waitForEvent('download'), tap('記録の控えを書き出す')])
+  const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.items.length, 2); assert.equal(data.axes[0].versions.length, 2)
+  await p.getByRole('navigation').getByRole('button', { name: 'ホーム' }).tap(); await shot('14-home')
+  // 再読み込みしても残る／オフラインでも開く
+  await p.waitForTimeout(1500); await ctx.setOffline(true); await p.reload(); await p.waitForSelector('text=次の一歩'); xs = await items(); assert.equal(xs.length, 2); await ctx.setOffline(false)
+  assert.deepEqual(errors.filter(e => !/spotify|ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e)), [])
+  console.log('ok: all checks passed')
+} catch (e) {
+  await p.screenshot({ path: out + '/_fail.png' }); console.error(e); console.error(errors); process.exitCode = 1
+} finally { await b.close(); await server.close() }
